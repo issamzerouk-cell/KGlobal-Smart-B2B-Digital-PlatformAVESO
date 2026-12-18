@@ -122,7 +122,7 @@ if (!configured) {
   function validateEmail() {
     const input = $('#signUpEmail'), value = input?.value.trim() || '';
     if (!value) return paintField(input, $('#emailStatus'), '', 'Enter a valid email address.');
-    const ok = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(value);
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
     paintField(input, $('#emailStatus'), ok ? 'valid' : 'invalid', ok ? '✓ Email format is valid.' : '✕ Check the email address format.');
     return ok;
   }
@@ -130,7 +130,7 @@ if (!configured) {
     const input = $('#signUpPassword'), value = input?.value || '';
     if (!value) return paintField(input, $('#passwordStatus'), '', 'Use at least 8 characters.');
     const lengthOk = value.length >= 8;
-    const score = [/[a-z]/.test(value), /[A-Z]/.test(value), /\\d/.test(value), /[^A-Za-z0-9]/.test(value)].filter(Boolean).length;
+    const score = [/[a-z]/.test(value), /[A-Z]/.test(value), /\d/.test(value), /[^A-Za-z0-9]/.test(value)].filter(Boolean).length;
     if (!lengthOk) paintField(input, $('#passwordStatus'), 'invalid', '✕ Too short: use at least 8 characters.');
     else if (score >= 3) paintField(input, $('#passwordStatus'), 'valid', '✓ Strong password.');
     else paintField(input, $('#passwordStatus'), 'medium', '✓ Accepted length · improve strength with uppercase, numbers or symbols.');
