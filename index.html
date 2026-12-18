@@ -374,6 +374,28 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 .world-network .network-link{z-index:2}
 @media(max-width:560px){.network-visual.world-network{width:min(88vw,350px)}.world-network .network-core{width:88px;height:88px;font-size:52px;border-radius:27px}.foundation-world-map{inset:3%;width:94%;height:94%}}
 
+
+/* Visibility and scale fix for the KAVESO foundation world globe */
+.network-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,58px)}
+.network-visual.world-network{width:min(100%,560px);min-width:0;aspect-ratio:1;margin:0 auto;overflow:visible}
+.foundation-world-map{display:block;width:100%;height:100%;inset:0}
+.world-network .network-core{width:clamp(100px,12vw,138px);height:clamp(100px,12vw,138px);font-size:clamp(60px,7vw,82px)}
+.world-network .network-node{width:19px;height:19px}
+@media(max-width:850px){
+ .network-layout{grid-template-columns:minmax(0,1fr);gap:28px}
+ .network-visual.world-network{width:min(92vw,440px);margin:0 auto}
+ .world-network .network-core{width:112px;height:112px;font-size:66px}
+}
+@media(max-width:560px){
+ .network-layer{overflow:hidden}
+ .network-visual.world-network{width:min(94vw,400px);max-width:100%;margin:0 auto 8px}
+ .foundation-world-map{width:100%;height:100%}
+ .world-network .network-ring.ring-a{inset:1%}
+ .world-network .network-ring.ring-b{inset:10%}
+ .world-network .network-core{width:96px;height:96px;font-size:58px;border-radius:28px}
+ .world-network .network-node{width:15px;height:15px}
+}
+
 </style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark" aria-label="KAVESO symbol"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M10 8v32M38 8 17 24l21 16" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="8" r="4" fill="#55e4f2"/><circle cx="38" cy="40" r="4" fill="#b9a7ff"/></svg></span><span>KAVESO<small>GLOBAL DIGITAL ECONOMY</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#economy">Economy</a><a href="#directory">Markets</a><a href="#industries">Sectors</a><a href="#solutions">Ecosystem</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ POWERING A CONNECTED WORLD</div><h1>A new era of <em>global digital economy</em></h1><p>One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Global access</span><span>✧ Intelligent discovery</span><span>◎ Digital opportunity</span></div></div><div class="globe" aria-label="Illustrated globe showing the continents and global connections">
