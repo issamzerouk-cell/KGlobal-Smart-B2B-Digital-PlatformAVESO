@@ -163,7 +163,22 @@ function renderMyCompanies(rows, errorText = '') {
     const location = [company.city, company.country].filter(Boolean).map(safe).join(', ');
     const description = company.description ? '<p class="my-company-description">' + safe(company.description) + '</p>' : '';
     const email = company.contact_email ? '<p class="my-company-email">' + safe(company.contact_email) + '</p>' : '';
-    return '<article class="my-company-item" data-company-id="' + safe(company.id) + '"><div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + label + '</span></div><p>' + safe(company.industry || 'Business') + (location ? ' · ' + location : '') + '</p>' + description + email + (website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Visit website ↗</a>' : '') + '<div class="my-company-actions"><button type="button" data-company-action="edit">Edit profile</button><button type="button" class="delete" data-company-action="delete">Delete</button></div></article>';
+    const fields = [
+      ['Company name', company.name],
+      ['Industry', company.industry],
+      ['Country', company.country],
+      ['Description', company.description],
+      ['Website', website],
+      ['Business email', company.contact_email]
+    ];
+    const completed = fields.filter(([, value]) => String(value || '').trim()).length;
+    const percent = Math.round(completed / fields.length * 100);
+    const missing = fields.filter(([, value]) => !String(value || '').trim()).map(([name]) => name);
+    const guidance = missing.length
+      ? '<p class="my-company-completion-note">Still needed: ' + safe(missing.join(', ')) + '</p>'
+      : '<p class="my-company-completion-note">Your basic company information is complete.</p>';
+    const progress = '<div class="my-company-progress" role="progressbar" aria-label="Company profile completeness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '" style="height:7px;background:#e8eaf5;border-radius:99px;overflow:hidden;margin:12px 0 6px"><span style="display:block;width:' + percent + '%;height:100%;background:linear-gradient(90deg,#8174ff,#48d8ef);border-radius:99px"></span></div>';
+    return '<article class="my-company-item" data-company-id="' + safe(company.id) + '"><div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + label + '</span></div><p>' + safe(company.industry || 'Business') + (location ? ' · ' + location : '') + '</p><div class="my-company-completion"><strong>Profile completeness: ' + percent + '%</strong>' + progress + guidance + '</div>' + description + email + (website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Visit website ↗</a>' : '') + '<div class="my-company-actions"><button type="button" data-company-action="edit">Edit profile</button><button type="button" class="delete" data-company-action="delete">Delete</button></div></article>';
   }).join('');
 }
 async function loadMyCompanies() {
