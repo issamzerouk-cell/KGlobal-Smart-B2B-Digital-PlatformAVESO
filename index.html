@@ -123,15 +123,19 @@ const languageSearch=document.querySelector('#languageSearch');
 const languageOptions=document.querySelector('#languageOptions');
 const selectedLanguage=document.querySelector('#selectedLanguage');
 const languageStatus=document.querySelector('#languageStatus');
-const englishNames=new Intl.DisplayNames(['en'],{type:'language'});
+const hasDisplayNames=typeof Intl!=='undefined' && typeof Intl.DisplayNames==='function';
+const englishNames=hasDisplayNames?new Intl.DisplayNames(['en'],{type:'language'}):null;
+const fallbackLanguageNames={ar:'Arabic',en:'English',fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',ru:'Russian',zh:'Chinese',ja:'Japanese',ko:'Korean',hi:'Hindi',ur:'Urdu',tr:'Turkish',nl:'Dutch',sv:'Swedish',da:'Danish',no:'Norwegian',fi:'Finnish',pl:'Polish',uk:'Ukrainian',el:'Greek',he:'Hebrew',fa:'Persian',id:'Indonesian',ms:'Malay',th:'Thai',vi:'Vietnamese',bn:'Bengali',ta:'Tamil',te:'Telugu',sw:'Swahili',am:'Amharic',ha:'Hausa',yo:'Yoruba',ig:'Igbo',so:'Somali',af:'Afrikaans',sq:'Albanian',hy:'Armenian',az:'Azerbaijani',eu:'Basque',be:'Belarusian',bs:'Bosnian',bg:'Bulgarian',ca:'Catalan',hr:'Croatian',cs:'Czech',et:'Estonian',gl:'Galician',ka:'Georgian',hu:'Hungarian',is:'Icelandic',ga:'Irish',lv:'Latvian',lt:'Lithuanian',mk:'Macedonian',mt:'Maltese',ro:'Romanian',sr:'Serbian',sk:'Slovak',sl:'Slovenian',cy:'Welsh',zu:'Zulu'};
 const languages=languageCodes.map(code=>{
-  let englishName=code;
-  try{englishName=englishNames.of(code)||code;}catch(e){}
+  let englishName=fallbackLanguageNames[code]||code.toUpperCase();
+  try{if(englishNames)englishName=englishNames.of(code)||englishName;}catch(e){}
   let nativeName=englishName;
   try{
-    const nativeDisplay=new Intl.DisplayNames([code],{type:'language'});
-    const candidate=nativeDisplay.of(code);
-    if(candidate && candidate.toLowerCase()!==code.toLowerCase()) nativeName=candidate;
+    if(hasDisplayNames){
+      const nativeDisplay=new Intl.DisplayNames([code],{type:'language'});
+      const candidate=nativeDisplay.of(code);
+      if(candidate && candidate.toLowerCase()!==code.toLowerCase()) nativeName=candidate;
+    }
   }catch(e){}
   return {code,nativeName,englishName};
 }).sort((a,b)=>a.nativeName.localeCompare(b.nativeName));
