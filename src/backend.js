@@ -143,6 +143,9 @@ $('#directorySearchBtn')?.addEventListener('click', renderDirectory);
 $('#search')?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); renderDirectory(); } });
 $('#kind')?.addEventListener('change', renderDirectory);
 
+// Render the bundled public directory immediately; do not wait for Supabase auth/network.
+renderDirectory();
+
 if (!configured) {
   renderDirectory();
   say('Backend not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to activate accounts and company profiles.');
