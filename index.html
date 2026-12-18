@@ -125,12 +125,16 @@ const selectedLanguage=document.querySelector('#selectedLanguage');
 const languageStatus=document.querySelector('#languageStatus');
 const englishNames=new Intl.DisplayNames(['en'],{type:'language'});
 const languages=languageCodes.map(code=>{
-  let nativeName=code;
-  try{nativeName=new Intl.DisplayNames([code],{type:'language'}).of(code)||code;}catch(e){}
   let englishName=code;
   try{englishName=englishNames.of(code)||code;}catch(e){}
+  let nativeName=englishName;
+  try{
+    const nativeDisplay=new Intl.DisplayNames([code],{type:'language'});
+    const candidate=nativeDisplay.of(code);
+    if(candidate && candidate.toLowerCase()!==code.toLowerCase()) nativeName=candidate;
+  }catch(e){}
   return {code,nativeName,englishName};
-}).sort((a,b)=>a.englishName.localeCompare(b.englishName));
+}).sort((a,b)=>a.nativeName.localeCompare(b.nativeName));
 let activeLanguage='';
 function renderLanguageOptions(query=''){
   const q=query.trim().toLocaleLowerCase();
@@ -164,6 +168,7 @@ languageOptions.addEventListener('click',event=>{
 document.addEventListener('click',event=>{
   if(!event.target.closest('.language-picker'))closeLanguagePanel();
 });
+renderLanguageOptions();
 render();
 </script><div class="auth-backdrop" id="authBackdrop"><section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="auth-close" id="authClose" type="button">✕</button><h2 id="authTitle">KAVESO Account</h2><p class="muted">Create an account or sign in to access your business workspace.</p><form id="authForm"><input id="authEmail" type="email" placeholder="Email address" required autocomplete="email"><input id="authPassword" type="password" placeholder="Password (at least 8 characters)" required minlength="8" autocomplete="current-password"><input id="fullName" type="text" placeholder="Full name / Company contact"><select id="accountType"><option value="individual">Individual</option><option value="company">Company</option><option value="supplier">Supplier</option><option value="buyer">Buyer</option><option value="distributor">Distributor</option><option value="service_provider">Service provider</option></select><button type="submit" id="signInBtn">Sign in</button><button type="button" class="secondary" id="signUpBtn">Create account</button><button type="button" class="secondary" id="signOutBtn" hidden>Sign out</button></form><div class="auth-msg" id="authMessage" aria-live="polite">Account services require the secure database connection to be configured.</div></section></div>
 <script type="module" src="/src/backend.js"></script>
