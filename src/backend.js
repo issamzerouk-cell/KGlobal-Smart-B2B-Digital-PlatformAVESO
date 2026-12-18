@@ -21,6 +21,18 @@ let currentUser = null;
 
 function say(text) { if (message) message.textContent = text; }
 function openAuth() { if (backdrop) backdrop.style.display = 'flex'; }
+function readAuthReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const error = params.get('error_description') || hash.get('error_description');
+  const status = params.get('auth');
+  if (error) { openAuth(); setAuthMode('signin'); say('Email confirmation could not be completed: ' + error.replace(/\+/g, ' ')); }
+  else if (status === 'confirmed' || hash.get('type') === 'signup' || hash.has('access_token')) {
+    openAuth(); setAuthMode('signin');
+    say('Email confirmation link opened. If confirmation succeeded, sign in with your email and password.');
+    if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+  }
+}
 function closeAuth() { if (backdrop) backdrop.style.display = 'none'; }
 accountBtn?.addEventListener('click', openAuth);
 $('#authClose')?.addEventListener('click', closeAuth);
@@ -79,14 +91,27 @@ if (!configured) {
   accountBtn?.addEventListener('click', () => say('Connect the Supabase project before account registration can work.'));
   $('#addCompanyBtn')?.addEventListener('click', openAuth);
 } else {
+  readAuthReturn();
   supabase.auth.getSession().then(({ data }) => {
     showSession(data.session?.user);
     loadCompanies();
   });
-  supabase.auth.onAuthStateChange((_event, session) => showSession(session?.user));
+  supabase.auth.onAuthStateChange((event, session) => {
+    showSession(session?.user);
+    if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at) {
+      say('Your email is confirmed. You are signed in successfully.');
+    }
+  });
 
   $('#showSignUp')?.addEventListener('click', () => { setAuthMode('signup'); say(''); });
   $('#showSignIn')?.addEventListener('click', () => { setAuthMode('signin'); say(''); });
+  $('#resendConfirmationBtn')?.addEventListener('click', async () => {
+    const email = $('#signInEmail')?.value.trim();
+    if (!email) return say('Enter your email address first, then choose resend confirmation.');
+    say('Sending a new confirmation email…');
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/?auth=confirmed' } });
+    say(error ? 'Could not resend confirmation: ' + error.message : 'A new confirmation email has been sent. Open the latest message and use its confirmation link.');
+  });
 
   signInForm?.addEventListener('submit', async e => {
     e.preventDefault();
