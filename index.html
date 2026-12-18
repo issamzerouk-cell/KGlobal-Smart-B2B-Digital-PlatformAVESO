@@ -231,7 +231,30 @@ footer{background:#060b1c;color:#9eacce;border-top:1px solid #aabaff20;padding:3
 .industry-tile:hover,.principle-card:hover{border-color:#a997ff;box-shadow:0 18px 36px #7964ed20}
 .join{background:radial-gradient(circle at 88% 15%,#7863d6,#35417f 43%,#151d40 100%)}
 @media(max-width:620px){.mark{width:46px;height:46px;min-width:46px}.mark svg{width:38px;height:38px}.brand{font-size:22px}.globe{width:220px;height:220px}.globe b{font-size:90px}}
-\n</style></head>
+\n
+/* Fix: keep sector cards and their icons perfectly still */
+.industry-tile,
+.industry-tile:hover,
+.industry-tile:focus,
+.industry-tile:active {
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+.industry-tile .tile-icon,
+.industry-tile .tile-icon svg,
+.industry-tile .tile-icon *,
+.industry-tile:before,
+.industry-tile:after {
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+@media (hover: hover) {
+  .industry-tile:hover { transform: none !important; }
+}
+
+</style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark" aria-label="KAVESO symbol"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M10 8v32M38 8 17 24l21 16" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="8" r="4" fill="#55e4f2"/><circle cx="38" cy="40" r="4" fill="#b9a7ff"/></svg></span><span>KAVESO<small>GLOBAL DIGITAL ECONOMY</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#economy">Economy</a><a href="#directory">Markets</a><a href="#industries">Sectors</a><a href="#solutions">Ecosystem</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ POWERING A CONNECTED WORLD</div><h1>A new era of <em>global digital economy</em></h1><p>One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Global access</span><span>✧ Intelligent discovery</span><span>◎ Digital opportunity</span></div></div><div class="globe" aria-label="KAVESO global network visual"><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i><i class="orbit-dot dot-three"></i><b>K</b></div></section>
 <section class="stats"><div><b>Global</b><span>Business discovery</span></div><div><b>Multi-sector</b><span>Industries & services</span></div><div><b>Smart</b><span>Search experience</span></div><div><b>Connected</b><span>Trade ecosystem</span></div></section>
