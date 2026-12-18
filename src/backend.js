@@ -91,7 +91,14 @@ async function loadCompanies() {
     .select('id,name,description,industry,country,city,website,source_url,tags')
     .eq('is_active', true).order('name').limit(1000);
   if (!directoryError && directoryRows?.length) {
-    publicCompanies = directoryRows.map(row => ({ ...row, website: row.website || row.source_url }));
+    // Merge database listings with the bundled starter directory so curated
+    // shipping and international-trade entries remain searchable too.
+    const byName = new Map(PUBLIC_COMPANIES.map(company => [company.name.toLocaleLowerCase(), company]));
+    directoryRows.forEach(row => {
+      const key = String(row.name || '').toLocaleLowerCase();
+      if (key) byName.set(key, { ...byName.get(key), ...row, website: row.website || row.source_url || byName.get(key)?.website });
+    });
+    publicCompanies = [...byName.values()];
   } else {
     publicCompanies = PUBLIC_COMPANIES;
     if (directoryError) console.info('Using bundled public directory until public_directory migration is installed.');
