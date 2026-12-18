@@ -9,14 +9,11 @@ const supabase = configured ? createClient(url, anonKey) : null;
 const $ = (selector) => document.querySelector(selector);
 const backdrop = $('#authBackdrop');
 const message = $('#authMessage');
-const form = $('#authForm');
+const signInForm = $('#signInForm');
+const signUpForm = $('#signUpForm');
 const accountBtn = $('#accountBtn');
-const signInBtn = $('#signInBtn');
-const signUpBtn = $('#signUpBtn');
 const signOutBtn = $('#signOutBtn');
-const modeToggle = $('#authModeToggle');
 const authDescription = $('#authDescription');
-const authFields = ['#authEmail', '#authPassword', '#fullName', '#accountType'].map($);
 let authMode = 'signin';
 const companyDialog = $('#companyDialog');
 const companyForm = $('#companyForm');
@@ -32,34 +29,25 @@ backdrop?.addEventListener('click', e => { if (e.target === backdrop) closeAuth(
 function setAuthMode(mode) {
   authMode = mode;
   const registering = mode === 'signup';
-  if (signInBtn) signInBtn.hidden = registering;
-  if (signUpBtn) signUpBtn.hidden = !registering;
-  if (modeToggle) {
-    modeToggle.hidden = false;
-    modeToggle.textContent = registering ? 'Already have an account? Sign in' : 'New to KAVESO? Create an account';
-  }
-  if (authFields[2]) authFields[2].hidden = !registering;
-  if (authFields[3]) authFields[3].hidden = !registering;
+  if (signInForm) signInForm.hidden = registering || Boolean(currentUser);
+  if (signUpForm) signUpForm.hidden = !registering || Boolean(currentUser);
   if (authDescription) authDescription.textContent = registering
-    ? 'Create your KAVESO account to join the global business network.'
-    : 'Sign in to continue to your KAVESO business workspace.';
-  if (signOutBtn) signOutBtn.hidden = true;
+    ? 'Create a separate KAVESO account with your details.'
+    : 'Sign in with the email and password of your existing account.';
+  if (signOutBtn) signOutBtn.hidden = !currentUser;
 }
 function showSession(user) {
   currentUser = user || null;
   if (!accountBtn) return;
   const signedIn = Boolean(user);
   accountBtn.textContent = signedIn ? (user.email || 'My account') : 'Sign in / Register';
-  authFields.forEach(field => { if (field) field.hidden = signedIn; });
-  if (signInBtn) signInBtn.hidden = signedIn || authMode === 'signup';
-  if (signUpBtn) signUpBtn.hidden = signedIn || authMode !== 'signup';
-  if (modeToggle) modeToggle.hidden = signedIn;
+  if (signInForm) signInForm.hidden = signedIn || authMode === 'signup';
+  if (signUpForm) signUpForm.hidden = signedIn || authMode !== 'signup';
   if (signOutBtn) signOutBtn.hidden = !signedIn;
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) say('Signed in as ' + user.email);
   else setAuthMode('signin');
 }
-
 function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
@@ -97,15 +85,13 @@ if (!configured) {
   });
   supabase.auth.onAuthStateChange((_event, session) => showSession(session?.user));
 
-  modeToggle?.addEventListener('click', () => {
-    setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
-    say('');
-  });
+  $('#showSignUp')?.addEventListener('click', () => { setAuthMode('signup'); say(''); });
+  $('#showSignIn')?.addEventListener('click', () => { setAuthMode('signin'); say(''); });
 
-  signInBtn?.addEventListener('click', async e => {
+  signInForm?.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = $('#authEmail').value.trim();
-    const password = $('#authPassword').value;
+    const email = $('#signInEmail').value.trim();
+    const password = $('#signInPassword').value;
     say('Signing in…');
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return say(error.message);
@@ -114,11 +100,12 @@ if (!configured) {
     closeAuth();
   });
 
-  signUpBtn?.addEventListener('click', async () => {
-    const email = $('#authEmail').value.trim();
-    const password = $('#authPassword').value;
-    const fullName = $('#fullName').value.trim();
-    const accountType = $('#accountType').value;
+  signUpForm?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('#signUpEmail').value.trim();
+    const password = $('#signUpPassword').value;
+    const fullName = $('#signUpName').value.trim();
+    const accountType = $('#signUpType').value;
     if (!email || password.length < 8) return say('Enter a valid email and a password with at least 8 characters.');
     say('Creating your account…');
     const { data, error } = await supabase.auth.signUp({
@@ -131,6 +118,7 @@ if (!configured) {
       closeAuth();
     } else {
       setAuthMode('signin');
+      $('#signInEmail').value = email;
       say('Account created. Check your email and confirm your address, then sign in here.');
     }
   });
@@ -138,7 +126,7 @@ if (!configured) {
   signOutBtn?.addEventListener('click', async () => {
     const { error } = await supabase.auth.signOut();
     say(error ? error.message : 'You have signed out.');
-    if (!error) { showSession(null); setAuthMode('signin'); }
+    if (!error) { showSession(null); setAuthMode('signin'); if (signInForm) signInForm.reset(); if (signUpForm) signUpForm.reset(); }
   });
 
   $('#addCompanyBtn')?.addEventListener('click', () => {
