@@ -902,7 +902,7 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
     </div>
   </div>
 </section>
-<div class="company-dialog" id="companyDialog"><form class="company-form" id="companyForm"><h2 style="font:800 23px Manrope;margin:0 0 8px">Create company profile</h2><p class="muted">Add your business to the KAVESO discovery directory.</p><input id="companyName" placeholder="Company name" required maxlength="120"><input id="companyIndustry" placeholder="Industry / sector" required maxlength="100"><input id="companyCountry" placeholder="Country" required maxlength="80"><input id="companyCity" placeholder="City" maxlength="80"><input id="companyWebsite" type="url" placeholder="Website (https://...)"><input id="companyEmail" type="email" placeholder="Business contact email"><textarea id="companyDescription" placeholder="Describe your company, products and services" maxlength="1500"></textarea><div id="companyMessage" class="auth-msg" aria-live="polite"></div><button type="submit">Publish company profile</button><button type="button" class="cancel" id="companyCancel">Cancel</button></form></div>
+<div class="company-dialog" id="companyDialog"><form class="company-form" id="companyForm"><h2 id="companyDialogTitle" style="font:800 23px Manrope;margin:0 0 8px">Create company profile</h2><p class="muted">Add your business to the KAVESO discovery directory.</p><input id="companyName" placeholder="Company name" required maxlength="120"><input id="companyIndustry" placeholder="Industry / sector" required maxlength="100"><input id="companyCountry" placeholder="Country" required maxlength="80"><input id="companyCity" placeholder="City" maxlength="80"><input id="companyWebsite" type="url" placeholder="Website (https://...)"><input id="companyEmail" type="email" placeholder="Business contact email"><textarea id="companyDescription" placeholder="Describe your company, products and services" maxlength="1500"></textarea><div id="companyMessage" class="auth-msg" aria-live="polite"></div><button id="companySubmit" type="submit">Publish company profile</button><button type="button" class="cancel" id="companyCancel">Cancel</button></form></div>
 <footer id="about"><span class="brand">KAVESO</span><span>© 2026 KAVESO · Global Digital Economy</span><span>Knowledge · Access · Value · Ecosystem · Services · Opportunities</span></footer>
 <script>
 // Directory data and search are managed by the KAVESO backend module.
@@ -1389,4 +1389,13 @@ languageSelect.addEventListener('change',()=>{
 @media(prefers-reduced-motion:reduce){.sector-chip,.subcategory-chip,.sector-chip:after,.subcategory-chip:after{transition:none}}
 </style>
 
+<style>.my-company-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.my-company-actions button{border:1px solid #8792c755;border-radius:8px;padding:8px 11px;background:#ffffff12;color:#e8edff;font:700 10px 'DM Sans';cursor:pointer}
+.my-company-actions button:hover{background:#7869ed55;border-color:#a79cff}
+.my-company-actions button.delete{color:#ffb9c7;border-color:#d77a9655}
+.my-company-actions button:disabled{opacity:.55;cursor:wait}
+.my-company-description,.my-company-email{overflow-wrap:anywhere}
+.my-company-description{color:#c0cae2!important}
+.my-company-email{color:#9ce7ef!important;font-size:10px!important}
+</style>
 </body></html>
