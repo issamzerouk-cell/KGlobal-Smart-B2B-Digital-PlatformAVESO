@@ -67,9 +67,11 @@ function showSession(user) {
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
     say('Signed in as ' + user.email);
-    if (configured) loadMyCompanies();
+    if (configured) { loadMyCompanies(); loadTradeInquiries(); }
   } else {
     renderMyCompanies([]);
+    renderInquiryList($('#sentTradeInquiries'), [], 'Sign in to view your sent requests.');
+    renderInquiryList($('#receivedTradeInquiries'), [], 'Sign in to view requests sent to your companies.');
     setAuthMode('signin');
   }
 }
@@ -133,6 +135,65 @@ async function loadMyCompanies() {
   }
   renderMyCompanies(data || []);
 }
+
+function renderInquiryList(target, rows, emptyText, companyNames = {}) {
+  if (!target) return;
+  if (!rows?.length) {
+    target.innerHTML = '<p class="my-company-empty">' + safe(emptyText) + '</p>';
+    return;
+  }
+  target.innerHTML = rows.map(item => {
+    const company = companyNames[item.company_id] || 'KAVESO company';
+    const status = String(item.status || 'new').replace(/_/g, ' ');
+    const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
+    return '<article class="inquiry-item"><div class="inquiry-item-head"><strong>' + safe(item.subject) + '</strong><span>' + safe(status) + '</span></div><p class="inquiry-company">' + safe(company) + (date ? ' · ' + safe(date) : '') + '</p><p class="inquiry-message">' + safe(item.message) + '</p></article>';
+  }).join('');
+}
+async function loadTradeInquiries() {
+  const sentTarget = $('#sentTradeInquiries');
+  const receivedTarget = $('#receivedTradeInquiries');
+  if (!supabase || !currentUser || (!sentTarget && !receivedTarget)) return;
+  if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Loading sent requests…</p>';
+  if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Loading received requests…</p>';
+  const [sentResult, ownedResult] = await Promise.all([
+    supabase.from('trade_inquiries')
+      .select('id,company_id,subject,message,status,created_at')
+      .eq('sender_id', currentUser.id).order('created_at', { ascending: false }).limit(100),
+    supabase.from('companies').select('id,name').eq('owner_id', currentUser.id)
+  ]);
+  if (sentResult.error) {
+    if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Could not load sent requests: ' + safe(sentResult.error.message) + '</p>';
+  }
+  if (ownedResult.error) {
+    if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not identify your company profiles: ' + safe(ownedResult.error.message) + '</p>';
+    return;
+  }
+  const owned = ownedResult.data || [];
+  const ownedIds = owned.map(company => company.id);
+  const ownedNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
+  const sentRows = sentResult.data || [];
+  const externalIds = [...new Set(sentRows.map(row => row.company_id).filter(Boolean))].filter(id => !ownedNames[id]);
+  let sentCompanyNames = { ...ownedNames };
+  if (externalIds.length) {
+    const { data: recipientCompanies, error: recipientError } = await supabase.from('companies')
+      .select('id,name').in('id', externalIds);
+    if (!recipientError) (recipientCompanies || []).forEach(company => { sentCompanyNames[company.id] = company.name; });
+  }
+  if (!sentResult.error) renderInquiryList(sentTarget, sentRows, 'You have not sent any business requests yet.', sentCompanyNames);
+  if (!ownedIds.length) {
+    if (receivedTarget) renderInquiryList(receivedTarget, [], 'Add a KAVESO company profile to receive business requests.');
+    return;
+  }
+  const { data: receivedRows, error: receivedError } = await supabase.from('trade_inquiries')
+    .select('id,company_id,subject,message,status,created_at')
+    .in('company_id', ownedIds).order('created_at', { ascending: false }).limit(100);
+  if (receivedError) {
+    if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not load received requests: ' + safe(receivedError.message) + '</p>';
+    return;
+  }
+  renderInquiryList(receivedTarget, receivedRows || [], 'No business requests have been received yet.', ownedNames);
+}
+
 let liveCompanies = [];
 let publicCompanies = PUBLIC_COMPANIES;
 function renderDirectory() {
