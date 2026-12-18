@@ -895,6 +895,14 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
       <div class="my-company-heading"><h3 id="myCompanyHeading">My company profiles</h3><span>Manage your published business presence</span></div>
       <div id="myCompanyProfiles" class="my-company-list" aria-live="polite"><p class="my-company-empty">Your company profiles will appear here.</p></div>
     </section>
+    <section class="trade-inquiry-section" aria-labelledby="tradeInquiryHeading">
+      <div class="my-company-heading"><h3 id="tradeInquiryHeading">Business inquiries</h3><span>Track requests sent and received</span></div>
+      <div class="trade-inquiry-columns">
+        <div><h4>Sent requests</h4><div id="sentTradeInquiries" class="trade-inquiry-list" aria-live="polite"><p class="my-company-empty">Your sent requests will appear here.</p></div></div>
+        <div><h4>Received requests</h4><div id="receivedTradeInquiries" class="trade-inquiry-list" aria-live="polite"><p class="my-company-empty">Requests sent to your companies will appear here.</p></div></div>
+      </div>
+      <p class="trade-inquiry-note">Request status is shown as stored in the database. Replying to requests and changing their status are not enabled yet.</p>
+    </section>
     <div class="dash-actions">
       <button class="primary" type="button" id="dashboardAddCompany">＋ Add company profile</button>
       <a href="#directory">Explore business directory ↗</a>
@@ -1454,4 +1462,19 @@ languageSelect.addEventListener('change',()=>{
 #countryFilter{min-width:170px;max-width:220px;padding:11px 13px;border:1px solid #dfe3f3;border-radius:10px;background:linear-gradient(135deg,#fff,#f5f4ff);color:#34416c;font:600 12px 'DM Sans';box-shadow:0 5px 14px #27366f0a;cursor:pointer}
 #countryFilter:focus{outline:3px solid #70d9ee55;border-color:#8878ed}
 @media(max-width:620px){#countryFilter{width:100%;max-width:none;min-height:46px}}
+
+<style>
+.trade-inquiry-section{margin:30px 0 22px;padding:20px;border:1px solid #dfe3fa;border-radius:16px;background:linear-gradient(135deg,#fff,#f7f6ff)}
+.trade-inquiry-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.trade-inquiry-columns h4{margin:0 0 10px;color:#38446d;font:700 12px Manrope}
+.trade-inquiry-list{display:grid;gap:9px}
+.inquiry-item{padding:12px;border:1px solid #e2e6f5;border-radius:11px;background:#fff;min-width:0}
+.inquiry-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}
+.inquiry-item-head strong{color:#29365f;font:700 12px Manrope;overflow-wrap:anywhere}
+.inquiry-item-head span{flex:none;padding:4px 7px;border-radius:20px;background:#efedff;color:#6657cf;font-size:9px;text-transform:capitalize}
+.inquiry-company{margin:7px 0;color:#7883a1;font-size:10px}
+.inquiry-message{margin:0;color:#4e5b79;font-size:11px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
+.trade-inquiry-note{margin:13px 0 0;color:#8a93aa;font-size:10px;line-height:1.6}
+@media(max-width:620px){.trade-inquiry-section{padding:14px}.trade-inquiry-columns{grid-template-columns:1fr;gap:15px}}
+</style>
 </style></body></html>
