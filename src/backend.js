@@ -84,8 +84,8 @@ function renderDirectory() {
   const liveNames = new Set(liveCompanies.map(item => String(item.name || '').toLowerCase()));
   const rows = [...liveCompanies, ...samples.filter(item => !liveNames.has(item.name.toLowerCase()))];
   const filtered = rows.filter(company => {
-    const matchesIndustry = industry === 'All industries' ||
-      String(company.industry || '').toLowerCase().includes(industry.toLowerCase());
+    const industryText = [company.industry, ...(company.tags || [])].filter(Boolean).join(' ').toLowerCase();
+    const matchesIndustry = industry === 'All industries' || industryText.includes(industry.toLowerCase());
     const searchable = [company.name, company.industry, company.country, company.city, company.description, ...(company.tags || [])]
       .filter(Boolean).join(' ').toLowerCase();
     return matchesIndustry && (!query || searchable.includes(query));
