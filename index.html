@@ -1152,12 +1152,13 @@ languageSelect.addEventListener('change',()=>{
    if(!activeSector){subcategoryChoices.hidden=true;subcategoryChoices.innerHTML='';return;}
    subcategoryChoices.hidden=false;
    subcategoryChoices.innerHTML='<span class="subcategory-label">Specializations in '+esc(activeSector)+'</span>'+sectorMap[activeSector].map(name=>'<button type="button" class="subcategory-chip'+(activeSubcategory===name?' active':'')+'" data-subcategory="'+esc(name)+'">'+esc(name)+'</button>').join('');
-   subcategoryChoices.querySelectorAll('[data-subcategory]').forEach(b=>b.addEventListener('click',()=>{activeSubcategory=activeSubcategory===b.dataset.subcategory?'':b.dataset.subcategory;renderSubcategories();input.value='';selectedCompany='';hideSuggestions();cards.innerHTML='';sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Now search for a company name below.':'Sector selected: '+activeSector+'. Search for a company name below.';}));
+   subcategoryChoices.querySelectorAll('[data-subcategory]').forEach(b=>b.addEventListener('click',()=>{activeSubcategory=activeSubcategory===b.dataset.subcategory?'':b.dataset.subcategory;renderSubcategories();input.value='';selectedCompany='';cards.innerHTML='';sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Choose a suggested company below or type its name.':'Sector selected: '+activeSector+'. Choose a suggested company below.';showSectorCompanySuggestions();input.focus();}));
   };
   const chooseSector=(name,subcategory='')=>{
    activeSector=name;activeSubcategory=subcategory;if(kind)kind.value=name;if(sectorInput)sectorInput.value=name;if(sectorSuggestions)sectorSuggestions.hidden=true;
    input.value='';selectedCompany='';cards.innerHTML='';hideSuggestions();renderSectorChoices();renderSubcategories();
-   sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Now search for a company name below.':'Sector selected: '+name+'. Choose a specialization or search for a company name below.';
+   sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Choose a suggested company below or type its name.':'Sector selected: '+name+'. Choose a specialization or a suggested company below.';
+   showSectorCompanySuggestions();input.focus();
   };
   renderSectorChoices();
   sectorInput?.addEventListener('input',()=>{
@@ -1177,6 +1178,32 @@ languageSelect.addEventListener('change',()=>{
    cards.innerHTML=rows.length?rows.map(c=>{const site=safeWebsiteUrl(websiteLink(c[0]));let domain='';try{domain=new URL(site).hostname;}catch{}const logo=domain?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128':'';return '<article class="card"><div class="type">'+esc(c[1])+' · Public directory listing</div><div class="company-title-row">'+(logo?'<img class="company-logo" src="'+esc(logo)+'" alt="'+esc(c[0])+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<span class="company-logo-fallback">'+esc(c[0].slice(0,1).toUpperCase())+'</span>')+'<h3>'+esc(c[0])+'</h3></div><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">Public information · Not a KAVESO member</span>'+(site?'<a class="company-website-link" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>':'')+'</article>';}).join(''):'';
   };
   const hideSuggestions=()=>{suggestions.hidden=true;suggestions.innerHTML='';};
+  const showSectorCompanySuggestions=()=>{
+   if(!activeSector||!suggestions)return;
+   const all=companies.filter(c=>canonicalSector(c[1])===activeSector);
+   const aliases={
+    'B2B Sourcing':['b2b','sourcing','supplier','marketplace'],
+    'Wholesale Trade':['wholesale','bulk','supplier','b2b'],
+    'E-commerce Marketplaces':['e-commerce','marketplace','online marketplace'],
+    'Retail & Online Stores':['online retailer','online shopping','retail','marketplace'],
+    'Import & Export':['import','export','international trade','cross-border'],
+    'Business Directories':['business directory','directory','supplier directory'],
+    'Shipping & Ocean Freight':['shipping','ocean','container'],
+    'Air Cargo':['air cargo','cargo','freight'],
+    'Road Transport':['road','transport','freight'],
+    'Courier & Parcel Delivery':['courier','parcel','delivery','express'],
+    'Warehousing':['warehouse','warehousing','logistics'],
+    'Freight Forwarding':['freight','forwarding','logistics'],
+    'Supply Chain':['supply chain','logistics'],
+    'Agricultural Trade':['agriculture','agricultural','farm','food']
+   };
+   const terms=activeSubcategory?(aliases[activeSubcategory]||[activeSubcategory.toLowerCase().split(' ')[0]]):[];
+   const matches=all.filter(c=>!terms.length||terms.some(term=>(c[0]+' '+c[1]+' '+c[3]).toLowerCase().includes(term))).slice(0,12);
+   const shown=matches.length?matches:all.slice(0,12);
+   suggestions.innerHTML='<div class="directory-suggestion-heading">'+(activeSubcategory?'COMPANIES IN '+esc(activeSubcategory.toUpperCase()):'SUGGESTED COMPANIES IN '+esc(activeSector.toUpperCase()))+'</div>'+shown.map((c,i)=>'<button type="button" class="directory-suggestion" data-sector-company-index="'+i+'"><span>'+esc(c[0])+'</span><small>COMPANY · '+esc(c[1]+' · '+c[2])+'</small></button>').join('')+(all.length>shown.length?'<div class="directory-suggestion-empty">Showing '+shown.length+' suggestions. Type a company name to narrow the list.</div>':'');
+   suggestions.hidden=false;
+   suggestions.querySelectorAll('[data-sector-company-index]').forEach(item=>item.addEventListener('click',()=>{const c=shown[Number(item.dataset.sectorCompanyIndex)];if(!c)return;input.value=c[0];selectedCompany=c[0];hideSuggestions();if(smartResults)smartResults.hidden=true;draw();}));
+  };
   const showSuggestions=()=>{
    const q=input.value.trim().toLocaleLowerCase();
    if(!q){hideSuggestions();return;}
