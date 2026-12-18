@@ -12,6 +12,18 @@ drop policy if exists "Owners view own companies" on public.companies;
 create policy "Owners view own companies" on public.companies
 for select to authenticated using (auth.uid() = owner_id);
 
+-- Public visitors can view products only when their company is verified.
+-- Owners can still manage their own products through the company-owner policy.
+drop policy if exists "Public can view products" on public.products;
+drop policy if exists "Public can view verified company products" on public.products;
+create policy "Public can view verified company products" on public.products
+for select using (
+  exists (
+    select 1 from public.companies c
+    where c.id = company_id and c.verification_status = 'verified'
+  )
+);
+
 -- Prevent owners from changing ownership or self-assigning verification status.
 create or replace function public.protect_company_review_fields()
 returns trigger
