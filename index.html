@@ -398,6 +398,13 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 
 .globe-map image,.foundation-world-map image{filter:brightness(1.22) saturate(.78) hue-rotate(8deg);opacity:.94}
 @media(max-width:620px){.globe-map image,.foundation-world-map image{opacity:.9}}
+
+/* Sculpted vector continents: native globe artwork, no flat paper-map image */
+.globe-map .continent-forms{filter:drop-shadow(0 5px 5px #080e39aa) drop-shadow(0 0 7px #9ceeff88)}
+.globe-map .continent-forms>g:first-child{opacity:.22}
+.foundation-world-map .continent-forms{filter:drop-shadow(0 7px 7px #03091eaa) drop-shadow(0 0 8px #70eaff88)}
+.foundation-world-map .continent-forms>g:first-child{opacity:.18}
+.globe-map .continent-forms path,.foundation-world-map .continent-forms path{vector-effect:non-scaling-stroke}
 </style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark" aria-label="KAVESO symbol"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M10 8v32M38 8 17 24l21 16" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="8" r="4" fill="#55e4f2"/><circle cx="38" cy="40" r="4" fill="#b9a7ff"/></svg></span><span>KAVESO<small>GLOBAL DIGITAL ECONOMY</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#economy">Economy</a><a href="#directory">Markets</a><a href="#industries">Sectors</a><a href="#solutions">Ecosystem</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ POWERING A CONNECTED WORLD</div><h1>A new era of <em>global digital economy</em></h1><p>One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Global access</span><span>✧ Intelligent discovery</span><span>◎ Digital opportunity</span></div></div><div class="globe" aria-label="Illustrated globe showing the continents and global connections">
@@ -408,7 +415,23 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
     </defs>
     <g clip-path="url(#globeClip)">
       <g opacity=".96">
-        <image href="https://upload.wikimedia.org/wikipedia/commons/a/ad/NED_worldmap_110m.svg" x="20" y="112" width="360" height="180" preserveAspectRatio="xMidYMid meet"/>
+        <g class="continent-forms" transform="translate(20 112)" fill="url(#landGlow)" stroke="#d9f8ff" stroke-width="1.15" stroke-linejoin="round">
+  <g opacity=".32" transform="translate(0 2)" fill="#111b55" stroke="#111b55" stroke-width="2"><path d="M13 34 25 23 42 20 53 27 67 25 81 32 94 43 106 48 111 59 101 68 91 72 87 84 78 91 73 105 64 111 58 101 49 96 44 84 34 78 28 65 18 61 11 49Z"/><path d="m87 91 11 4 9 12 8 7 7 16-4 17-7-8-7-16-10-10Z"/><path d="m111 111 10 8 8 20-2 18-7 15-6-13-3-20-6-14Z"/><path d="m130 9 14-7 14 5 7 12-8 14-12 2-11-10Z"/><path d="m151 49 15-8 18 4 9 10-6 12-14 3-9-8-11 1Z"/><path d="m178 57 14-7 16 3 10 10-4 13-12 7-14-4-8-11Z"/><path d="m189 79 17-7 17 8 8 17-7 26-12 25-11 11-9-15-5-22-8-18Z"/><path d="m204 43 17-13 25-5 19 6 20-4 24 10 21 3 9 11-10 12-22 1-13 8-19-3-10 9-17-3-11 11-11-7-15 3-10-13-16-2-7-12Z"/><path d="m282 119 18-5 17 6 10 13-7 14-20 4-16-9-8-12Z"/></g>
+  <g>
+    <path d="M13 34 25 23 42 20 53 27 67 25 81 32 94 43 106 48 111 59 101 68 91 72 87 84 78 91 73 105 64 111 58 101 49 96 44 84 34 78 28 65 18 61 11 49Z"/>
+    <path d="m87 91 11 4 9 12 8 7 7 16-4 17-7-8-7-16-10-10Z"/>
+    <path d="m111 111 10 8 8 20-2 18-7 15-6-13-3-20-6-14Z"/>
+    <path d="m130 9 14-7 14 5 7 12-8 14-12 2-11-10Z"/>
+    <path d="m151 49 15-8 18 4 9 10-6 12-14 3-9-8-11 1Z"/>
+    <path d="m178 57 14-7 16 3 10 10-4 13-12 7-14-4-8-11Z"/>
+    <path d="m189 79 17-7 17 8 8 17-7 26-12 25-11 11-9-15-5-22-8-18Z"/>
+    <path d="m204 43 17-13 25-5 19 6 20-4 24 10 21 3 9 11-10 12-22 1-13 8-19-3-10 9-17-3-11 11-11-7-15 3-10-13-16-2-7-12Z"/>
+    <path d="m282 119 18-5 17 6 10 13-7 14-20 4-16-9-8-12Z"/>
+    <path d="m340 78 5 6-2 13-5-7Z"/><path d="m326 100 5 7-3 8-5-7Z"/>
+    <path d="m0 174 34 0 42 0 40 0 40 0 40 0 40 0 40 0 40 0 44 0 0 6H0Z" opacity=".32"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8"><path d="M23 31 45 28 68 32 89 45M191 84l13 10 7 22M211 44l29-10 30 4 24 10"/></g>
+</g>
       </g>
       <g fill="none" stroke="#bfeeff" stroke-width="1.5" opacity=".58">
         <path d="M28 200H372M200 26V374"/>
@@ -490,7 +513,23 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
         <path d="M39 145Q200 200 361 145M39 255Q200 200 361 255"/>
       </g>
       <g opacity=".96">
-        <image href="https://upload.wikimedia.org/wikipedia/commons/a/ad/NED_worldmap_110m.svg" x="20" y="112" width="360" height="180" preserveAspectRatio="xMidYMid meet"/>
+        <g class="continent-forms" transform="translate(20 112)" fill="url(#foundationLand)" stroke="#d9f8ff" stroke-width="1.15" stroke-linejoin="round">
+  <g opacity=".32" transform="translate(0 2)" fill="#111b55" stroke="#111b55" stroke-width="2"><path d="M13 34 25 23 42 20 53 27 67 25 81 32 94 43 106 48 111 59 101 68 91 72 87 84 78 91 73 105 64 111 58 101 49 96 44 84 34 78 28 65 18 61 11 49Z"/><path d="m87 91 11 4 9 12 8 7 7 16-4 17-7-8-7-16-10-10Z"/><path d="m111 111 10 8 8 20-2 18-7 15-6-13-3-20-6-14Z"/><path d="m130 9 14-7 14 5 7 12-8 14-12 2-11-10Z"/><path d="m151 49 15-8 18 4 9 10-6 12-14 3-9-8-11 1Z"/><path d="m178 57 14-7 16 3 10 10-4 13-12 7-14-4-8-11Z"/><path d="m189 79 17-7 17 8 8 17-7 26-12 25-11 11-9-15-5-22-8-18Z"/><path d="m204 43 17-13 25-5 19 6 20-4 24 10 21 3 9 11-10 12-22 1-13 8-19-3-10 9-17-3-11 11-11-7-15 3-10-13-16-2-7-12Z"/><path d="m282 119 18-5 17 6 10 13-7 14-20 4-16-9-8-12Z"/></g>
+  <g>
+    <path d="M13 34 25 23 42 20 53 27 67 25 81 32 94 43 106 48 111 59 101 68 91 72 87 84 78 91 73 105 64 111 58 101 49 96 44 84 34 78 28 65 18 61 11 49Z"/>
+    <path d="m87 91 11 4 9 12 8 7 7 16-4 17-7-8-7-16-10-10Z"/>
+    <path d="m111 111 10 8 8 20-2 18-7 15-6-13-3-20-6-14Z"/>
+    <path d="m130 9 14-7 14 5 7 12-8 14-12 2-11-10Z"/>
+    <path d="m151 49 15-8 18 4 9 10-6 12-14 3-9-8-11 1Z"/>
+    <path d="m178 57 14-7 16 3 10 10-4 13-12 7-14-4-8-11Z"/>
+    <path d="m189 79 17-7 17 8 8 17-7 26-12 25-11 11-9-15-5-22-8-18Z"/>
+    <path d="m204 43 17-13 25-5 19 6 20-4 24 10 21 3 9 11-10 12-22 1-13 8-19-3-10 9-17-3-11 11-11-7-15 3-10-13-16-2-7-12Z"/>
+    <path d="m282 119 18-5 17 6 10 13-7 14-20 4-16-9-8-12Z"/>
+    <path d="m340 78 5 6-2 13-5-7Z"/><path d="m326 100 5 7-3 8-5-7Z"/>
+    <path d="m0 174 34 0 42 0 40 0 40 0 40 0 40 0 40 0 40 0 44 0 0 6H0Z" opacity=".32"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8"><path d="M23 31 45 28 68 32 89 45M191 84l13 10 7 22M211 44l29-10 30 4 24 10"/></g>
+</g>
       </g>
       <g class="foundation-routes" fill="none" stroke="#75eaff" stroke-width="2">
         <path d="M103 127Q164 56 226 126T303 137"/>
