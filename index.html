@@ -437,7 +437,7 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 .directory-suggestion small{font:400 10px 'DM Sans';color:#7f8aa6}
 .directory-suggestion-empty{padding:12px;color:#8490a8;font-size:11px}
 @media(max-width:620px){.directory-search-group{width:100%;flex-direction:column}.directory-autocomplete,.directory-search-group button{width:100%!important}.directory-autocomplete input,.directory-search-group button{width:100%!important;min-height:46px}}
-</style></head>
+.company-website-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 12px;border:1px solid rgba(112,91,224,.28);border-radius:9px;color:#5c4bd5;background:rgba(112,91,224,.07);font-size:12px;font-weight:700;text-decoration:none;transition:all .2s ease}.company-website-link:hover{background:#5c4bd5;color:#fff;transform:translateY(-1px)}.smart-match-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:0}.smart-match-wrap .smart-match{width:100%}.smart-match-wrap .company-website-link{margin:0 0 12px 12px}</style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark" aria-label="KAVESO symbol"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><defs><linearGradient id="kPiGlow" x1="8" y1="5" x2="56" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#F0D2FF"/><stop offset=".42" stop-color="#B66BFF"/><stop offset="1" stop-color="#762BEE"/></linearGradient><linearGradient id="kPiEdge" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#D8B5FF" stop-opacity=".35"/></linearGradient><filter id="kGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M17 10V54" stroke="url(#kPiGlow)" stroke-width="8" stroke-linecap="round" filter="url(#kGlow)"/><path d="M48 11 21 31 49 53" fill="none" stroke="url(#kPiGlow)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#kGlow)"/><path d="M17 10V54M48 11 21 31 49 53" fill="none" stroke="url(#kPiEdge)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="11" r="4.2" fill="#F1D8FF" stroke="#A95CFF" stroke-width="1.5"/><circle cx="49" cy="53" r="4.2" fill="#C78BFF" stroke="#7A35E8" stroke-width="1.5"/><circle cx="21" cy="31" r="3.2" fill="#F8EFFF"/></svg></span><span>KAVESO<small>GLOBAL DIGITAL ECONOMY</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#economy">Economy</a><a href="#directory">Markets</a><a href="#industries">Sectors</a><a href="#solutions">Ecosystem</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ POWERING A CONNECTED WORLD</div><h1>A new era of <em>global digital economy</em></h1><p>One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."></div><div class="trust"><span>◇ Global access</span><span>✧ Intelligent discovery</span><span>◎ Digital opportunity</span></div></div><div class="globe" aria-label="Illustrated globe showing the continents and global connections">
   <svg class="globe-map" viewBox="0 0 400 400" role="img" aria-label="World map on a luminous globe">
@@ -964,6 +964,16 @@ languageSelect.addEventListener('change',()=>{
  ["Bayer","Healthcare","Germany","Healthcare and life sciences."],
  ["DP World","Logistics","United Arab Emirates","Ports and global supply chains."]
  ];
+ const officialWebsites={
+  "Microsoft":"https://www.microsoft.com","Samsung Electronics":"https://www.samsung.com","Siemens":"https://www.siemens.com",
+  "Toyota Motor Corporation":"https://global.toyota","Schneider Electric":"https://www.se.com","Saudi Aramco":"https://www.aramco.com",
+  "Eni":"https://www.eni.com","Maersk":"https://www.maersk.com","DHL Group":"https://www.dhl.com","Nestlé":"https://www.nestle.com",
+  "Unilever":"https://www.unilever.com","AstraZeneca":"https://www.astrazeneca.com","Novartis":"https://www.novartis.com",
+  "Caterpillar":"https://www.caterpillar.com","Tata Consultancy Services":"https://www.tcs.com","Alibaba Group":"https://www.alibabagroup.com",
+  "Vale":"https://www.vale.com","JBS":"https://www.jbs.com.br","Emirates":"https://www.emirates.com","Iberdrola":"https://www.iberdrola.com",
+  "ABB":"https://global.abb","Hitachi":"https://www.hitachi.com","Bayer":"https://www.bayer.com","DP World":"https://www.dpworld.com"
+ };
+ const websiteLink=name=>officialWebsites[name]||'';
  const start=()=>{
   const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),kind=document.getElementById('kind'),cards=document.getElementById('cards'),hero=document.getElementById('heroSearch'),suggestions=document.getElementById('directorySuggestions');
   if(!input||!button||!cards||!suggestions||input.dataset.kavesoFallback==='ready')return;
@@ -1000,7 +1010,7 @@ languageSelect.addEventListener('change',()=>{
     return {company:c,score};
    }).filter(Boolean).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
    if(!ranked.length){smartResults.innerHTML='<span class="smart-empty">No close match in the current starter directory. Try a broader sector or country. The directory is still growing.</span>';return;}
-   smartResults.innerHTML=ranked.map(({company:c},i)=>'<button type="button" class="smart-match" data-smart-index="'+i+'"><b>'+esc(c[0])+'</b><small>'+esc(c[1]+' · '+c[2])+'</small><span>'+esc(c[3])+'</span></button>').join('');
+   smartResults.innerHTML=ranked.map(({company:c},i)=>'<div class="smart-match-wrap"><button type="button" class="smart-match" data-smart-index="'+i+'"><b>'+esc(c[0])+'</b><small>'+esc(c[1]+' · '+c[2])+'</small><span>'+esc(c[3])+'</span></button>'+(websiteLink(c[0])?'<a class="company-website-link" href="'+websiteLink(c[0])+'" target="_blank" rel="noopener noreferrer">Official website ↗</a>':'')+'</div>').join('');
    smartResults.querySelectorAll('[data-smart-index]').forEach((button,i)=>button.addEventListener('click',()=>{
     input.value=ranked[i].company[0];selectedCompany=ranked[i].company[0];hideSuggestions();draw();
     document.getElementById('directory')?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1017,7 +1027,7 @@ languageSelect.addEventListener('change',()=>{
   const draw=()=>{
    const sector=kind?.value||'All industries';
    const rows=selectedCompany?companies.filter(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase()&&(sector==='All industries'||c[1].toLowerCase()===sector.toLowerCase())):[];
-   cards.innerHTML=rows.length?rows.map(c=>'<article class="card"><div class="icon">▦</div><div class="type">'+esc(c[1])+' · Public directory listing</div><h3>'+esc(c[0])+'</h3><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">Public information · Not a KAVESO member</span></article>').join(''):'';
+   cards.innerHTML=rows.length?rows.map(c=>'<article class="card"><div class="icon">▦</div><div class="type">'+esc(c[1])+' · Public directory listing</div><h3>'+esc(c[0])+'</h3><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">Public information · Not a KAVESO member</span>'+(websiteLink(c[0])?'<a class="company-website-link" href="'+websiteLink(c[0])+'" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>':'')+'</article>').join(''):'';
   };
   const hideSuggestions=()=>{suggestions.hidden=true;suggestions.innerHTML='';};
   const showSuggestions=()=>{
