@@ -7,9 +7,18 @@
 alter table public.subscription_plans
   add column if not exists price_usd numeric(14,4);
 
-alter table public.subscription_plans
-  add constraint subscription_plans_price_usd_nonnegative
-  check (price_usd is null or price_usd >= 0);
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'subscription_plans_price_usd_nonnegative'
+      and conrelid = 'public.subscription_plans'::regclass
+  ) then
+    alter table public.subscription_plans
+      add constraint subscription_plans_price_usd_nonnegative
+      check (price_usd is null or price_usd >= 0);
+  end if;
+end $;
 
 comment on column public.subscription_plans.price_usd is
   'Base subscription price in USD. Set only through a trusted admin/server workflow.';
