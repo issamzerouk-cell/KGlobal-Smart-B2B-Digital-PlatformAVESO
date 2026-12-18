@@ -128,11 +128,15 @@ if (!configured) {
   }
   function validatePassword() {
     const input = $('#signUpPassword'), value = input?.value || '';
-    if (!value) return paintField(input, $('#passwordStatus'), '', 'Use at least 6 characters.');
-    const lengthOk = value.length >= 6;
-    if (!lengthOk) paintField(input, $('#passwordStatus'), 'invalid', '✕ Too short: use at least 6 characters.');
-    else paintField(input, $('#passwordStatus'), 'valid', '✓ Password length is accepted.');
-    return lengthOk;
+    if (!value) return paintField(input, $('#passwordStatus'), '', 'Use at least 8 characters, including at least 1 letter and 1 number.');
+    const lengthOk = value.length >= 8;
+    const hasLetter = /[A-Za-z]/.test(value);
+    const hasNumber = /[0-9]/.test(value);
+    const valid = lengthOk && hasLetter && hasNumber;
+    if (!lengthOk) paintField(input, $('#passwordStatus'), 'invalid', '✕ Use at least 8 characters.');
+    else if (!hasLetter || !hasNumber) paintField(input, $('#passwordStatus'), 'invalid', '✕ Include at least 1 letter and 1 number.');
+    else paintField(input, $('#passwordStatus'), 'valid', '✓ Password meets the requirements.');
+    return valid;
   }
   $('#signUpName')?.addEventListener('input', validateName);
   $('#signUpEmail')?.addEventListener('input', validateEmail);
