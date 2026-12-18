@@ -1161,10 +1161,10 @@ languageSelect.addEventListener('change',()=>{
    subcategoryChoices.innerHTML='<span class="subcategory-label">Specializations in '+esc(activeSector)+'</span>'+sectorMap[activeSector].map(name=>'<button type="button" class="subcategory-chip'+(activeSubcategory===name?' active':'')+'" data-subcategory="'+esc(name)+'">'+esc(name)+'</button>').join('');
    subcategoryChoices.querySelectorAll('[data-subcategory]').forEach(b=>b.addEventListener('click',()=>{activeSubcategory=activeSubcategory===b.dataset.subcategory?'':b.dataset.subcategory;renderSubcategories();input.value='';selectedCompany='';hideSuggestions();cards.innerHTML='';sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Now search for a company name below.':'Sector selected: '+activeSector+'. Search for a company name below.';}));
   };
-  const chooseSector=name=>{
-   activeSector=name;activeSubcategory='';if(kind)kind.value=name;sectorInput.value=name;sectorSuggestions.hidden=true;
+  const chooseSector=(name,subcategory='')=>{
+   activeSector=name;activeSubcategory=subcategory;if(kind)kind.value=name;sectorInput.value=name;sectorSuggestions.hidden=true;
    input.value='';selectedCompany='';cards.innerHTML='';hideSuggestions();renderSectorChoices();renderSubcategories();
-   sectorNote.textContent='Sector selected: '+name+'. Choose a specialization or search for a company name below.';
+   sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Now search for a company name below.':'Sector selected: '+name+'. Choose a specialization or search for a company name below.';
   };
   renderSectorChoices();
   sectorInput?.addEventListener('input',()=>{
@@ -1173,7 +1173,7 @@ languageSelect.addEventListener('change',()=>{
    const matches=Object.keys(sectorMap).flatMap(sector=>[{sector,label:sector,detail:'Main sector'},...sectorMap[sector].map(sub=>({sector,label:sub,detail:sector}))]).filter(x=>(x.label+' '+x.sector).toLowerCase().includes(q)).slice(0,10);
    sectorSuggestions.innerHTML=matches.length?matches.map(x=>'<button type="button" class="sector-suggestion" data-sector="'+esc(x.sector)+'"><span>'+esc(x.label)+'</span><small>'+esc(x.detail)+'</small></button>').join(''):'<div class="directory-suggestion-empty">No sector match. Try a broader activity.</div>';
    sectorSuggestions.hidden=false;
-   sectorSuggestions.querySelectorAll('[data-sector]').forEach(b=>b.addEventListener('click',()=>chooseSector(b.dataset.sector)));
+   sectorSuggestions.querySelectorAll('[data-sector]').forEach(b=>b.addEventListener('click',()=>{const item=matches.find(x=>x.label===b.querySelector('span')?.textContent);chooseSector(b.dataset.sector,item&&item.label!==item.sector?item.label:'');}));
   });
   sectorInput?.addEventListener('keydown',e=>{if(e.key==='Escape')sectorSuggestions.hidden=true;if(e.key==='Enter'){e.preventDefault();const first=sectorSuggestions.querySelector('[data-sector]');if(first)chooseSector(first.dataset.sector);}});
   companies.forEach(c=>{c[1]=canonicalSector(c[1]);});
