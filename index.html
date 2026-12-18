@@ -85,8 +85,14 @@ body{background:#f4f6ff}
 
 @media(max-width:1000px){.industry-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:620px){.industry-band,.workflow{padding:52px 22px}.industry-head{display:block}.industry-grid{grid-template-columns:repeat(2,1fr)}.workflow-grid{grid-template-columns:1fr}}
+
+/* Restore the original simple language dropdown */
+.language-picker,.language-toggle,.language-panel,.language-options,.language-option,.language-empty{display:none!important}
+.language-wrap select{display:block;max-width:190px;min-width:150px;border:1px solid #59658b;border-radius:8px;padding:10px 12px;background:#202b50;color:white;font:600 12px 'DM Sans';outline:none}
+.language-wrap option{background:white;color:#192342}
+@media(max-width:620px){.language-wrap{width:auto;display:flex;align-items:center;flex-wrap:wrap}.language-wrap select{max-width:190px;min-width:145px}.language-wrap .account-btn{white-space:nowrap}}
 </style></head>
-<body><header class="top"><a class="brand" href="#"><span class="mark">K</span><span>KAVESO<small>GLOBAL BUSINESS NETWORK</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#directory">Directory</a><a href="#industries">Industries</a><a href="#solutions">Solutions</a><a href="#how-it-works">How it works</a><a href="#about">About</a></nav><div class="language-wrap"><div class="language-picker"><button id="languageToggle" class="language-toggle" type="button" aria-expanded="false" aria-controls="languagePanel">🌐 <span id="selectedLanguage">Choose language</span>⌄</button><div id="languagePanel" class="language-panel" hidden><input id="languageSearch" type="search" placeholder="Search a language..." aria-label="Search languages"><div id="languageOptions" class="language-options" role="listbox" aria-label="Available languages"></div></div></div><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
+<body><header class="top"><a class="brand" href="#"><span class="mark">K</span><span>KAVESO<small>GLOBAL BUSINESS NETWORK</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#directory">Directory</a><a href="#industries">Industries</a><a href="#solutions">Solutions</a><a href="#how-it-works">How it works</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ CONNECTING THE GLOBAL ECONOMY</div><h1>Discover business <em>opportunities</em> worldwide</h1><p>A smart global platform connecting companies, suppliers, buyers and partners across markets. Discover businesses, explore products and build new trade relationships.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Trusted discovery</span><span>✧ Smart search</span><span>◎ Global reach</span></div></div><div class="globe" aria-label="KAVESO global network visual"><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i><i class="orbit-dot dot-three"></i><b>K</b></div></section>
 <section class="stats"><div><b>Global</b><span>Business discovery</span></div><div><b>Multi-sector</b><span>Industries & services</span></div><div><b>Smart</b><span>Search experience</span></div><div><b>Connected</b><span>Trade ecosystem</span></div></section>
 
@@ -117,43 +123,29 @@ const data=[
 ];
 function render(){const q=document.querySelector('#search').value.toLowerCase(),k=document.querySelector('#kind').value;const found=data.filter(x=>(k==='All types'||x.type===k)&&Object.values(x).flat().join(' ').toLowerCase().includes(q));document.querySelector('#cards').innerHTML=found.length?found.map(x=>'<article class="card"><div class="icon">▦</div><div class="type">'+x.type+' · '+x.sector+'</div><h3>'+x.name+'</h3><p>'+x.desc+'</p><div class="place">⌖ '+x.country+'</div>'+x.tags.map(t=>'<span class="tag">'+t+'</span>').join('')+'</article>').join(''):'<div class="empty">No sample listings match your search. Try another keyword.</div>'}
 document.querySelector('#search').addEventListener('input',render);document.querySelector('#kind').addEventListener('change',render);document.querySelector('#heroSearch').addEventListener('input',e=>{document.querySelector('#search').value=e.target.value;render()});const languageCodes='aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu'.split(' ');
-const languageToggle=document.querySelector('#languageToggle');
-const languagePanel=document.querySelector('#languagePanel');
-const languageSearch=document.querySelector('#languageSearch');
-const languageOptions=document.querySelector('#languageOptions');
-const selectedLanguage=document.querySelector('#selectedLanguage');
-const languageStatus=document.querySelector('#languageStatus');
+const languageSelect=document.querySelector('#languageSelect');
 const hasDisplayNames=typeof Intl!=='undefined' && typeof Intl.DisplayNames==='function';
 const englishNames=hasDisplayNames?new Intl.DisplayNames(['en'],{type:'language'}):null;
-const fallbackLanguageNames={ar:'Arabic',en:'English',fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',ru:'Russian',zh:'Chinese',ja:'Japanese',ko:'Korean',hi:'Hindi',ur:'Urdu',tr:'Turkish',nl:'Dutch',sv:'Swedish',da:'Danish',no:'Norwegian',fi:'Finnish',pl:'Polish',uk:'Ukrainian',el:'Greek',he:'Hebrew',fa:'Persian',id:'Indonesian',ms:'Malay',th:'Thai',vi:'Vietnamese',bn:'Bengali',ta:'Tamil',te:'Telugu',sw:'Swahili',am:'Amharic',ha:'Hausa',yo:'Yoruba',ig:'Igbo',so:'Somali',af:'Afrikaans',sq:'Albanian',hy:'Armenian',az:'Azerbaijani',eu:'Basque',be:'Belarusian',bs:'Bosnian',bg:'Bulgarian',ca:'Catalan',hr:'Croatian',cs:'Czech',et:'Estonian',gl:'Galician',ka:'Georgian',hu:'Hungarian',is:'Icelandic',ga:'Irish',lv:'Latvian',lt:'Lithuanian',mk:'Macedonian',mt:'Maltese',ro:'Romanian',sr:'Serbian',sk:'Slovak',sl:'Slovenian',cy:'Welsh',zu:'Zulu'};
-const languages=languageCodes.map(code=>{
-  let englishName=fallbackLanguageNames[code]||code.toUpperCase();
-  try{if(englishNames)englishName=englishNames.of(code)||englishName;}catch(e){}
+const fallbackNames={ar:'Arabic',en:'English',fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',ru:'Russian',zh:'Chinese',ja:'Japanese',ko:'Korean',hi:'Hindi',ur:'Urdu',tr:'Turkish',nl:'Dutch',sv:'Swedish',da:'Danish',no:'Norwegian',fi:'Finnish',pl:'Polish',uk:'Ukrainian',el:'Greek',he:'Hebrew',fa:'Persian',id:'Indonesian',ms:'Malay',th:'Thai',vi:'Vietnamese'};
+languageCodes.forEach(code=>{
+  let englishName=fallbackNames[code]||code.toUpperCase();
   let nativeName=englishName;
-  try{
-    if(hasDisplayNames){
-      const nativeDisplay=new Intl.DisplayNames([code],{type:'language'});
-      const candidate=nativeDisplay.of(code);
-      if(candidate && candidate.toLowerCase()!==code.toLowerCase()) nativeName=candidate;
-    }
-  }catch(e){}
-  return {code,nativeName,englishName};
-}).sort((a,b)=>a.nativeName.localeCompare(b.nativeName));
-let activeLanguage='';
-function renderLanguageOptions(query=''){
-  const q=query.trim().toLocaleLowerCase();
-  const matches=languages.filter(item=>!q||item.nativeName.toLocaleLowerCase().includes(q));
-  languageOptions.innerHTML=matches.length?matches.map(item=>'<button type="button" class="language-option" role="option" data-code="'+item.code+'" aria-selected="'+(item.code===activeLanguage)+'"><span>'+item.nativeName+'</span></button>').join(''):'<div class="language-empty">No matching language found.</div>';
-}
-function closeLanguagePanel(){
-  languagePanel.hidden=true;
-  languageToggle.setAttribute('aria-expanded','false');
-}
-languageToggle.addEventListener('click',()=>{
-  const opening=languagePanel.hidden;
-  languagePanel.hidden=!opening;
-  languageToggle.setAttribute('aria-expanded',String(opening));
-  if(opening){languageSearch.value='';renderLanguageOptions();languageSearch.focus();}
+  try{if(englishNames)englishName=englishNames.of(code)||englishName;}catch(e){}
+  try{if(hasDisplayNames){const display=new Intl.DisplayNames([code],{type:'language'});nativeName=display.of(code)||englishName;}}catch(e){}
+  const option=document.createElement('option');
+  option.value=code;
+  option.textContent=nativeName+' — '+englishName;
+  languageSelect.appendChild(option);
+});
+languageSelect.addEventListener('change',()=>{
+  const code=languageSelect.value;
+  if(!code)return;
+  document.documentElement.lang=code;
+  document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(code)?'rtl':'ltr';
+  const status=document.querySelector('#languageStatus');
+  if(status)status.textContent='Language selected. Full page translation will be added in the multilingual release.';
+});
+languageSearch.focus();}
 });
 languageSearch.addEventListener('input',()=>renderLanguageOptions(languageSearch.value));
 languageOptions.addEventListener('click',event=>{
