@@ -90,7 +90,8 @@ body{background:#f4f6ff}
 .language-picker,.language-toggle,.language-panel,.language-options,.language-option,.language-empty{display:none!important}
 .language-wrap select{display:block;max-width:190px;min-width:150px;border:1px solid #59658b;border-radius:8px;padding:10px 12px;background:#202b50;color:white;font:600 12px 'DM Sans';outline:none}
 .language-wrap option{background:white;color:#192342}
-@media(max-width:620px){.language-wrap{width:auto;display:flex;align-items:center;flex-wrap:wrap}.language-wrap select{max-width:190px;min-width:145px}.language-wrap .account-btn{white-space:nowrap}}
+.language-wrap select#languageSelect{display:block!important;visibility:visible!important;opacity:1!important;flex:0 1 190px;min-width:145px;min-height:40px}
+@media(max-width:620px){.top .language-wrap{width:100%;display:flex!important;visibility:visible!important;align-items:center;flex-wrap:wrap;gap:8px}.top .language-wrap select#languageSelect{display:block!important;flex:1 1 145px;width:auto;max-width:none;min-width:145px;min-height:42px}.top .language-wrap .account-btn{display:block!important;white-space:nowrap}.top .language-wrap .language-status{display:block!important;flex:1 0 100%}}
 </style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark">K</span><span>KAVESO<small>GLOBAL BUSINESS NETWORK</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#directory">Directory</a><a href="#industries">Industries</a><a href="#solutions">Solutions</a><a href="#how-it-works">How it works</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ CONNECTING THE GLOBAL ECONOMY</div><h1>Discover business <em>opportunities</em> worldwide</h1><p>A smart global platform connecting companies, suppliers, buyers and partners across markets. Discover businesses, explore products and build new trade relationships.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Trusted discovery</span><span>✧ Smart search</span><span>◎ Global reach</span></div></div><div class="globe" aria-label="KAVESO global network visual"><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i><i class="orbit-dot dot-three"></i><b>K</b></div></section>
@@ -145,26 +146,6 @@ languageSelect.addEventListener('change',()=>{
   const status=document.querySelector('#languageStatus');
   if(status)status.textContent='Language selected. Full page translation will be added in the multilingual release.';
 });
-languageSearch.focus();}
-});
-languageSearch.addEventListener('input',()=>renderLanguageOptions(languageSearch.value));
-languageOptions.addEventListener('click',event=>{
-  const option=event.target.closest('[data-code]');
-  if(!option)return;
-  const item=languages.find(language=>language.code===option.dataset.code);
-  if(!item)return;
-  activeLanguage=item.code;
-  selectedLanguage.textContent=item.nativeName;
-  document.documentElement.lang=item.code;
-  document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(item.code)?'rtl':'ltr';
-  languageStatus.textContent='Full page translation is not enabled yet.';
-  renderLanguageOptions(languageSearch.value);
-  closeLanguagePanel();
-});
-document.addEventListener('click',event=>{
-  if(!event.target.closest('.language-picker'))closeLanguagePanel();
-});
-renderLanguageOptions();
 render();
 </script><div class="auth-backdrop" id="authBackdrop"><section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="auth-close" id="authClose" type="button">✕</button><h2 id="authTitle">KAVESO Account</h2><p class="muted">Create an account or sign in to access your business workspace.</p><form id="authForm"><input id="authEmail" type="email" placeholder="Email address" required autocomplete="email"><input id="authPassword" type="password" placeholder="Password (at least 8 characters)" required minlength="8" autocomplete="current-password"><input id="fullName" type="text" placeholder="Full name / Company contact"><select id="accountType"><option value="individual">Individual</option><option value="company">Company</option><option value="supplier">Supplier</option><option value="buyer">Buyer</option><option value="distributor">Distributor</option><option value="service_provider">Service provider</option></select><button type="submit" id="signInBtn">Sign in</button><button type="button" class="secondary" id="signUpBtn">Create account</button><button type="button" class="secondary" id="signOutBtn" hidden>Sign out</button></form><div class="auth-msg" id="authMessage" aria-live="polite">Account services require the secure database connection to be configured.</div></section></div>
 <script type="module" src="/src/backend.js"></script>
