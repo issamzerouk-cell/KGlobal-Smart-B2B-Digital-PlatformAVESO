@@ -76,10 +76,81 @@ function showSession(user) {
     renderInquiryList($('#receivedTradeInquiries'), [], 'Sign in to view requests sent to your companies.');
     setAuthMode('signin');
   }
+  if (configured) loadPricingPlans();
 }
 function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
+async function loadPricingPlans() {
+  if (!supabase) return;
+  const { data: plans, error } = await supabase.from('subscription_plans')
+    .select('id,plan_code,display_name,price_usd,billing_interval,is_active')
+    .eq('is_active', true).order('sort_order');
+  if (error) {
+    console.info('KAVESO subscription plans are not available yet:', error.message);
+    return;
+  }
+  (plans || []).forEach(plan => {
+    const target = document.querySelector('[data-plan-price="' + plan.plan_code + '"]');
+    if (!target) return;
+    if (plan.plan_code === 'free' || Number(plan.price_usd) === 0) {
+      target.textContent = 'Free access';
+    } else if (plan.price_usd === null || plan.price_usd === undefined) {
+      target.textContent = 'Contact for price';
+    } else {
+      const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(plan.price_usd));
+      target.textContent = amount + ' USD / ' + (plan.billing_interval === 'yearly' ? 'year' : plan.billing_interval);
+    }
+  });
+
+  const panel = $('#ownerPricingPanel');
+  const list = $('#ownerPricingList');
+  if (!panel || !list) return;
+  panel.hidden = true;
+  if (!currentUser) return;
+  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+    .select('owner_user_id').eq('singleton', true).maybeSingle();
+  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
+  panel.hidden = false;
+  const editable = (plans || []).filter(plan => ['business','professional','enterprise'].includes(plan.plan_code));
+  list.innerHTML = editable.map(plan => `
+    <div class="owner-price-row" data-owner-plan="${safe(plan.id)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px;border-bottom:1px solid #e8ebf5">
+      <label style="font-weight:700;min-width:130px" for="owner-price-${safe(plan.plan_code)}">${safe(plan.display_name)}</label>
+      <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px">
+        <input id="owner-price-${safe(plan.plan_code)}" data-owner-price type="number" min="0" step="0.01" value="${plan.price_usd === null ? '' : safe(plan.price_usd)}" placeholder="USD per year" style="width:100%;max-width:170px;padding:10px;border:1px solid #dfe3ee;border-radius:8px">
+        <span>USD / year</span>
+        <button type="button" data-save-plan-price style="border:0;border-radius:8px;padding:10px 13px;background:#6d60e8;color:#fff;font-weight:700;cursor:pointer">Save</button>
+      </div>
+    </div>`).join('') || '<p class="my-company-empty">No paid plans are available.</p>';
+}
+
+$('#ownerPricingList')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-save-plan-price]');
+  if (!button || !currentUser || !supabase) return;
+  const row = button.closest('[data-owner-plan]');
+  const input = row?.querySelector('[data-owner-price]');
+  const feedback = $('#ownerPricingMessage');
+  const planId = row?.dataset.ownerPlan;
+  const raw = input?.value.trim();
+  const price = raw === '' ? null : Number(raw);
+  if (!planId || price === null || !Number.isFinite(price) || price < 0) {
+    if (feedback) feedback.textContent = 'Enter a valid annual USD price (zero or greater).';
+    return;
+  }
+  button.disabled = true;
+  if (feedback) feedback.textContent = 'Saving the new price securely…';
+  const { data, error } = await supabase.from('subscription_plans')
+    .update({ price_usd: price, price_currency: 'USD', billing_interval: 'yearly', updated_at: new Date().toISOString() })
+    .eq('id', planId).select('id').maybeSingle();
+  button.disabled = false;
+  if (error || !data) {
+    if (feedback) feedback.textContent = 'Price was not changed: ' + (error?.message || 'The owner permission or database migration is not active.');
+    return;
+  }
+  if (feedback) feedback.textContent = 'Price updated successfully.';
+  await loadPricingPlans();
+});
+
 function safeHttpUrl(value) {
   try {
     const url = new URL(String(value || ''));
