@@ -134,11 +134,17 @@ async function loadCompanies() {
   renderDirectory();
 }
 $('#search')?.addEventListener('input', renderDirectory);
+$('#heroSearch')?.addEventListener('input', event => {
+  const search = $('#search');
+  if (search) search.value = event.target.value;
+  renderDirectory();
+});
 $('#directorySearchBtn')?.addEventListener('click', renderDirectory);
 $('#search')?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); renderDirectory(); } });
 $('#kind')?.addEventListener('change', renderDirectory);
 
 if (!configured) {
+  renderDirectory();
   say('Backend not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to activate accounts and company profiles.');
   accountBtn?.addEventListener('click', () => say('Connect the Supabase project before account registration can work.'));
   $('#addCompanyBtn')?.addEventListener('click', openAuth);
