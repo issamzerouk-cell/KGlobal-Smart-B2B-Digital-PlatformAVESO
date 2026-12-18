@@ -14,6 +14,10 @@ const accountBtn = $('#accountBtn');
 const signInBtn = $('#signInBtn');
 const signUpBtn = $('#signUpBtn');
 const signOutBtn = $('#signOutBtn');
+const modeToggle = $('#authModeToggle');
+const authDescription = $('#authDescription');
+const authFields = ['#authEmail', '#authPassword', '#fullName', '#accountType'].map($);
+let authMode = 'signin';
 const companyDialog = $('#companyDialog');
 const companyForm = $('#companyForm');
 let currentUser = null;
@@ -25,21 +29,35 @@ accountBtn?.addEventListener('click', openAuth);
 $('#authClose')?.addEventListener('click', closeAuth);
 backdrop?.addEventListener('click', e => { if (e.target === backdrop) closeAuth(); });
 
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === 'signup';
+  if (signInBtn) signInBtn.hidden = registering;
+  if (signUpBtn) signUpBtn.hidden = !registering;
+  if (modeToggle) {
+    modeToggle.hidden = false;
+    modeToggle.textContent = registering ? 'Already have an account? Sign in' : 'New to KAVESO? Create an account';
+  }
+  if (authFields[2]) authFields[2].hidden = !registering;
+  if (authFields[3]) authFields[3].hidden = !registering;
+  if (authDescription) authDescription.textContent = registering
+    ? 'Create your KAVESO account to join the global business network.'
+    : 'Sign in to continue to your KAVESO business workspace.';
+  if (signOutBtn) signOutBtn.hidden = true;
+}
 function showSession(user) {
   currentUser = user || null;
   if (!accountBtn) return;
-  if (!user) {
-    accountBtn.textContent = 'Sign in / Register';
-    if (signOutBtn) signOutBtn.hidden = true;
-    if (signInBtn) signInBtn.hidden = false;
-    if (signUpBtn) signUpBtn.hidden = false;
-    return;
-  }
-  accountBtn.textContent = user.email || 'My account';
-  if (signOutBtn) signOutBtn.hidden = false;
-  if (signInBtn) signInBtn.hidden = true;
-  if (signUpBtn) signUpBtn.hidden = true;
-  say('Signed in as ' + user.email);
+  const signedIn = Boolean(user);
+  accountBtn.textContent = signedIn ? (user.email || 'My account') : 'Sign in / Register';
+  authFields.forEach(field => { if (field) field.hidden = signedIn; });
+  if (signInBtn) signInBtn.hidden = signedIn || authMode === 'signup';
+  if (signUpBtn) signUpBtn.hidden = signedIn || authMode !== 'signup';
+  if (modeToggle) modeToggle.hidden = signedIn;
+  if (signOutBtn) signOutBtn.hidden = !signedIn;
+  if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
+  if (signedIn) say('Signed in as ' + user.email);
+  else setAuthMode('signin');
 }
 
 function safe(value) {
@@ -79,6 +97,11 @@ if (!configured) {
   });
   supabase.auth.onAuthStateChange((_event, session) => showSession(session?.user));
 
+  modeToggle?.addEventListener('click', () => {
+    setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+    say('');
+  });
+
   signInBtn?.addEventListener('click', async e => {
     e.preventDefault();
     const email = $('#authEmail').value.trim();
@@ -106,13 +129,16 @@ if (!configured) {
       showSession(data.user);
       say('Account created successfully.');
       closeAuth();
-    } else say('Check your email to confirm your account, then sign in.');
+    } else {
+      setAuthMode('signin');
+      say('Account created. Check your email and confirm your address, then sign in here.');
+    }
   });
 
   signOutBtn?.addEventListener('click', async () => {
     const { error } = await supabase.auth.signOut();
     say(error ? error.message : 'You have signed out.');
-    if (!error) showSession(null);
+    if (!error) { showSession(null); setAuthMode('signin'); }
   });
 
   $('#addCompanyBtn')?.addEventListener('click', () => {
