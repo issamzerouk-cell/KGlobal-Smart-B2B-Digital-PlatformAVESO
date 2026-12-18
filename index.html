@@ -179,7 +179,22 @@ footer{background:#060b1c;color:#9eacce;border-top:1px solid #aabaff20;padding:3
 .dash-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .dash-actions button,.dash-actions a{border:1px solid #7889c555;border-radius:10px;padding:12px 16px;background:#1b2a52;color:#edf2ff;text-decoration:none;font:700 11px 'DM Sans';cursor:pointer}
 .dash-actions .primary{background:linear-gradient(110deg,#806cf4,#3d9de4);border:0}
-@media(max-width:650px){.member-dashboard{padding:48px 20px}.dash-grid{grid-template-columns:1fr}}
+.my-company-section{margin-top:30px;padding:22px;border:1px solid #9eb2ed2b;border-radius:16px;background:#ffffff09}
+.my-company-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.my-company-heading h3{margin:0;color:#fff;font:700 17px Manrope}
+.my-company-heading span{color:#9eadd0;font-size:10px}
+.my-company-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.my-company-item{padding:15px;border:1px solid #9eb2ed28;border-radius:12px;background:#ffffff08;min-width:0}
+.my-company-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.my-company-top strong{color:#fff;font:700 13px Manrope;overflow-wrap:anywhere}
+.my-company-item p{margin:8px 0;color:#aab8d8;font-size:11px;line-height:1.6}
+.my-company-item a{color:#9ce7ef;font-size:11px;text-decoration:none}
+.my-company-status{flex-shrink:0;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;background:#ffffff16;color:#d6ddf5}
+.my-company-status.verified{background:#164b4388;color:#8ef0cb}
+.my-company-status.pending{background:#6b542c88;color:#ffdc91}
+.my-company-status.rejected{background:#703b5488;color:#ffb5c5}
+.my-company-empty{margin:0;padding:14px;color:#aab8d8;font-size:11px;line-height:1.6}
+@media(max-width:650px){.member-dashboard{padding:48px 20px}.dash-grid{grid-template-columns:1fr}.my-company-list{grid-template-columns:1fr}.my-company-heading{align-items:flex-start;flex-direction:column}}
 
 /* KAVESO signature mark, sector icons and decentralized network identity */
 .mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#8e78ff 0%,#5369d9 52%,#35cce3 100%);transform:none;box-shadow:0 8px 24px #6c65ed66,inset 0 1px 0 #ffffff88;overflow:hidden}
@@ -876,6 +891,10 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
       <article class="dash-card"><b>Company presence</b><span>Publish a company profile to introduce your business to the KAVESO network.</span></article>
       <article class="dash-card"><b>Trade opportunities</b><span>Explore markets, discover potential partners and prepare to connect across borders.</span></article>
     </div>
+    <section class="my-company-section" aria-labelledby="myCompanyHeading">
+      <div class="my-company-heading"><h3 id="myCompanyHeading">My company profiles</h3><span>Manage your published business presence</span></div>
+      <div id="myCompanyProfiles" class="my-company-list" aria-live="polite"><p class="my-company-empty">Your company profiles will appear here.</p></div>
+    </section>
     <div class="dash-actions">
       <button class="primary" type="button" id="dashboardAddCompany">＋ Add company profile</button>
       <a href="#directory">Explore business directory ↗</a>
