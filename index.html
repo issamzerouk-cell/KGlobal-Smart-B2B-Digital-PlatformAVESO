@@ -39,11 +39,50 @@ body{background:#f4f6ff}
 @media(max-width:900px){.globe{filter:saturate(.9)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+.industry-band{padding:64px 7%;background:linear-gradient(180deg,#f4f6ff,#fff)}
+.industry-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px}
+.industry-head h2{font:800 clamp(26px,3vw,36px) Manrope;margin:10px 0}
+.industry-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+.industry-tile{min-height:145px;padding:19px 15px;border-radius:16px;background:linear-gradient(145deg,#fff,#f0f2ff);border:1px solid #e2e7fb;box-shadow:0 12px 26px #283b7a0c;transition:.3s}
+.industry-tile:hover{transform:translateY(-7px) rotateX(3deg);box-shadow:0 22px 34px #283b7a1c;border-color:#b9c2ff}
+.tile-icon{font-size:27px;display:block;margin-bottom:17px;filter:drop-shadow(0 5px 5px #6d60e833)}
+.industry-tile b{font:700 12px Manrope;color:#26345f;display:block}
+.industry-tile small{font-size:10px;color:#8993ad;display:block;margin-top:6px}
+.workflow{padding:70px 7%;background:#111a3b;color:white;position:relative;overflow:hidden}
+.workflow h2{font:800 clamp(27px,3vw,38px) Manrope;margin:10px 0}
+.workflow .muted{color:#aeb9d9}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.workflow-step{padding:23px;border:1px solid #6573aa55;background:linear-gradient(145deg,#ffffff12,#ffffff06);border-radius:16px}
+.workflow-step .number{width:35px;height:35px;border-radius:10px;background:linear-gradient(135deg,#8b78ff,#43cce5);display:grid;place-items:center;font-weight:800}
+.workflow-step h3{font:700 16px Manrope;margin:18px 0 8px}
+.workflow-step p{font-size:11px;line-height:1.8;color:#b7c2e1;margin:0}
+.globe .orbit-dot{position:absolute;width:13px;height:13px;border-radius:50%;background:#68e7ff;box-shadow:0 0 18px #68e7ff;z-index:2}
+.globe .dot-one{top:18%;left:19%}.globe .dot-two{right:13%;top:48%;width:9px;height:9px;background:#c3a5ff}.globe .dot-three{bottom:17%;left:39%;width:7px;height:7px}
+.directory-toolbar{display:flex;justify-content:space-between;gap:15px;margin-top:28px;padding:14px 16px;background:#fff;border:1px solid #e7eafb;border-radius:13px}
+.directory-toolbar strong{font:700 12px Manrope;color:#34416c}.directory-toolbar span{font-size:10px;color:#8993aa}
+.section#directory{background:linear-gradient(180deg,#fff,#f8f9ff)}
+@media(max-width:1000px){.industry-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.industry-band,.workflow{padding:52px 22px}.industry-head{display:block}.industry-grid{grid-template-columns:repeat(2,1fr)}.workflow-grid{grid-template-columns:1fr}}
 </style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark">K</span><span>KAVESO<small>GLOBAL BUSINESS NETWORK</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#directory">Business Directory</a><a href="#solutions">Solutions</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a></div></header>
-<main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ CONNECTING THE GLOBAL ECONOMY</div><h1>Discover business <em>opportunities</em> worldwide</h1><p>A smart global platform connecting companies, suppliers, buyers and partners across markets. Discover businesses, explore products and build new trade relationships.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Trusted discovery</span><span>✧ Smart search</span><span>◎ Global reach</span></div></div><div class="globe"><b>K</b></div></section>
+<main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ CONNECTING THE GLOBAL ECONOMY</div><h1>Discover business <em>opportunities</em> worldwide</h1><p>A smart global platform connecting companies, suppliers, buyers and partners across markets. Discover businesses, explore products and build new trade relationships.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Trusted discovery</span><span>✧ Smart search</span><span>◎ Global reach</span></div></div><div class="globe" aria-label="KAVESO global network visual"><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i><i class="orbit-dot dot-three"></i><b>K</b></div></section>
 <section class="stats"><div><b>Global</b><span>Business discovery</span></div><div><b>Multi-sector</b><span>Industries & services</span></div><div><b>Smart</b><span>Search experience</span></div><div><b>Connected</b><span>Trade ecosystem</span></div></section>
-<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="filters"><input id="search" placeholder="Search company, sector, country..."><select id="kind"><option>All types</option><option>Manufacturer</option><option>Supplier</option><option>Distributor</option><option>Service provider</option></select></div><div class="cards" id="cards"></div><p class="muted">Initial preview listings are demonstration data. Live company registration, verified profiles, messaging and database search require backend integration.</p></section>
+
+<section class="industry-band" id="industries"><div class="industry-head"><div><div class="eyebrow">EXPLORE THE WORLD OF BUSINESS</div><h2>One network. Every industry.</h2><p class="muted">Start with a sector and discover the companies, products and services shaping it.</p></div><span class="muted">Global industry discovery ↗</span></div><div class="industry-grid">
+<article class="industry-tile"><span class="tile-icon">⚙️</span><b>Manufacturing</b><small>Factories & production</small></article>
+<article class="industry-tile"><span class="tile-icon">⚡</span><b>Energy</b><small>Power & renewables</small></article>
+<article class="industry-tile"><span class="tile-icon">🚢</span><b>Logistics</b><small>Shipping & supply chain</small></article>
+<article class="industry-tile"><span class="tile-icon">🧪</span><b>Healthcare</b><small>Medical & laboratory</small></article>
+<article class="industry-tile"><span class="tile-icon">🌱</span><b>Agriculture</b><small>Food & agri-business</small></article>
+<article class="industry-tile"><span class="tile-icon">💻</span><b>Technology</b><small>Software & innovation</small></article>
+</div></section>
+<section class="workflow"><div class="eyebrow">A CLEARER WAY TO CONNECT</div><h2>From discovery to opportunity.</h2><p class="muted">A simple journey designed to make global business connections easier.</p><div class="workflow-grid">
+<article class="workflow-step"><span class="number">01</span><h3>Discover</h3><p>Search across business sectors, products, services and markets to find relevant companies.</p></article>
+<article class="workflow-step"><span class="number">02</span><h3>Evaluate</h3><p>Explore company profiles, capabilities and business information before making contact.</p></article>
+<article class="workflow-step"><span class="number">03</span><h3>Connect</h3><p>Build relationships with potential suppliers, buyers, distributors and business partners.</p></article>
+</div></section>
+<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Preview listings · Search and filter</span></div><div class="filters"><input id="search" placeholder="Search company, sector, country..."><select id="kind"><option>All types</option><option>Manufacturer</option><option>Supplier</option><option>Distributor</option><option>Service provider</option></select></div><div class="cards" id="cards"></div><p class="muted">Initial preview listings are demonstration data. Live company registration, verified profiles, messaging and database search require backend integration.</p></section>
 <section class="section features" id="solutions"><div class="eyebrow">ONE CONNECTED ECOSYSTEM</div><h2>Everything businesses need to connect</h2><div class="feature-grid"><div class="feature"><div class="icon">⌕</div><strong>Intelligent discovery</strong><p>Find companies, products and services through one unified search experience.</p></div><div class="feature"><div class="icon">♧</div><strong>Business connections</strong><p>Discover suppliers, buyers, distributors and potential strategic partners.</p></div><div class="feature"><div class="icon">◎</div><strong>Global marketplace</strong><p>Explore opportunities across countries, industries and international markets.</p></div><div class="feature"><div class="icon">▷</div><strong>Media & promotion</strong><p>A future-ready space for business videos, product showcases and promotion.</p></div></div></section>
 <section class="join" id="join"><div class="eyebrow">BUILD THE NEXT GLOBAL NETWORK</div><h2>Make your business visible to the world.</h2><p>KAVESO is being built as a digital gateway for global business discovery and trade.</p><a href="mailto:hello@kaveso.com">Contact the team ↗</a></section></main>
 <footer id="about"><span class="brand">KAVESO</span><span>© 2026 KAVESO · Initial platform preview</span><span>Knowledge · Access · Value · Ecosystem · Services · Opportunities</span></footer>
