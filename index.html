@@ -938,7 +938,7 @@ languageSelect.addEventListener('change',()=>{
 <div class="confirmation-help" id="confirmationHelp"><p><strong>Email confirmation</strong>Didn’t receive the confirmation email? Request a new one here.</p><button type="button" id="resendConfirmationBtn">↗ Resend confirmation email</button></div><button type="button" class="secondary" id="signOutBtn" hidden>Sign out</button><div class="auth-msg" id="authMessage" aria-live="polite">Account services require the secure database connection to be configured.</div></section></div><script type="module" src="/src/backend.js"></script>
 <script>
 (() => {
- const companies=[
+ let companies=[
  ["Microsoft","Technology","United States","Software, cloud computing, AI and enterprise technology."],
  ["Samsung Electronics","Technology","South Korea","Consumer electronics and semiconductors."],
  ["Siemens","Manufacturing","Germany","Industrial technology and automation."],
@@ -974,6 +974,28 @@ languageSelect.addEventListener('change',()=>{
   "ABB":"https://global.abb","Hitachi":"https://www.hitachi.com","Bayer":"https://www.bayer.com","DP World":"https://www.dpworld.com"
  };
  const websiteLink=name=>officialWebsites[name]||'';
+ const safeWebsiteUrl=value=>{
+  try{const u=new URL(String(value||''));return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}
+ };
+ window.addEventListener('kaveso-directory-updated',event=>{
+  const incoming=event.detail||{};
+  const mergeCompany=company=>{
+   const name=String(company.name||'').trim();
+   if(!name)return;
+   const url=safeWebsiteUrl(company.website||company.source_url);
+   if(url)officialWebsites[name]=url;
+   const existing=companies.find(c=>c[0].toLocaleLowerCase()===name.toLocaleLowerCase());
+   if(!existing)companies.push([name,company.industry||'Business',company.country||'',company.description||'Company profile on KAVESO.']);
+   else{
+    if(company.industry)existing[1]=company.industry;
+    if(company.country)existing[2]=company.country;
+    if(company.description)existing[3]=company.description;
+   }
+  };
+  (incoming.publicCompanies||[]).forEach(mergeCompany);
+  (incoming.verifiedCompanies||[]).forEach(mergeCompany);
+  if(typeof draw==='function')draw();
+ });
  const start=()=>{
   const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),kind=document.getElementById('kind'),cards=document.getElementById('cards'),hero=document.getElementById('heroSearch'),suggestions=document.getElementById('directorySuggestions');
   if(!input||!button||!cards||!suggestions||input.dataset.kavesoFallback==='ready')return;
