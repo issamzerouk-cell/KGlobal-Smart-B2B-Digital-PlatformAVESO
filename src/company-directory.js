@@ -1,0 +1,29 @@
+// Publicly listed companies for the initial KAVESO discovery directory.
+// These are independent public-company listings, NOT KAVESO members or endorsements.
+// Recheck each official website before relying on contact or corporate details.
+export const PUBLIC_COMPANIES = [
+  {name:"Microsoft",industry:"Technology",country:"United States",city:"Redmond",website:"https://www.microsoft.com",description:"Software, cloud computing, AI and enterprise technology.",tags:["Software","Cloud","AI","Enterprise"]},
+  {name:"Samsung Electronics",industry:"Technology",country:"South Korea",city:"Suwon",website:"https://www.samsung.com",description:"Consumer electronics, semiconductors and connected technology.",tags:["Electronics","Semiconductors","Devices"]},
+  {name:"Siemens",industry:"Manufacturing",country:"Germany",city:"Munich",website:"https://www.siemens.com",description:"Industrial technology, automation, infrastructure and digital industries.",tags:["Automation","Engineering","Industrial"]},
+  {name:"Toyota Motor Corporation",industry:"Manufacturing",country:"Japan",city:"Toyota City",website:"https://global.toyota",description:"Automotive manufacturing, mobility and vehicle technologies.",tags:["Automotive","Vehicles","Mobility"]},
+  {name:"Schneider Electric",industry:"Energy",country:"France",city:"Rueil-Malmaison",website:"https://www.se.com",description:"Energy management, electrical equipment and industrial automation.",tags:["Energy Management","Electrical","Automation"]},
+  {name:"Saudi Aramco",industry:"Energy",country:"Saudi Arabia",city:"Dhahran",website:"https://www.aramco.com",description:"Integrated energy and chemicals company.",tags:["Oil","Gas","Chemicals","Energy"]},
+  {name:"Eni",industry:"Energy",country:"Italy",city:"Rome",website:"https://www.eni.com",description:"Energy company active across energy, resources and transition technologies.",tags:["Energy","Oil","Gas","Renewables"]},
+  {name:"Maersk",industry:"Logistics",country:"Denmark",city:"Copenhagen",website:"https://www.maersk.com",description:"Integrated container logistics, shipping and supply-chain services.",tags:["Shipping","Freight","Supply Chain"]},
+  {name:"DHL Group",industry:"Logistics",country:"Germany",city:"Bonn",website:"https://www.dhl.com",description:"International express, freight, parcel and logistics services.",tags:["Courier","Freight","Warehousing"]},
+  {name:"Nestlé",industry:"Agriculture",country:"Switzerland",city:"Vevey",website:"https://www.nestle.com",description:"Food and beverage products and nutrition businesses.",tags:["Food","Beverages","Nutrition"]},
+  {name:"Unilever",industry:"Manufacturing",country:"United Kingdom",city:"London",website:"https://www.unilever.com",description:"Consumer goods across personal care, home care and food categories.",tags:["Consumer Goods","Personal Care","Food"]},
+  {name:"AstraZeneca",industry:"Healthcare",country:"United Kingdom",city:"Cambridge",website:"https://www.astrazeneca.com",description:"Biopharmaceutical research, development and medicines.",tags:["Pharmaceuticals","Biotechnology","Medicines"]},
+  {name:"Novartis",industry:"Healthcare",country:"Switzerland",city:"Basel",website:"https://www.novartis.com",description:"Innovative medicines and pharmaceutical research.",tags:["Pharmaceuticals","Medicines","Research"]},
+  {name:"Caterpillar",industry:"Manufacturing",country:"United States",city:"Irving",website:"https://www.caterpillar.com",description:"Construction and mining equipment, engines and industrial services.",tags:["Heavy Equipment","Mining","Construction"]},
+  {name:"Tata Consultancy Services",industry:"Technology",country:"India",city:"Mumbai",website:"https://www.tcs.com",description:"IT services, consulting and business solutions.",tags:["IT Services","Consulting","Digital"]},
+  {name:"Alibaba Group",industry:"Technology",country:"China",city:"Hangzhou",website:"https://www.alibabagroup.com",description:"Technology and digital commerce businesses.",tags:["E-commerce","Cloud","Digital Commerce"]},
+  {name:"Vale",industry:"Manufacturing",country:"Brazil",city:"Rio de Janeiro",website:"https://www.vale.com",description:"Mining and production of iron ore, nickel and other resources.",tags:["Mining","Metals","Raw Materials"]},
+  {name:"JBS",industry:"Agriculture",country:"Brazil",city:"São Paulo",website:"https://www.jbs.com.br",description:"Food company operating across meat and food production chains.",tags:["Food Production","Protein","Agribusiness"]},
+  {name:"Emirates",industry:"Logistics",country:"United Arab Emirates",city:"Dubai",website:"https://www.emirates.com",description:"International airline and air cargo connectivity.",tags:["Aviation","Cargo","Transport"]},
+  {name:"Iberdrola",industry:"Energy",country:"Spain",city:"Bilbao",website:"https://www.iberdrola.com",description:"Electricity utility and renewable energy company.",tags:["Renewable Energy","Electricity","Wind"]},
+  {name:"ABB",industry:"Manufacturing",country:"Switzerland",city:"Zurich",website:"https://global.abb",description:"Electrification and automation technologies for industry and infrastructure.",tags:["Electrification","Robotics","Automation"]},
+  {name:"Hitachi",industry:"Technology",country:"Japan",city:"Tokyo",website:"https://www.hitachi.com",description:"Digital systems, industrial technologies and infrastructure solutions.",tags:["Digital","Infrastructure","Industrial"]},
+  {name:"Bayer",industry:"Healthcare",country:"Germany",city:"Leverkusen",website:"https://www.bayer.com",description:"Life sciences businesses in healthcare and agriculture.",tags:["Life Sciences","Pharmaceuticals","Crop Science"]},
+  {name:"DP World",industry:"Logistics",country:"United Arab Emirates",city:"Dubai",website:"https://www.dpworld.com",description:"Ports, terminals, logistics and global supply-chain solutions.",tags:["Ports","Shipping","Supply Chain"]}
+];
