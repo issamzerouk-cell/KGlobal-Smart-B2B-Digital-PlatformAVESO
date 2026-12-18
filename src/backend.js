@@ -67,7 +67,7 @@ function showSession(user) {
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
     say('Signed in as ' + user.email);
-    if (configured) { loadMyCompanies(); loadTradeInquiries(); }
+    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); }
   } else {
     renderMyCompanies([]);
     renderInquiryList($('#sentTradeInquiries'), [], 'Sign in to view your sent requests.');
@@ -194,6 +194,67 @@ async function loadMyCompanies() {
     return;
   }
   renderMyCompanies(data || []);
+}
+
+
+let editingProductId = null;
+const productDialog = $('#productDialog');
+const productForm = $('#productForm');
+function openProductDialog(product = null, companies = []) {
+  if (!productDialog || !productForm) return;
+  editingProductId = product?.id || null;
+  const select = $('#productCompany');
+  select.innerHTML = companies.map(company =>
+    '<option value="' + safe(company.id) + '">' + safe(company.name) + '</option>'
+  ).join('');
+  if (product?.company_id) select.value = product.company_id;
+  $('#productDialogTitle').textContent = editingProductId ? 'Edit product' : 'Add a product';
+  $('#productSubmit').textContent = editingProductId ? 'Save changes' : 'Add product';
+  $('#productName').value = product?.name || '';
+  $('#productCategory').value = product?.category || '';
+  $('#productDescription').value = product?.description || '';
+  $('#productPrice').value = product?.price ?? '';
+  $('#productCurrency').value = product?.currency || 'USD';
+  $('#productMessage').textContent = '';
+  productDialog.style.display = 'flex';
+}
+async function loadMyProducts() {
+  const target = $('#myProductsList');
+  const addButton = $('#addProductBtn');
+  if (!target || !supabase || !currentUser) return;
+  target.innerHTML = '<p class="my-company-empty">Loading your products…</p>';
+  const { data: companies, error: companyError } = await supabase.from('companies')
+    .select('id,name').eq('owner_id', currentUser.id).order('name');
+  if (companyError) {
+    target.innerHTML = '<p class="my-company-empty">Could not load your companies: ' + safe(companyError.message) + '</p>';
+    if (addButton) addButton.disabled = true;
+    return;
+  }
+  const owned = companies || [];
+  if (addButton) addButton.disabled = !owned.length;
+  if (!owned.length) {
+    target.innerHTML = '<p class="my-company-empty">Create a company profile first, then you can add products.</p>';
+    return;
+  }
+  const ids = owned.map(company => company.id);
+  const names = Object.fromEntries(owned.map(company => [company.id, company.name]));
+  const { data: products, error } = await supabase.from('products')
+    .select('id,company_id,name,description,category,price,currency,created_at')
+    .in('company_id', ids).order('created_at', { ascending: false }).limit(200);
+  if (error) {
+    target.innerHTML = '<p class="my-company-empty">Could not load products: ' + safe(error.message) + '</p>';
+    return;
+  }
+  if (!products?.length) {
+    target.innerHTML = '<p class="my-company-empty">No products yet. Add your first product or service.</p>';
+    return;
+  }
+  target.innerHTML = products.map(product => {
+    const price = product.price === null || product.price === undefined || product.price === ''
+      ? 'Price on request'
+      : safe(product.price) + ' ' + safe(product.currency || 'USD');
+    return '<article class="my-company-item" data-product-id="' + safe(product.id) + '"><div class="my-company-top"><strong>' + safe(product.name) + '</strong><span class="my-company-status">' + safe(product.category || 'Product') + '</span></div><p>' + safe(names[product.company_id] || 'Your company') + ' · ' + price + '</p>' + (product.description ? '<p class="my-company-description">' + safe(product.description) + '</p>' : '') + '<div class="my-company-actions"><button type="button" data-product-action="edit">Edit product</button><button type="button" class="delete" data-product-action="delete">Delete</button></div></article>';
+  }).join('');
 }
 
 function renderInquiryList(target, rows, emptyText, companyNames = {}) {
@@ -448,6 +509,97 @@ if (!configured) {
     if (!currentUser) { openAuth(); say('Sign in or create an account before publishing a company profile.'); return; }
     openCompanyDialog();
   });
+
+  $('#addProductBtn')?.addEventListener('click', async () => {
+    if (!currentUser) { openAuth(); return; }
+    const { data: companies, error } = await supabase.from('companies')
+      .select('id,name').eq('owner_id', currentUser.id).order('name');
+    if (error) { say('Could not load your companies: ' + error.message); return; }
+    if (!companies?.length) { say('Create a company profile before adding products.'); return; }
+    openProductDialog(null, companies);
+  });
+  $('#productCancel')?.addEventListener('click', () => {
+    if (productDialog) productDialog.style.display = 'none';
+    editingProductId = null;
+    productForm?.reset();
+  });
+  productDialog?.addEventListener('click', event => {
+    if (event.target === productDialog) {
+      productDialog.style.display = 'none';
+      editingProductId = null;
+      productForm?.reset();
+    }
+  });
+  $('#myProductsList')?.addEventListener('click', async event => {
+    const button = event.target.closest('[data-product-action]');
+    if (!button || !currentUser) return;
+    const card = button.closest('[data-product-id]');
+    const productId = card?.dataset.productId;
+    if (!productId) return;
+    const { data: companies, error: companyError } = await supabase.from('companies')
+      .select('id,name').eq('owner_id', currentUser.id);
+    if (companyError || !companies?.length) { say('Could not verify your company profiles.'); return; }
+    const companyIds = companies.map(company => company.id);
+    if (button.dataset.productAction === 'edit') {
+      const { data, error } = await supabase.from('products')
+        .select('id,company_id,name,description,category,price,currency')
+        .eq('id', productId).in('company_id', companyIds).single();
+      if (error || !data) { say('Could not open this product: ' + (error?.message || 'Product not found.')); return; }
+      openProductDialog(data, companies);
+    } else if (button.dataset.productAction === 'delete') {
+      if (!window.confirm('Delete this product? This action cannot be undone.')) return;
+      button.disabled = true;
+      const { data, error } = await supabase.from('products').delete()
+        .eq('id', productId).in('company_id', companyIds).select('id').maybeSingle();
+      if (error || !data) {
+        button.disabled = false;
+        say('Could not confirm product deletion: ' + (error?.message || 'Product not found or access denied.'));
+        return;
+      }
+      await loadMyProducts();
+      say('Product deleted.');
+    }
+  });
+  productForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!currentUser) { openAuth(); return; }
+    const companyId = $('#productCompany').value;
+    const { data: ownedCompany, error: ownerError } = await supabase.from('companies')
+      .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
+    if (ownerError || !ownedCompany) { $('#productMessage').textContent = 'Choose one of your own company profiles.'; return; }
+    const rawPrice = $('#productPrice').value.trim();
+    const price = rawPrice === '' ? null : Number(rawPrice);
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+      $('#productMessage').textContent = 'Enter a valid non-negative price, or leave it blank.';
+      return;
+    }
+    const payload = {
+      company_id: companyId,
+      name: $('#productName').value.trim(),
+      category: $('#productCategory').value.trim() || null,
+      description: $('#productDescription').value.trim() || null,
+      price,
+      currency: price === null ? null : $('#productCurrency').value
+    };
+    const submit = $('#productSubmit');
+    const feedback = $('#productMessage');
+    submit.disabled = true;
+    feedback.textContent = editingProductId ? 'Saving product changes…' : 'Adding product…';
+    const result = editingProductId
+      ? await supabase.from('products').update(payload).eq('id', editingProductId).select('id').maybeSingle()
+      : await supabase.from('products').insert(payload).select('id').single();
+    submit.disabled = false;
+    if (result.error || !result.data) {
+      feedback.textContent = 'Could not save the product: ' + (result.error?.message || 'No saved record was confirmed.');
+      return;
+    }
+    feedback.textContent = editingProductId ? 'Product updated successfully.' : 'Product added successfully.';
+    editingProductId = null;
+    productForm.reset();
+    await loadMyProducts();
+    setTimeout(() => { if (productDialog) productDialog.style.display = 'none'; }, 700);
+  });
+
   $('#companyCancel')?.addEventListener('click', () => {
     if (companyDialog) companyDialog.style.display = 'none';
     editingCompanyId = null;
