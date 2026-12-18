@@ -1,7 +1,18 @@
--- Apply once in Supabase SQL Editor to secure company profile management.
+-- Apply in Supabase SQL Editor to secure company profile management and privacy.
+-- Safe to re-run.
 
--- Prevent company owners from assigning themselves a verification status or transferring ownership.
--- Administrative status changes should be performed from a trusted server-side/admin context.
+-- Public visitors can discover verified businesses only.
+drop policy if exists "Public can view companies" on public.companies;
+drop policy if exists "Public can view verified companies" on public.companies;
+create policy "Public can view verified companies" on public.companies
+for select using (verification_status = 'verified');
+
+-- Owners retain access to their own pending, verified, or rejected profiles.
+drop policy if exists "Owners view own companies" on public.companies;
+create policy "Owners view own companies" on public.companies
+for select to authenticated using (auth.uid() = owner_id);
+
+-- Prevent owners from changing ownership or self-assigning verification status.
 create or replace function public.protect_company_review_fields()
 returns trigger
 language plpgsql
