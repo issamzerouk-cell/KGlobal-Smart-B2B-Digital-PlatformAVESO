@@ -70,6 +70,8 @@ function showSession(user) {
     if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); }
   } else {
     renderMyCompanies([]);
+    const productsTarget = $('#myProductsList');
+    if (productsTarget) productsTarget.innerHTML = '<p class="my-company-empty">Sign in to view and manage your products.</p>';
     renderInquiryList($('#sentTradeInquiries'), [], 'Sign in to view your sent requests.');
     renderInquiryList($('#receivedTradeInquiries'), [], 'Sign in to view requests sent to your companies.');
     setAuthMode('signin');
