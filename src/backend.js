@@ -67,7 +67,7 @@ function showSession(user) {
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
     say('Signed in as ' + user.email);
-    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); }
+    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); }
   } else {
     renderMyCompanies([]);
     const productsTarget = $('#myProductsList');
@@ -76,7 +76,7 @@ function showSession(user) {
     renderInquiryList($('#receivedTradeInquiries'), [], 'Sign in to view requests sent to your companies.');
     setAuthMode('signin');
   }
-  if (configured) loadPricingPlans();
+  if (configured) { loadPricingPlans(); if (!signedIn) loadPromotionDashboard(); }
 }
 function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -123,6 +123,41 @@ async function loadPricingPlans() {
         <button type="button" data-save-plan-price style="border:0;border-radius:8px;padding:10px 13px;background:#6d60e8;color:#fff;font-weight:700;cursor:pointer">Save</button>
       </div>
     </div>`).join('') || '<p class="my-company-empty">No paid plans are available.</p>';
+}
+
+
+async function loadPromotionDashboard() {
+  const ownTarget = $('#myPromotionRequests');
+  const ownerTarget = $('#ownerPromotionRequests');
+  if (!supabase || !currentUser) {
+    if (ownTarget) ownTarget.innerHTML = '<p class="my-company-empty">Sign in to track your service requests.</p>';
+    if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
+    return;
+  }
+  const { data: ownRows, error: ownError } = await supabase.from('promotion_requests')
+    .select('id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
+    .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
+  if (ownTarget) {
+    ownTarget.innerHTML = ownError
+      ? '<p class="my-company-empty">Requests are not available yet. Apply the revenue-channels database migration.</p>'
+      : (ownRows || []).map(row => '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Quote: ' + (row.quoted_amount_usd == null ? 'Awaiting quote' : safe(row.quoted_amount_usd) + ' USD') + ' · Payment: ' + safe(row.payment_status) + '</p></article>').join('') || '<p class="my-company-empty">No service requests yet.</p>';
+  }
+  const { data: ownerRow } = await supabase.from('kaveso_app_owner')
+    .select('owner_user_id').eq('singleton', true).maybeSingle();
+  if (!ownerRow || ownerRow.owner_user_id !== currentUser.id || !ownerTarget) return;
+  const { data: allRows, error } = await supabase.from('promotion_requests')
+    .select('id,user_id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error) {
+    ownerTarget.innerHTML = '<p class="my-company-empty">Could not load requests: ' + safe(error.message) + '</p>';
+    return;
+  }
+  const rows = allRows || [];
+  const revenue = rows.filter(row => row.payment_status === 'paid').reduce((sum,row) => sum + Number(row.quoted_amount_usd || 0), 0);
+  const open = rows.filter(row => row.request_status === 'pending' || row.request_status === 'approved').length;
+  const summary = $('#ownerRevenueSummary');
+  if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue</b><span>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(revenue) + ' · paid requests only</span></article><article class="dash-card"><b>Open requests</b><span>' + open + '</span></article><article class="dash-card"><b>All requests</b><span>' + rows.length + '</span></article>';
+  ownerTarget.innerHTML = rows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No commercial service requests have been received.</p>';
 }
 
 $('#ownerPricingList')?.addEventListener('click', async event => {
@@ -203,6 +238,43 @@ inquiryForm?.addEventListener('submit', async event => {
   await loadTradeInquiries();
   setTimeout(() => { if (inquiryDialog) inquiryDialog.style.display = 'none'; }, 1000);
 });
+
+$('#promotionRequestForm')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!currentUser) { openAuth(); say('Sign in to request a commercial service.'); return; }
+  if (!supabase) { $('#promotionFeedback').textContent = 'The service request database is not connected.'; return; }
+  const button = $('#promotionSubmit'), feedback = $('#promotionFeedback');
+  const payload = { user_id: currentUser.id, service_code: $('#promotionService').value, company_name: $('#promotionCompany').value.trim(), details: $('#promotionDetails').value.trim() };
+  if (payload.company_name.length < 2 || payload.details.length < 5) { feedback.textContent = 'Please provide a company name and service details.'; return; }
+  button.disabled = true; feedback.textContent = 'Sending your request…';
+  const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
+  button.disabled = false;
+  if (error || !data?.id) { feedback.textContent = 'Could not submit request: ' + (error?.message || 'No saved request was confirmed. Apply the database migration first.'); return; }
+  feedback.textContent = 'Request received. KAVESO will review it and provide a quote. No payment has been taken.';
+  $('#promotionDetails').value = '';
+  await loadPromotionDashboard();
+});
+$('#ownerPromotionRequests')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-save-promotion]');
+  if (!button || !currentUser || !supabase) return;
+  const card = button.closest('[data-promotion-id]');
+  const id = card?.dataset.promotionId;
+  const quoteRaw = card?.querySelector('[data-quote]')?.value.trim();
+  const quote = quoteRaw === '' ? null : Number(quoteRaw);
+  if (!id || (quote !== null && (!Number.isFinite(quote) || quote < 0))) { say('Enter a valid non-negative USD quote.'); return; }
+  button.disabled = true;
+  const { data, error } = await supabase.from('promotion_requests').update({
+    quoted_amount_usd: quote,
+    request_status: card.querySelector('[data-request-status]').value,
+    payment_status: card.querySelector('[data-payment-status]').value,
+    updated_at: new Date().toISOString()
+  }).eq('id', id).select('id').maybeSingle();
+  button.disabled = false;
+  if (error || !data) { say('Could not update request: ' + (error?.message || 'Owner permission or migration is missing.')); return; }
+  say('Commercial request updated.');
+  await loadPromotionDashboard();
+});
+
 let editingCompanyId = null;
 function openCompanyDialog(company = null) {
   if (!companyForm || !companyDialog) return;
