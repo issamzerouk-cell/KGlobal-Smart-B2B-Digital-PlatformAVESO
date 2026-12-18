@@ -96,6 +96,12 @@ async function loadCompanies() {
     publicCompanies = PUBLIC_COMPANIES;
     if (directoryError) console.info('Using bundled public directory until public_directory migration is installed.');
   }
+  const verifiedCompanies = liveCompanies.filter(company =>
+    ['verified', 'approved', 'active', 'published'].includes(String(company.verification_status || '').toLowerCase())
+  );
+  window.dispatchEvent(new CustomEvent('kaveso-directory-updated', {
+    detail: { publicCompanies, verifiedCompanies }
+  }));
   renderDirectory();
 }
 // Render the bundled public directory immediately; do not wait for Supabase auth/network.
