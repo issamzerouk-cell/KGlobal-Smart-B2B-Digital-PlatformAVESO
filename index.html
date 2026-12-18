@@ -437,7 +437,27 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 .directory-suggestion small{font:400 10px 'DM Sans';color:#7f8aa6}
 .directory-suggestion-empty{padding:12px;color:#8490a8;font-size:11px}
 @media(max-width:620px){.directory-search-group{width:100%;flex-direction:column}.directory-autocomplete,.directory-search-group button{width:100%!important}.directory-autocomplete input,.directory-search-group button{width:100%!important;min-height:46px}}
-.company-website-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 12px;border:1px solid rgba(112,91,224,.28);border-radius:9px;color:#5c4bd5;background:rgba(112,91,224,.07);font-size:12px;font-weight:700;text-decoration:none;transition:all .2s ease}.company-website-link:hover{background:#5c4bd5;color:#fff;transform:translateY(-1px)}.smart-match-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:0}.smart-match-wrap .smart-match{width:100%}.smart-match-wrap .company-website-link{margin:0 0 12px 12px}</style></head>
+.company-website-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 12px;border:1px solid rgba(112,91,224,.28);border-radius:9px;color:#5c4bd5;background:rgba(112,91,224,.07);font-size:12px;font-weight:700;text-decoration:none;transition:all .2s ease}.company-website-link:hover{background:#5c4bd5;color:#fff;transform:translateY(-1px)}.smart-match-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:0}.smart-match-wrap .smart-match{width:100%}.smart-match-wrap .company-website-link{margin:0 0 12px 12px}</style><style>
+.sector-explorer{margin:24px 0 18px;padding:22px;border:1px solid #e2e7fb;border-radius:17px;background:linear-gradient(145deg,#fff,#f3f4ff);box-shadow:0 12px 28px #283b7a0b}
+.sector-explorer-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:15px}
+.sector-explorer-heading h3{font:800 19px Manrope;color:#202d57;margin:7px 0}
+.sector-explorer-heading p{font-size:12px;color:#7d88a2;margin:0;line-height:1.6}
+.sector-step{font-size:9px;font-weight:800;letter-spacing:.7px;color:#7066d9;background:#eeecff;border-radius:20px;padding:8px 10px;white-space:nowrap}
+.sector-search-wrap{position:relative}.sector-search-wrap input{width:100%;padding:14px 16px;border:1px solid #dfe3f3;border-radius:10px;background:#fff;color:#202d57;font:13px 'DM Sans';outline:none}
+.sector-search-wrap input:focus{border-color:#8174ff;box-shadow:0 0 0 3px #8174ff20}
+.sector-suggestions{position:absolute;z-index:40;top:calc(100% + 5px);left:0;right:0;max-height:260px;overflow:auto;background:#fff;border:1px solid #e2e5f2;border-radius:11px;box-shadow:0 15px 35px #17234a20;padding:6px}
+.sector-suggestions[hidden],.subcategory-choices[hidden]{display:none}
+.sector-suggestion{width:100%;display:flex;justify-content:space-between;gap:10px;text-align:left;padding:11px;border:0;border-radius:8px;background:#fff;color:#26345f;cursor:pointer;font:600 12px 'DM Sans'}
+.sector-suggestion:hover{background:#f0efff}.sector-suggestion small{color:#8a93aa;font-size:10px}
+.sector-quick-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.sector-chip,.subcategory-chip{border:1px solid #e0e3f4;border-radius:22px;padding:8px 12px;background:#fff;color:#46527a;font:600 10px 'DM Sans';cursor:pointer;transition:.2s}
+.sector-chip:hover,.sector-chip.active,.subcategory-chip:hover,.subcategory-chip.active{background:#eceaff;border-color:#9186ff;color:#5145c8}
+.subcategory-choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;padding-top:13px;border-top:1px solid #e6e8f5}
+.subcategory-label{width:100%;font:700 11px Manrope;color:#39466e;margin-bottom:2px}
+.sector-selection-note{font-size:10px;color:#818ba3;margin:12px 0 0}
+#kind{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+@media(max-width:620px){.sector-explorer{padding:16px}.sector-explorer-heading{display:block}.sector-step{display:inline-block;margin-top:10px}.sector-chip,.subcategory-chip{font-size:9px;padding:8px 10px}}
+</style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark" aria-label="KAVESO symbol"><svg viewBox="0 0 64 64" role="img" aria-hidden="true"><defs><linearGradient id="kPiGlow" x1="8" y1="5" x2="56" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#F0D2FF"/><stop offset=".42" stop-color="#B66BFF"/><stop offset="1" stop-color="#762BEE"/></linearGradient><linearGradient id="kPiEdge" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#D8B5FF" stop-opacity=".35"/></linearGradient><filter id="kGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M17 10V54" stroke="url(#kPiGlow)" stroke-width="8" stroke-linecap="round" filter="url(#kGlow)"/><path d="M48 11 21 31 49 53" fill="none" stroke="url(#kPiGlow)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#kGlow)"/><path d="M17 10V54M48 11 21 31 49 53" fill="none" stroke="url(#kPiEdge)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="11" r="4.2" fill="#F1D8FF" stroke="#A95CFF" stroke-width="1.5"/><circle cx="49" cy="53" r="4.2" fill="#C78BFF" stroke="#7A35E8" stroke-width="1.5"/><circle cx="21" cy="31" r="3.2" fill="#F8EFFF"/></svg></span><span>KAVESO<small>GLOBAL DIGITAL ECONOMY</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#economy">Economy</a><a href="#directory">Markets</a><a href="#industries">Sectors</a><a href="#solutions">Ecosystem</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ POWERING A CONNECTED WORLD</div><h1>A new era of <em>global digital economy</em></h1><p>One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."></div><div class="trust"><span>◇ Global access</span><span>✧ Intelligent discovery</span><span>◎ Digital opportunity</span></div></div><div class="globe" aria-label="Illustrated globe showing the continents and global connections">
   <svg class="globe-map" viewBox="0 0 400 400" role="img" aria-label="World map on a luminous globe">
@@ -826,7 +846,10 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 <article class="workflow-step"><span class="number">02</span><h3>Evaluate</h3><p>Explore company profiles, capabilities and business information before making contact.</p></article>
 <article class="workflow-step"><span class="number">03</span><h3>Connect</h3><p>Build relationships with potential suppliers, buyers, distributors and business partners.</p></article>
 </div></section>
-<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Global public company listings · Search and filter</span></div><div class="filters directory-controls"><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Transport & Logistics</option><option>Industry & Manufacturing</option><option>Trade & Commerce</option><option>Agriculture & Agribusiness</option><option>Technology & Digital Economy</option><option>Energy</option><option>Healthcare</option><option>Construction</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button><div class="directory-search-group"><div class="directory-autocomplete"><input id="search" type="search" placeholder="Type a company name and choose the exact match..." aria-label="Search companies" autocomplete="off"><div id="directorySuggestions" class="directory-suggestions" role="listbox" hidden></div></div><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search companies">⌕ Search</button></div></div><div class="cards" id="cards"></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
+<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Global public company listings · Search and filter</span></div><div class="sector-explorer" id="sectorExplorer">
+<div class="sector-explorer-heading"><div><span class="eyebrow">FIND BY BUSINESS ACTIVITY</span><h3>Explore sectors and specializations</h3><p>Choose a sector first, then narrow your search by a business specialization.</p></div><span class="sector-step">01 · SECTOR / 02 · SPECIALIZATION</span></div>
+<div class="sector-search-wrap"><input id="sectorSearch" type="search" placeholder="Search sectors or activities — e.g. shipping, agriculture, manufacturing..." autocomplete="off" aria-label="Search business sectors"><div id="sectorSuggestions" class="sector-suggestions" role="listbox" hidden></div></div>
+<div id="sectorQuickChoices" class="sector-quick-choices" aria-label="Popular business sectors"></div><div id="subcategoryChoices" class="subcategory-choices" hidden></div><p class="sector-selection-note" id="sectorSelectionNote">No sector selected. Choose one to narrow the company-name search below.</p></div><div class="filters directory-controls"><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Transport & Logistics</option><option>Industry & Manufacturing</option><option>Trade & Commerce</option><option>Agriculture & Agribusiness</option><option>Technology & Digital Economy</option><option>Energy</option><option>Healthcare</option><option>Construction</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button><div class="directory-search-group"><div class="directory-autocomplete"><input id="search" type="search" placeholder="Type a company name and choose the exact match..." aria-label="Search companies" autocomplete="off"><div id="directorySuggestions" class="directory-suggestions" role="listbox" hidden></div></div><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search companies">⌕ Search</button></div></div><div class="cards" id="cards"></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
 <section class="section features" id="solutions"><div class="eyebrow">ONE UNIFIED ECOSYSTEM</div><h2>The building blocks of a connected economy</h2><div class="feature-grid"><div class="feature"><div class="icon">⌕</div><strong>Intelligent discovery</strong><p>Find companies, products and services through one unified search experience.</p></div><div class="feature"><div class="icon">♧</div><strong>Business connections</strong><p>Discover suppliers, buyers, distributors and potential strategic partners.</p></div><div class="feature"><div class="icon">◎</div><strong>Global marketplace</strong><p>Explore opportunities across countries, industries and international markets.</p></div><div class="feature"><div class="icon">▷</div><strong>Media & promotion</strong><p>A future-ready space for business videos, product showcases and promotion.</p></div></div></section>
 <section class="join" id="join"><div class="eyebrow">BUILD THE NEXT GLOBAL NETWORK</div><h2>Bring your business into the global digital economy.</h2><p>Discover markets, build partnerships and access new opportunities through one integrated global platform.</p><a href="mailto:hello@kaveso.com">Contact the team ↗</a></section></main>
 
@@ -1066,6 +1089,19 @@ languageSelect.addEventListener('change',()=>{
  });
  const start=()=>{
   const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),kind=document.getElementById('kind'),cards=document.getElementById('cards'),hero=document.getElementById('heroSearch'),suggestions=document.getElementById('directorySuggestions');
+  const sectorInput=document.getElementById('sectorSearch'),sectorSuggestions=document.getElementById('sectorSuggestions'),quickChoices=document.getElementById('sectorQuickChoices'),subcategoryChoices=document.getElementById('subcategoryChoices'),sectorNote=document.getElementById('sectorSelectionNote');
+  const sectorMap={
+   'Transport & Logistics':['Shipping & Ocean Freight','Air Cargo','Road Transport','Courier & Parcel Delivery','Warehousing','Freight Forwarding','Supply Chain'],
+   'Industry & Manufacturing':['Automotive','Electronics & Semiconductors','Machinery & Equipment','Food Manufacturing','Chemicals & Materials','Industrial Automation'],
+   'Trade & Commerce':['B2B Sourcing','Wholesale Trade','E-commerce Marketplaces','Retail & Online Stores','Import & Export','Business Directories'],
+   'Agriculture & Agribusiness':['Crop Production','Livestock','Seeds & Fertilizers','Agricultural Machinery','Food Processing','Agricultural Trade'],
+   'Technology & Digital Economy':['Software & Cloud','Artificial Intelligence','Cybersecurity','Blockchain','IT Services','Digital Platforms'],
+   'Energy':['Oil & Gas','Renewable Energy','Solar & Wind','Electricity','Energy Equipment'],
+   'Healthcare':['Pharmaceuticals','Medical Devices','Biotechnology','Healthcare Services','Diagnostics'],
+   'Construction':['Engineering','Building Materials','Infrastructure','Mining Equipment','Construction Machinery']
+  };
+  let activeSector='',activeSubcategory='';
+
   if(!input||!button||!cards||!suggestions||input.dataset.kavesoFallback==='ready')return;
   input.dataset.kavesoFallback='ready';
   const smartInput=document.getElementById('smartDiscoveryInput');
@@ -1114,6 +1150,32 @@ languageSelect.addEventListener('change',()=>{
   }));
 
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const renderSectorChoices=()=>{
+   quickChoices.innerHTML=Object.keys(sectorMap).map(name=>'<button type="button" class="sector-chip'+(activeSector===name?' active':'')+'" data-sector-choice="'+esc(name)+'">'+esc(name)+'</button>').join('');
+   quickChoices.querySelectorAll('[data-sector-choice]').forEach(b=>b.addEventListener('click',()=>chooseSector(b.dataset.sectorChoice)));
+  };
+  const renderSubcategories=()=>{
+   if(!activeSector){subcategoryChoices.hidden=true;subcategoryChoices.innerHTML='';return;}
+   subcategoryChoices.hidden=false;
+   subcategoryChoices.innerHTML='<span class="subcategory-label">Specializations in '+esc(activeSector)+'</span>'+sectorMap[activeSector].map(name=>'<button type="button" class="subcategory-chip'+(activeSubcategory===name?' active':'')+'" data-subcategory="'+esc(name)+'">'+esc(name)+'</button>').join('');
+   subcategoryChoices.querySelectorAll('[data-subcategory]').forEach(b=>b.addEventListener('click',()=>{activeSubcategory=activeSubcategory===b.dataset.subcategory?'':b.dataset.subcategory;renderSubcategories();input.value='';selectedCompany='';hideSuggestions();cards.innerHTML='';sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Now search for a company name below.':'Sector selected: '+activeSector+'. Search for a company name below.';}));
+  };
+  const chooseSector=name=>{
+   activeSector=name;activeSubcategory='';if(kind)kind.value=name;sectorInput.value=name;sectorSuggestions.hidden=true;
+   input.value='';selectedCompany='';cards.innerHTML='';hideSuggestions();renderSectorChoices();renderSubcategories();
+   sectorNote.textContent='Sector selected: '+name+'. Choose a specialization or search for a company name below.';
+  };
+  renderSectorChoices();
+  sectorInput?.addEventListener('input',()=>{
+   const q=sectorInput.value.trim().toLowerCase();
+   if(!q){sectorSuggestions.hidden=true;return;}
+   const matches=Object.keys(sectorMap).flatMap(sector=>[{sector,label:sector,detail:'Main sector'},...sectorMap[sector].map(sub=>({sector,label:sub,detail:sector}))]).filter(x=>(x.label+' '+x.sector).toLowerCase().includes(q)).slice(0,10);
+   sectorSuggestions.innerHTML=matches.length?matches.map(x=>'<button type="button" class="sector-suggestion" data-sector="'+esc(x.sector)+'"><span>'+esc(x.label)+'</span><small>'+esc(x.detail)+'</small></button>').join(''):'<div class="directory-suggestion-empty">No sector match. Try a broader activity.</div>';
+   sectorSuggestions.hidden=false;
+   sectorSuggestions.querySelectorAll('[data-sector]').forEach(b=>b.addEventListener('click',()=>chooseSector(b.dataset.sector)));
+  });
+  sectorInput?.addEventListener('keydown',e=>{if(e.key==='Escape')sectorSuggestions.hidden=true;if(e.key==='Enter'){e.preventDefault();const first=sectorSuggestions.querySelector('[data-sector]');if(first)chooseSector(first.dataset.sector);}});
   companies.forEach(c=>{c[1]=canonicalSector(c[1]);});
   let selectedCompany='';
   const draw=()=>{
@@ -1125,7 +1187,7 @@ languageSelect.addEventListener('change',()=>{
   const showSuggestions=()=>{
    const q=input.value.trim().toLocaleLowerCase();
    if(!q){hideSuggestions();return;}
-   const matches=companies.filter(c=>c[0].toLocaleLowerCase().includes(q)).slice(0,7);
+   const matches=companies.filter(c=>c[0].toLocaleLowerCase().includes(q)&&(!activeSector||canonicalSector(c[1])===activeSector)&&(!activeSubcategory||(c[0]+' '+c[3]).toLocaleLowerCase().includes(activeSubcategory.toLocaleLowerCase().split(' ')[0]))).slice(0,7);
    suggestions.innerHTML=matches.length?matches.map((c,i)=>'<button type="button" class="directory-suggestion" role="option" data-index="'+i+'"><span>'+esc(c[0])+'</span><small>'+esc(c[1]+' · '+c[2])+'</small></button>').join(''):'<div class="directory-suggestion-empty">No matching companies found.</div>';
    suggestions.hidden=false;
    suggestions.querySelectorAll('.directory-suggestion').forEach((item,i)=>item.addEventListener('click',()=>{
@@ -1134,9 +1196,9 @@ languageSelect.addEventListener('change',()=>{
    }));
   };
   document.querySelectorAll('.industry-tile[data-sector]').forEach(tile=>{
-   const chooseSector=()=>{kind.value=tile.dataset.sector;selectedCompany='';input.value='';cards.innerHTML='';hideSuggestions();document.getElementById('directory')?.scrollIntoView({behavior:'smooth',block:'start'});};
-   tile.addEventListener('click',chooseSector);
-   tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseSector();}});
+   const chooseTileSector=()=>{chooseSector(canonicalSector(tile.dataset.sector));document.getElementById('directory')?.scrollIntoView({behavior:'smooth',block:'start'});};
+   tile.addEventListener('click',chooseTileSector);
+   tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseTileSector();}});
   });
   input.addEventListener('input',()=>{selectedCompany='';cards.innerHTML='';showSuggestions();});
   input.addEventListener('focus',showSuggestions);
