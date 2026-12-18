@@ -804,7 +804,7 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 <article class="workflow-step"><span class="number">02</span><h3>Evaluate</h3><p>Explore company profiles, capabilities and business information before making contact.</p></article>
 <article class="workflow-step"><span class="number">03</span><h3>Connect</h3><p>Build relationships with potential suppliers, buyers, distributors and business partners.</p></article>
 </div></section>
-<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Global public company listings · Search and filter</span></div><div class="filters"><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Manufacturing</option><option>Technology</option><option>Energy</option><option>Logistics</option><option>Healthcare</option><option>Agriculture</option><option>Construction</option></select><div class="directory-search-group"><div class="directory-autocomplete"><input id="search" type="search" placeholder="Search company, sector, country..." aria-label="Search companies" autocomplete="off"><div id="directorySuggestions" class="directory-suggestions" role="listbox" hidden></div></div><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search companies">⌕ Search</button></div></div><div class="cards" id="cards"></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
+<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Global public company listings · Search and filter</span></div><div class="filters"><div class="directory-search-group"><div class="directory-autocomplete"><input id="search" type="search" placeholder="Type a company name and choose the exact match..." aria-label="Search companies" autocomplete="off"><div id="directorySuggestions" class="directory-suggestions" role="listbox" hidden></div></div><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search companies">⌕ Search</button></div><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Manufacturing</option><option>Technology</option><option>Energy</option><option>Logistics</option><option>Healthcare</option><option>Agriculture</option><option>Construction</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button></div><div class="cards" id="cards"></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
 <section class="section features" id="solutions"><div class="eyebrow">ONE UNIFIED ECOSYSTEM</div><h2>The building blocks of a connected economy</h2><div class="feature-grid"><div class="feature"><div class="icon">⌕</div><strong>Intelligent discovery</strong><p>Find companies, products and services through one unified search experience.</p></div><div class="feature"><div class="icon">♧</div><strong>Business connections</strong><p>Discover suppliers, buyers, distributors and potential strategic partners.</p></div><div class="feature"><div class="icon">◎</div><strong>Global marketplace</strong><p>Explore opportunities across countries, industries and international markets.</p></div><div class="feature"><div class="icon">▷</div><strong>Media & promotion</strong><p>A future-ready space for business videos, product showcases and promotion.</p></div></div></section>
 <section class="join" id="join"><div class="eyebrow">BUILD THE NEXT GLOBAL NETWORK</div><h2>Bring your business into the global digital economy.</h2><p>Discover markets, build partnerships and access new opportunities through one integrated global platform.</p><a href="mailto:hello@kaveso.com">Contact the team ↗</a></section></main>
 
@@ -891,13 +891,17 @@ languageSelect.addEventListener('change',()=>{
  const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),cards=document.getElementById('cards'),kind=document.getElementById('kind'),hero=document.getElementById('heroSearch');
  if(!input||!button||!cards)return;
  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ let selectedCompany='';
  function run(){
-  const q=input.value.trim().toLocaleLowerCase(),sector=kind?.value||'All industries';
-  const found=companies.filter(x=>(sector==='All industries'||x[1].toLowerCase()===sector.toLowerCase())&&(!q||x.join(' ').toLocaleLowerCase().includes(q)));
-  cards.innerHTML=found.length?found.map(x=>'<article class="card"><div class="icon">▦</div><div class="type">'+esc(x[1])+' · Public directory listing</div><h3>'+esc(x[0])+'</h3><p>'+esc(x[3])+'</p><div class="place">⌖ '+esc(x[2])+'</div><a href="'+esc(x[4])+'" target="_blank" rel="noopener noreferrer">Company website ↗</a><span class="tag">Public information</span></article>').join(''):'<div class="empty">No companies found. Try another company, sector or country.</div>';
+  const sector=kind?.value||'All industries';
+  const found=selectedCompany?companies.filter(x=>x[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase()&&(sector==='All industries'||x[1].toLowerCase()===sector.toLowerCase())):[];
+  cards.innerHTML=found.length?found.map(x=>'<article class="card"><div class="icon">▦</div><div class="type">'+esc(x[1])+' · Public directory listing</div><h3>'+esc(x[0])+'</h3><p>'+esc(x[3])+'</p><div class="place">⌖ '+esc(x[2])+'</div><a href="'+esc(x[4])+'" target="_blank" rel="noopener noreferrer">Company website ↗</a><span class="tag">Public information</span></article>').join(''):'';
  }
- input.addEventListener('input',run);
- input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});
+ input.addEventListener('input',()=>{
+  selectedCompany='';
+  cards.innerHTML='';
+ }); 
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const exact=companies.find(x=>x[0].toLocaleLowerCase()===input.value.trim().toLocaleLowerCase());if(exact){selectedCompany=exact[0];run();}}});
  button.addEventListener('click',()=>{
   if(button.dataset.searching==='1')return;
   button.dataset.searching='1';
@@ -957,31 +961,32 @@ languageSelect.addEventListener('change',()=>{
   if(!input||!button||!cards||!suggestions||input.dataset.kavesoFallback==='ready')return;
   input.dataset.kavesoFallback='ready';
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let selectedCompany='';
   const draw=()=>{
-   const q=input.value.trim().toLocaleLowerCase(),sector=kind?.value||'All industries';
-   const rows=companies.filter(c=>(sector==='All industries'||c[1].toLowerCase()===sector.toLowerCase())&&c.join(' ').toLocaleLowerCase().includes(q));
-   cards.innerHTML=rows.length?rows.map(c=>'<article class="card"><div class="icon">▦</div><div class="type">'+esc(c[1])+' · Public directory listing</div><h3>'+esc(c[0])+'</h3><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">Public information · Not a KAVESO member</span></article>').join(''):'<div class="empty">No companies found. Try another company, sector or country.</div>';
+   const sector=kind?.value||'All industries';
+   const rows=selectedCompany?companies.filter(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase()&&(sector==='All industries'||c[1].toLowerCase()===sector.toLowerCase())):[];
+   cards.innerHTML=rows.length?rows.map(c=>'<article class="card"><div class="icon">▦</div><div class="type">'+esc(c[1])+' · Public directory listing</div><h3>'+esc(c[0])+'</h3><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">Public information · Not a KAVESO member</span></article>').join(''):'';
   };
   const hideSuggestions=()=>{suggestions.hidden=true;suggestions.innerHTML='';};
   const showSuggestions=()=>{
    const q=input.value.trim().toLocaleLowerCase();
    if(!q){hideSuggestions();return;}
-   const matches=companies.filter(c=>c.join(' ').toLocaleLowerCase().includes(q)).slice(0,7);
+   const matches=companies.filter(c=>c[0].toLocaleLowerCase().includes(q)).slice(0,7);
    suggestions.innerHTML=matches.length?matches.map((c,i)=>'<button type="button" class="directory-suggestion" role="option" data-index="'+i+'"><span>'+esc(c[0])+'</span><small>'+esc(c[1]+' · '+c[2])+'</small></button>').join(''):'<div class="directory-suggestion-empty">No matching companies found.</div>';
    suggestions.hidden=false;
    suggestions.querySelectorAll('.directory-suggestion').forEach((item,i)=>item.addEventListener('click',()=>{
-    input.value=matches[i][0];hideSuggestions();draw();input.focus();
+    input.value=matches[i][0];selectedCompany=matches[i][0];hideSuggestions();draw();input.focus();
     input.dispatchEvent(new Event('input',{bubbles:true}));
    }));
   };
-  input.addEventListener('input',()=>{draw();showSuggestions();});
+  input.addEventListener('input',()=>{selectedCompany='';cards.innerHTML='';showSuggestions();});
   input.addEventListener('focus',showSuggestions);
   input.addEventListener('keydown',e=>{if(e.key==='Escape')hideSuggestions();if(e.key==='Enter'){e.preventDefault();const first=suggestions.querySelector('.directory-suggestion');if(!suggestions.hidden&&first){first.click();}else{hideSuggestions();draw();}}});
-  button.addEventListener('click',()=>{hideSuggestions();draw();});
-  kind?.addEventListener('change',()=>{draw();showSuggestions();});
+  button.addEventListener('click',()=>{hideSuggestions();const exact=companies.find(c=>c[0].toLocaleLowerCase()===input.value.trim().toLocaleLowerCase());selectedCompany=exact?exact[0]:'';draw();});
+  kind?.addEventListener('change',()=>{draw();});
   document.addEventListener('click',e=>{if(!e.target.closest('.directory-autocomplete'))hideSuggestions();});
-  hero?.addEventListener('input',()=>{input.value=hero.value;draw();showSuggestions();});
-  draw();
+  hero?.addEventListener('input',()=>{input.value=hero.value;selectedCompany='';cards.innerHTML='';showSuggestions();});
+  cards.innerHTML='';
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
