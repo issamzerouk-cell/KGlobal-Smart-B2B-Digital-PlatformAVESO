@@ -57,6 +57,13 @@ drop policy if exists "Public can view active KAVESO exchange rate" on public.pa
 create policy "Public can view active KAVESO exchange rate"
   on public.payment_exchange_settings for select
   using (is_active = true);
+drop policy if exists "KAVESO owner can view exchange setting" on public.payment_exchange_settings;
+create policy "KAVESO owner can view exchange setting"
+  on public.payment_exchange_settings for select to authenticated
+  using (exists (
+    select 1 from public.kaveso_app_owner o
+    where o.singleton = true and o.owner_user_id = auth.uid()
+  ));
 grant select on public.payment_exchange_settings to anon, authenticated;
 revoke insert, update, delete on public.payment_exchange_settings from anon, authenticated;
 
