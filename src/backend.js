@@ -140,7 +140,7 @@ $('#ownerPricingList')?.addEventListener('click', async event => {
   button.disabled = true;
   if (feedback) feedback.textContent = 'Saving the new price securely…';
   const { data, error } = await supabase.from('subscription_plans')
-    .update({ price_usd: price, price_currency: 'USD', billing_interval: 'yearly', updated_at: new Date().toISOString() })
+    .update({ price_usd: price, billing_interval: 'yearly', updated_at: new Date().toISOString() })
     .eq('id', planId).select('id').maybeSingle();
   button.disabled = false;
   if (error || !data) {
