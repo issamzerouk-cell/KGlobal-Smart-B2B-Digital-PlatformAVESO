@@ -799,6 +799,26 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
   <i class="network-node n1"></i><i class="network-node n2"></i><i class="network-node n3"></i><i class="network-node n4"></i><i class="network-node n5"></i><i class="network-node n6"></i>
   <span class="network-link l1"></span><span class="network-link l2"></span><span class="network-link l3"></span><span class="network-link l4"></span>
 </div><div class="principle-grid"><article class="principle-card"><span class="principle-icon"><svg viewBox="0 0 48 48"><g><path d="m24 5 13 7v15l-13 8-13-8V12zM24 35v8m-13-31 13 8 13-8M24 20v15"/></g></svg></span><div><b>Blockchain structure</b><small>Linked blocks, traceable records and trusted digital interactions.</small></div></article><article class="principle-card"><span class="principle-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="5"/><circle cx="9" cy="10" r="4"/><circle cx="39" cy="10" r="4"/><circle cx="9" cy="38" r="4"/><circle cx="39" cy="38" r="4"/><path d="m20 20-8-7m16 7 8-7m-16 11-8 12m16-12 8 12"/></svg></span><div><b>Decentralization</b><small>A distributed network that connects participants across borders.</small></div></article><article class="principle-card"><span class="principle-icon"><svg viewBox="0 0 48 48"><circle cx="18" cy="16" r="7"/><circle cx="34" cy="18" r="5"/><path d="M5 40c0-9 5-14 13-14s13 5 13 14m-1-12c7-2 13 3 13 12"/></svg></span><div><b>Digital inclusion</b><small>More equal access for businesses, people and emerging markets.</small></div></article><article class="principle-card"><span class="principle-icon"><svg viewBox="0 0 48 48"><path d="M5 24h9l6-10 8 20 6-10h9"/><circle cx="5" cy="24" r="3"/><circle cx="43" cy="24" r="3"/></svg></span><div><b>Digital connectivity</b><small>Seamless connections between companies, services and opportunities.</small></div></article></div></div></section>
+<section class="next-economy" id="intelligence">
+  <div class="next-economy-head">
+    <div><span class="eyebrow">KAVESO INTELLIGENCE LAYER</span><h2>Business discovery for the next digital economy.</h2><p>Move beyond directory browsing. Describe the opportunity you are looking for and explore relevant public company listings.</p></div>
+    <div class="intelligence-orb" aria-hidden="true"><span>AI</span><i></i><b></b></div>
+  </div>
+  <div class="discovery-studio">
+    <div class="studio-label"><span class="pulse-dot"></span> SMART MATCHING PREVIEW <small>Prototype · public directory data</small></div>
+    <label for="smartDiscoveryInput">What kind of business partner are you looking for?</label>
+    <div class="smart-prompt-row"><input id="smartDiscoveryInput" type="search" placeholder="e.g. Logistics partners in Germany, renewable energy companies..." autocomplete="off"><button id="smartDiscoveryBtn" type="button">Find matches <span>↗</span></button></div>
+    <div class="smart-examples"><span>Try:</span><button type="button" data-prompt="Technology companies in Japan">Technology in Japan</button><button type="button" data-prompt="Logistics partners in Germany">Logistics in Germany</button><button type="button" data-prompt="Renewable energy companies">Renewable energy</button></div>
+    <div id="smartDiscoveryResults" class="smart-results" aria-live="polite"><span class="smart-empty">Enter a business need to preview relevant matches from the public directory.</span></div>
+    <p class="smart-disclaimer">This first release uses transparent keyword and sector matching over public listings. Connection to a dedicated AI model and live market data is a future integration.</p>
+  </div>
+  <div class="digital-pillars">
+    <article class="digital-pillar"><span class="pillar-icon">✧</span><div><b>AI business intelligence</b><p>Roadmap: natural-language search, partner recommendations and market insights.</p><small class="roadmap-tag">AI integration roadmap</small></div></article>
+    <article class="digital-pillar"><span class="pillar-icon">⬡</span><div><b>Blockchain trust layer</b><p>Roadmap: verifiable company credentials, tamper-evident records and audit trails.</p><small class="roadmap-tag">Blockchain integration roadmap</small></div></article>
+    <article class="digital-pillar"><span class="pillar-icon">⌁</span><div><b>Smart trade workflows</b><p>Roadmap: digital agreements, milestone tracking and smart-contract automation.</p><small class="roadmap-tag">Future capability</small></div></article>
+    <article class="digital-pillar"><span class="pillar-icon">◎</span><div><b>Open global commerce</b><p>Build pathways for buyers, suppliers, distributors and service providers across borders.</p><small class="available-tag">Discovery foundation</small></div></article>
+  </div>
+</section>
 <section class="workflow" id="how-it-works"><div class="eyebrow">A CLEARER WAY TO CONNECT</div><h2>From discovery to opportunity.</h2><p class="muted">A simple journey designed to make global business connections easier.</p><div class="workflow-grid">
 <article class="workflow-step"><span class="number">01</span><h3>Discover</h3><p>Search across business sectors, products, services and markets to find relevant companies.</p></article>
 <article class="workflow-step"><span class="number">02</span><h3>Evaluate</h3><p>Explore company profiles, capabilities and business information before making contact.</p></article>
@@ -948,6 +968,50 @@ languageSelect.addEventListener('change',()=>{
   const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),kind=document.getElementById('kind'),cards=document.getElementById('cards'),hero=document.getElementById('heroSearch'),suggestions=document.getElementById('directorySuggestions');
   if(!input||!button||!cards||!suggestions||input.dataset.kavesoFallback==='ready')return;
   input.dataset.kavesoFallback='ready';
+  const smartInput=document.getElementById('smartDiscoveryInput');
+  const smartButton=document.getElementById('smartDiscoveryBtn');
+  const smartResults=document.getElementById('smartDiscoveryResults');
+  const sectorHints=[
+   ['Technology',['technology','tech','software','artificial intelligence',' ai ','digital','semiconductor','it services']],
+   ['Manufacturing',['manufacturing','factory','factories','production','industrial','automotive','machinery']],
+   ['Energy',['energy','renewable','solar','wind power','electricity','oil','gas']],
+   ['Logistics',['logistics','shipping','freight','cargo','transport','supply chain','warehouse']],
+   ['Healthcare',['healthcare','medical','medicine','pharma','pharmaceutical','biotech','hospital']],
+   ['Agriculture',['agriculture','agri','farming','food','beverage','agribusiness']],
+   ['Construction',['construction','mining','equipment','infrastructure']]
+  ];
+  const countryNames=[...new Set(companies.map(c=>c[2]))];
+  const runSmartDiscovery=()=>{
+   if(!smartInput||!smartResults)return;
+   const query=smartInput.value.trim().toLocaleLowerCase();
+   if(!query){smartResults.innerHTML='<span class="smart-empty">Describe a sector, product or target country to see matching public listings.</span>';return;}
+   const padded=' '+query+' ';
+   const sector=sectorHints.find(([,hints])=>hints.some(h=>padded.includes(h)||query.includes(h.trim())));
+   const country=countryNames.find(name=>query.includes(name.toLocaleLowerCase()));
+   const stop=new Set(['find','looking','look','need','want','for','with','from','in','the','and','company','companies','partner','partners','supplier','suppliers','buyer','buyers','business','businesses','a','an','to','of','please','me']);
+   const words=query.split(/[^a-z0-9]+/).filter(w=>w.length>2&&!stop.has(w));
+   const ranked=companies.map(c=>{
+    const hay=(c[0]+' '+c[1]+' '+c[2]+' '+c[3]).toLocaleLowerCase();
+    let score=0;
+    if(sector&&c[1]===sector[0])score+=6;
+    if(country&&c[2]===country)score+=5;
+    words.forEach(w=>{if(hay.includes(w))score+=2;});
+    if(!sector&&!country&&score===0)return null;
+    return {company:c,score};
+   }).filter(Boolean).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+   if(!ranked.length){smartResults.innerHTML='<span class="smart-empty">No close match in the current starter directory. Try a broader sector or country. The directory is still growing.</span>';return;}
+   smartResults.innerHTML=ranked.map(({company:c},i)=>'<button type="button" class="smart-match" data-smart-index="'+i+'"><b>'+esc(c[0])+'</b><small>'+esc(c[1]+' · '+c[2])+'</small><span>'+esc(c[3])+'</span></button>').join('');
+   smartResults.querySelectorAll('[data-smart-index]').forEach((button,i)=>button.addEventListener('click',()=>{
+    input.value=ranked[i].company[0];selectedCompany=ranked[i].company[0];hideSuggestions();draw();
+    document.getElementById('directory')?.scrollIntoView({behavior:'smooth',block:'start'});
+   }));
+  };
+  smartButton?.addEventListener('click',runSmartDiscovery);
+  smartInput?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSmartDiscovery();}});
+  document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{
+   if(!smartInput)return;smartInput.value=button.dataset.prompt||'';runSmartDiscovery();
+  }));
+
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let selectedCompany='';
   const draw=()=>{
@@ -980,4 +1044,46 @@ languageSelect.addEventListener('change',()=>{
 })();
 </script>
 
+<style>
+/* Next-generation business intelligence layer */
+.next-economy{padding:76px 7%;color:#edf2ff;background:radial-gradient(ellipse at 88% 12%,#273b79 0%,#121d40 38%,#090f25 78%);position:relative;overflow:hidden}
+.next-economy:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#9db4ff0b 1px,transparent 1px),linear-gradient(90deg,#9db4ff0b 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(90deg,transparent,#000 75%);pointer-events:none}
+.next-economy-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1120px;margin:0 auto 28px}
+.next-economy-head>div:first-child{max-width:730px}
+.next-economy h2{font:800 clamp(28px,3.6vw,43px)/1.15 Manrope;margin:12px 0;color:#fff;letter-spacing:-1px}
+.next-economy-head p{max-width:680px;color:#b7c5e7;font-size:13px;line-height:1.8}
+.intelligence-orb{position:relative;flex:0 0 126px;width:126px;height:126px;border:1px solid #8a9dff88;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#8b7cff,#3a4f9a 50%,#101b3e 78%);box-shadow:0 0 45px #776cff44,inset -12px -15px 25px #070d2c}
+.intelligence-orb span{font:800 34px Manrope;color:#fff;text-shadow:0 0 18px #c8c4ff}
+.intelligence-orb i,.intelligence-orb b{position:absolute;inset:-9px;border:1px solid #70dff277;border-radius:50%;transform:rotateX(65deg)}
+.intelligence-orb b{inset:5px -17px;transform:rotateY(65deg);border-color:#b69aff88}
+.discovery-studio{position:relative;max-width:1120px;margin:auto;padding:24px;border:1px solid #8496d955;border-radius:19px;background:linear-gradient(145deg,#1b2a55eF,#101a38f5);box-shadow:0 24px 55px #03081766,inset 0 1px 0 #ffffff18}
+.studio-label{display:flex;align-items:center;gap:9px;color:#aebaff;font-size:10px;font-weight:800;letter-spacing:1.3px}
+.studio-label small{margin-left:auto;color:#92a1c8;font-size:10px;font-weight:500;letter-spacing:0}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#6ce2c1;box-shadow:0 0 12px #6ce2c1}
+.discovery-studio label{display:block;margin:22px 0 10px;font:700 17px Manrope;color:#fff}
+.smart-prompt-row{display:flex;gap:9px;padding:6px;background:#fff;border-radius:12px;box-shadow:0 10px 28px #050b2166}
+.smart-prompt-row input{flex:1;min-width:0;border:0;outline:0;padding:12px 13px;color:#1b2749;font:13px 'DM Sans';background:transparent}
+.smart-prompt-row button{border:0;border-radius:9px;padding:0 19px;background:linear-gradient(110deg,#8976ff,#39bfe2);color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}
+.smart-prompt-row button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.smart-examples{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:13px 0 4px;color:#91a0c4;font-size:10px}
+.smart-examples button{border:1px solid #6475a955;background:#ffffff0a;color:#cbd5f4;border-radius:20px;padding:7px 10px;font:10px 'DM Sans';cursor:pointer}
+.smart-examples button:hover{background:#6e69d933;border-color:#928aff}
+.smart-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.smart-empty{grid-column:1/-1;padding:15px;border:1px dashed #7182b955;border-radius:10px;color:#9eadd0;font-size:11px}
+.smart-match{min-width:0;text-align:left;padding:14px;border:1px solid #7385bd55;border-radius:12px;background:#ffffff0a;color:#eef2ff;cursor:pointer;transition:.2s}
+.smart-match:hover{background:#ffffff14;border-color:#9b91ff;transform:translateY(-2px)}
+.smart-match b{display:block;font:700 12px Manrope;margin-bottom:6px}
+.smart-match small{display:block;color:#9fe1f1;font-size:10px;margin-bottom:7px}
+.smart-match span{display:block;color:#b4c1df;font-size:10px;line-height:1.55}
+.smart-disclaimer{margin:12px 0 0;color:#8494bb;font-size:10px;line-height:1.6}
+.digital-pillars{position:relative;max-width:1120px;margin:18px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.digital-pillar{display:flex;gap:12px;align-items:flex-start;padding:17px 14px;border:1px solid #6476ad44;border-radius:13px;background:linear-gradient(145deg,#ffffff0d,#ffffff05)}
+.pillar-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#8374ff44,#43cce533);color:#b9b2ff;font-size:19px}
+.digital-pillar b{display:block;color:#f4f6ff;font:700 12px Manrope}
+.digital-pillar p{margin:7px 0 10px;color:#aebbd9;font-size:10px;line-height:1.6}
+.roadmap-tag,.available-tag{display:inline-block;font-size:9px;color:#c3baff;background:#8374ff1c;border:1px solid #9b8aff33;border-radius:20px;padding:5px 7px}
+.available-tag{color:#8ce7cf;background:#4ad6b21a;border-color:#4ad6b233}
+@media(max-width:900px){.digital-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.next-economy{padding:56px 22px}.next-economy-head{align-items:flex-start}.intelligence-orb{flex-basis:76px;width:76px;height:76px;margin-top:15px}.intelligence-orb span{font-size:24px}.discovery-studio{padding:17px}.studio-label{flex-wrap:wrap}.studio-label small{width:100%;margin-left:17px}.smart-prompt-row{flex-direction:column;background:transparent;padding:0;box-shadow:none}.smart-prompt-row input{min-height:48px;background:#fff;border-radius:9px}.smart-prompt-row button{min-height:46px}.smart-results{grid-template-columns:1fr}.digital-pillars{grid-template-columns:1fr}.smart-examples{gap:6px}}
+</style>
 </body></html>
