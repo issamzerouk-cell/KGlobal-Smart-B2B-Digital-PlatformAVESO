@@ -82,6 +82,22 @@ function safeHttpUrl(value) {
     return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
   } catch { return ''; }
 }
+let editingCompanyId = null;
+function openCompanyDialog(company = null) {
+  if (!companyForm || !companyDialog) return;
+  editingCompanyId = company?.id || null;
+  $('#companyDialogTitle').textContent = editingCompanyId ? 'Edit company profile' : 'Create company profile';
+  $('#companySubmit').textContent = editingCompanyId ? 'Save changes' : 'Publish company profile';
+  $('#companyName').value = company?.name || '';
+  $('#companyIndustry').value = company?.industry || '';
+  $('#companyCountry').value = company?.country || '';
+  $('#companyCity').value = company?.city || '';
+  $('#companyWebsite').value = company?.website || '';
+  $('#companyEmail').value = company?.contact_email || '';
+  $('#companyDescription').value = company?.description || '';
+  $('#companyMessage').textContent = '';
+  companyDialog.style.display = 'flex';
+}
 function renderMyCompanies(rows, errorText = '') {
   const target = $('#myCompanyProfiles');
   if (!target) return;
@@ -98,7 +114,9 @@ function renderMyCompanies(rows, errorText = '') {
     const label = status === 'verified' ? 'Verified' : status === 'rejected' ? 'Needs changes' : 'Under review';
     const website = safeHttpUrl(company.website);
     const location = [company.city, company.country].filter(Boolean).map(safe).join(', ');
-    return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + label + '</span></div><p>' + safe(company.industry || 'Business') + (location ? ' · ' + location : '') + '</p>' + (website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Visit website ↗</a>' : '') + '</article>';
+    const description = company.description ? '<p class="my-company-description">' + safe(company.description) + '</p>' : '';
+    const email = company.contact_email ? '<p class="my-company-email">' + safe(company.contact_email) + '</p>' : '';
+    return '<article class="my-company-item" data-company-id="' + safe(company.id) + '"><div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + label + '</span></div><p>' + safe(company.industry || 'Business') + (location ? ' · ' + location : '') + '</p>' + description + email + (website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Visit website ↗</a>' : '') + '<div class="my-company-actions"><button type="button" data-company-action="edit">Edit profile</button><button type="button" class="delete" data-company-action="delete">Delete</button></div></article>';
   }).join('');
 }
 async function loadMyCompanies() {
@@ -106,7 +124,7 @@ async function loadMyCompanies() {
   if (!target || !supabase || !currentUser) return;
   target.innerHTML = '<p class="my-company-empty">Loading your company profiles…</p>';
   const { data, error } = await supabase.from('companies')
-    .select('id,name,industry,country,city,website,verification_status,created_at')
+    .select('id,name,description,industry,country,city,website,contact_email,verification_status,created_at')
     .eq('owner_id', currentUser.id)
     .order('created_at', { ascending: false });
   if (error) {
@@ -278,37 +296,76 @@ if (!configured) {
 
   $('#dashboardAddCompany')?.addEventListener('click', () => {
     if (!currentUser) { openAuth(); return; }
-    if (companyDialog) companyDialog.style.display = 'flex';
+    openCompanyDialog();
   });
   $('#addCompanyBtn')?.addEventListener('click', () => {
     if (!currentUser) { openAuth(); say('Sign in or create an account before publishing a company profile.'); return; }
-    if (companyDialog) companyDialog.style.display = 'flex';
+    openCompanyDialog();
   });
-  $('#companyCancel')?.addEventListener('click', () => { if (companyDialog) companyDialog.style.display = 'none'; });
-  companyDialog?.addEventListener('click', e => { if (e.target === companyDialog) companyDialog.style.display = 'none'; });
+  $('#companyCancel')?.addEventListener('click', () => {
+    if (companyDialog) companyDialog.style.display = 'none';
+    editingCompanyId = null;
+    companyForm?.reset();
+  });
+  companyDialog?.addEventListener('click', e => {
+    if (e.target === companyDialog) {
+      companyDialog.style.display = 'none';
+      editingCompanyId = null;
+      companyForm?.reset();
+    }
+  });
+  $('#myCompanyProfiles')?.addEventListener('click', async e => {
+    const button = e.target.closest('[data-company-action]');
+    if (!button || !currentUser) return;
+    const card = button.closest('[data-company-id]');
+    const companyId = card?.dataset.companyId;
+    if (!companyId) return;
+    if (button.dataset.companyAction === 'edit') {
+      const { data, error } = await supabase.from('companies')
+        .select('id,name,description,industry,country,city,website,contact_email,verification_status')
+        .eq('id', companyId).eq('owner_id', currentUser.id).single();
+      if (error || !data) { say('Could not open this company profile: ' + (error?.message || 'Profile not found.')); return; }
+      openCompanyDialog(data);
+    }
+    if (button.dataset.companyAction === 'delete') {
+      if (!window.confirm('Delete this company profile? This action cannot be undone.')) return;
+      button.disabled = true;
+      const { error } = await supabase.from('companies').delete()
+        .eq('id', companyId).eq('owner_id', currentUser.id);
+      if (error) { button.disabled = false; say('Could not delete company profile: ' + error.message); return; }
+      await loadCompanies();
+      await loadMyCompanies();
+      say('Company profile deleted.');
+    }
+  });
   companyForm?.addEventListener('submit', async e => {
     e.preventDefault();
     if (!currentUser) { openAuth(); return; }
     const payload = {
-      owner_id: currentUser.id,
       name: $('#companyName').value.trim(),
       industry: $('#companyIndustry').value.trim(),
       country: $('#companyCountry').value.trim(),
       city: $('#companyCity').value.trim(),
       website: $('#companyWebsite').value.trim() || null,
       contact_email: $('#companyEmail').value.trim() || null,
-      description: $('#companyDescription').value.trim(),
-      verification_status: 'pending'
+      description: $('#companyDescription').value.trim()
     };
     const status = $('#companyMessage');
-    status.textContent = 'Publishing company profile…';
-    const { error } = await supabase.from('companies').insert(payload);
-    if (error) { status.textContent = error.message; return; }
-    status.textContent = 'Company profile submitted. It is awaiting verification.';
+    const saveButton = $('#companySubmit');
+    saveButton.disabled = true;
+    status.textContent = editingCompanyId ? 'Saving company profile changes…' : 'Publishing company profile…';
+    const result = editingCompanyId
+      ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', currentUser.id)
+      : await supabase.from('companies').insert({ ...payload, owner_id: currentUser.id, verification_status: 'pending' });
+    saveButton.disabled = false;
+    if (result.error) { status.textContent = 'Could not save company profile: ' + result.error.message; return; }
+    status.textContent = editingCompanyId
+      ? 'Company profile updated successfully. Verification status is unchanged.'
+      : 'Company profile submitted. It is awaiting verification.';
+    editingCompanyId = null;
     companyForm.reset();
     await loadCompanies();
     await loadMyCompanies();
-    renderDirectory();
-    setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 1000);
+    setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
   });
 }
