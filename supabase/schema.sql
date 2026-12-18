@@ -68,8 +68,16 @@ create policy "Profiles insert own" on public.profiles for insert to authenticat
 drop policy if exists "Profiles update own" on public.profiles;
 create policy "Profiles update own" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
+-- Public visitors can discover verified businesses only.
 drop policy if exists "Public can view companies" on public.companies;
-create policy "Public can view companies" on public.companies for select using (true);
+drop policy if exists "Public can view verified companies" on public.companies;
+create policy "Public can view verified companies" on public.companies
+for select using (verification_status = 'verified');
+
+-- Signed-in owners can still view and manage their own profiles while pending or rejected.
+drop policy if exists "Owners view own companies" on public.companies;
+create policy "Owners view own companies" on public.companies
+for select to authenticated using (auth.uid() = owner_id);
 drop policy if exists "Owners create companies" on public.companies;
 create policy "Owners create companies" on public.companies for insert to authenticated with check (auth.uid() = owner_id);
 drop policy if exists "Owners update companies" on public.companies;
