@@ -125,6 +125,8 @@ async function loadCompanies() {
   renderDirectory();
 }
 $('#search')?.addEventListener('input', renderDirectory);
+$('#directorySearchBtn')?.addEventListener('click', renderDirectory);
+$('#search')?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); renderDirectory(); } });
 $('#kind')?.addEventListener('change', renderDirectory);
 
 if (!configured) {
