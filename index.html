@@ -166,6 +166,20 @@ footer{background:#060b1c;color:#9eacce;border-top:1px solid #aabaff20;padding:3
 @media(max-width:900px){.economy-grid{grid-template-columns:1fr}.market-strip{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.top{padding:12px 16px}.hero{padding:72px 22px;min-height:620px}.hero h1{font-size:clamp(40px,12vw,54px);letter-spacing:-1.8px}.globe{right:-95px;top:57%;width:220px;height:220px;opacity:.24}.stats{padding:22px}.stats>div{border:0}.industry-band,.section,.workflow,.global-economy{padding:58px 21px}.industry-grid{gap:10px}.industry-tile{min-height:125px;padding:15px 12px}.market-strip{grid-template-columns:1fr 1fr}.join{margin:25px 16px;padding:25px}.join h2{font-size:25px}.directory-toolbar{flex-direction:column}.filters{gap:10px}.company-add{width:100%}}
 
+
+/* Signed-in member dashboard */
+.member-dashboard{display:none;padding:62px clamp(20px,7vw,100px);background:linear-gradient(145deg,#101b3a,#0a1229);color:#edf2ff;border-top:1px solid #9eb2ed25}
+.member-dashboard-inner{max-width:1180px;margin:auto}
+.member-dashboard h2{font:800 clamp(28px,4vw,40px) Manrope;margin:10px 0;color:#fff}
+.member-dashboard .dash-sub{color:#aab8d8;font-size:13px;line-height:1.7}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:25px}
+.dash-card{padding:20px;border:1px solid #9eb2ed2b;border-radius:16px;background:linear-gradient(145deg,#ffffff12,#ffffff05)}
+.dash-card b{display:block;color:#9ce7ef;font:700 14px Manrope;margin-bottom:8px}
+.dash-card span{font-size:11px;color:#aab8d8;line-height:1.6}
+.dash-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.dash-actions button,.dash-actions a{border:1px solid #7889c555;border-radius:10px;padding:12px 16px;background:#1b2a52;color:#edf2ff;text-decoration:none;font:700 11px 'DM Sans';cursor:pointer}
+.dash-actions .primary{background:linear-gradient(110deg,#806cf4,#3d9de4);border:0}
+@media(max-width:650px){.member-dashboard{padding:48px 20px}.dash-grid{grid-template-columns:1fr}}
 </style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark">K</span><span>KAVESO<small>GLOBAL DIGITAL ECONOMY</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#economy">Economy</a><a href="#directory">Markets</a><a href="#industries">Sectors</a><a href="#solutions">Ecosystem</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ POWERING A CONNECTED WORLD</div><h1>A new era of <em>global digital economy</em></h1><p>One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Global access</span><span>✧ Intelligent discovery</span><span>◎ Digital opportunity</span></div></div><div class="globe" aria-label="KAVESO global network visual"><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i><i class="orbit-dot dot-three"></i><b>K</b></div></section>
@@ -222,6 +236,24 @@ footer{background:#060b1c;color:#9eacce;border-top:1px solid #aabaff20;padding:3
 <section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Preview listings · Search and filter</span></div><div class="filters"><input id="search" placeholder="Search company, sector, country..."><select id="kind"><option>All types</option><option>Manufacturer</option><option>Supplier</option><option>Distributor</option><option>Service provider</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button></div><div class="cards" id="cards"></div><p class="muted">Initial preview listings are demonstration data. Live company registration, verified profiles, messaging and database search require backend integration.</p></section>
 <section class="section features" id="solutions"><div class="eyebrow">ONE CONNECTED ECOSYSTEM</div><h2>The building blocks of a connected economy</h2><div class="feature-grid"><div class="feature"><div class="icon">⌕</div><strong>Intelligent discovery</strong><p>Find companies, products and services through one unified search experience.</p></div><div class="feature"><div class="icon">♧</div><strong>Business connections</strong><p>Discover suppliers, buyers, distributors and potential strategic partners.</p></div><div class="feature"><div class="icon">◎</div><strong>Global marketplace</strong><p>Explore opportunities across countries, industries and international markets.</p></div><div class="feature"><div class="icon">▷</div><strong>Media & promotion</strong><p>A future-ready space for business videos, product showcases and promotion.</p></div></div></section>
 <section class="join" id="join"><div class="eyebrow">BUILD THE NEXT GLOBAL NETWORK</div><h2>Bring your business into the global digital economy.</h2><p>Discover markets, build partnerships and access new opportunities through one connected global platform.</p><a href="mailto:hello@kaveso.com">Contact the team ↗</a></section></main>
+
+<section class="member-dashboard" id="userDashboard" aria-live="polite">
+  <div class="member-dashboard-inner">
+    <span class="eyebrow">YOUR KAVESO SPACE</span>
+    <h2>Welcome to your business dashboard</h2>
+    <p class="dash-sub">Your account is connected. Use this space to begin building your presence in the global digital economy.</p>
+    <div class="dash-grid">
+      <article class="dash-card"><b>Account profile</b><span id="dashboardIdentity">Your account details will appear here.</span></article>
+      <article class="dash-card"><b>Company presence</b><span>Publish a company profile to introduce your business to the KAVESO network.</span></article>
+      <article class="dash-card"><b>Trade opportunities</b><span>Explore markets, discover potential partners and prepare to connect across borders.</span></article>
+    </div>
+    <div class="dash-actions">
+      <button class="primary" type="button" id="dashboardAddCompany">＋ Add company profile</button>
+      <a href="#directory">Explore business directory ↗</a>
+      <a href="#economy">Explore digital economy ↗</a>
+    </div>
+  </div>
+</section>
 <div class="company-dialog" id="companyDialog"><form class="company-form" id="companyForm"><h2 style="font:800 23px Manrope;margin:0 0 8px">Create company profile</h2><p class="muted">Add your business to the KAVESO discovery directory.</p><input id="companyName" placeholder="Company name" required maxlength="120"><input id="companyIndustry" placeholder="Industry / sector" required maxlength="100"><input id="companyCountry" placeholder="Country" required maxlength="80"><input id="companyCity" placeholder="City" maxlength="80"><input id="companyWebsite" type="url" placeholder="Website (https://...)"><input id="companyEmail" type="email" placeholder="Business contact email"><textarea id="companyDescription" placeholder="Describe your company, products and services" maxlength="1500"></textarea><div id="companyMessage" class="auth-msg" aria-live="polite"></div><button type="submit">Publish company profile</button><button type="button" class="cancel" id="companyCancel">Cancel</button></form></div>
 <footer id="about"><span class="brand">KAVESO</span><span>© 2026 KAVESO · Global Digital Economy</span><span>Knowledge · Access · Value · Ecosystem · Services · Opportunities</span></footer>
 <script>
