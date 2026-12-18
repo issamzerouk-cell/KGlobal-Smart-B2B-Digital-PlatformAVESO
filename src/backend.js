@@ -99,7 +99,8 @@ async function loadPricingPlans() {
       target.textContent = 'Contact for price';
     } else {
       const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(plan.price_usd));
-      target.textContent = amount + ' USD / ' + (plan.billing_interval === 'yearly' ? 'year' : plan.billing_interval);
+      const durationLabel = ({ yearly: 'year', two_years: '2 years', three_years: '3 years', monthly: 'month', custom: 'custom term', free: 'free' })[plan.billing_interval] || plan.billing_interval;
+      target.textContent = amount + ' USD / ' + durationLabel;
     }
   });
 
@@ -118,7 +119,7 @@ async function loadPricingPlans() {
       <label style="font-weight:700;min-width:130px" for="owner-price-${safe(plan.plan_code)}">${safe(plan.display_name)}</label>
       <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px">
         <input id="owner-price-${safe(plan.plan_code)}" data-owner-price type="number" min="0" step="0.01" value="${plan.price_usd === null ? '' : safe(plan.price_usd)}" placeholder="USD per year" style="width:100%;max-width:170px;padding:10px;border:1px solid #dfe3ee;border-radius:8px">
-        <span>USD / year</span>
+        <span>USD · term set by plan</span>
         <button type="button" data-save-plan-price style="border:0;border-radius:8px;padding:10px 13px;background:#6d60e8;color:#fff;font-weight:700;cursor:pointer">Save</button>
       </div>
     </div>`).join('') || '<p class="my-company-empty">No paid plans are available.</p>';
@@ -140,7 +141,7 @@ $('#ownerPricingList')?.addEventListener('click', async event => {
   button.disabled = true;
   if (feedback) feedback.textContent = 'Saving the new price securely…';
   const { data, error } = await supabase.from('subscription_plans')
-    .update({ price_usd: price, billing_interval: 'yearly', updated_at: new Date().toISOString() })
+    .update({ price_usd: price, billing_interval: ({ business: 'yearly', professional: 'two_years', enterprise: 'three_years' })[row.querySelector('[data-owner-price]')?.id.replace('owner-price-', '')] || 'yearly', updated_at: new Date().toISOString() })
     .eq('id', planId).select('id').maybeSingle();
   button.disabled = false;
   if (error || !data) {
