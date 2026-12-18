@@ -786,7 +786,7 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 <article class="workflow-step"><span class="number">02</span><h3>Evaluate</h3><p>Explore company profiles, capabilities and business information before making contact.</p></article>
 <article class="workflow-step"><span class="number">03</span><h3>Connect</h3><p>Build relationships with potential suppliers, buyers, distributors and business partners.</p></article>
 </div></section>
-<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Global public company listings · Search and filter</span></div><div class="filters"><input id="search" placeholder="Search company, sector, country..."><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search companies">⌕ Search</button><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Manufacturing</option><option>Technology</option><option>Energy</option><option>Logistics</option><option>Healthcare</option><option>Agriculture</option><option>Construction</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button></div><div class="cards" id="cards"></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
+<section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Global public company listings · Search and filter</span></div><div class="filters"><div class="directory-search-group"><input id="search" type="search" placeholder="Search company, sector, country..." aria-label="Search companies"><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search companies">⌕ Search</button></div><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Manufacturing</option><option>Technology</option><option>Energy</option><option>Logistics</option><option>Healthcare</option><option>Agriculture</option><option>Construction</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button></div><div class="cards" id="cards"></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
 <section class="section features" id="solutions"><div class="eyebrow">ONE UNIFIED ECOSYSTEM</div><h2>The building blocks of a connected economy</h2><div class="feature-grid"><div class="feature"><div class="icon">⌕</div><strong>Intelligent discovery</strong><p>Find companies, products and services through one unified search experience.</p></div><div class="feature"><div class="icon">♧</div><strong>Business connections</strong><p>Discover suppliers, buyers, distributors and potential strategic partners.</p></div><div class="feature"><div class="icon">◎</div><strong>Global marketplace</strong><p>Explore opportunities across countries, industries and international markets.</p></div><div class="feature"><div class="icon">▷</div><strong>Media & promotion</strong><p>A future-ready space for business videos, product showcases and promotion.</p></div></div></section>
 <section class="join" id="join"><div class="eyebrow">BUILD THE NEXT GLOBAL NETWORK</div><h2>Bring your business into the global digital economy.</h2><p>Discover markets, build partnerships and access new opportunities through one integrated global platform.</p><a href="mailto:hello@kaveso.com">Contact the team ↗</a></section></main>
 
@@ -834,6 +834,58 @@ languageSelect.addEventListener('change',()=>{
   const status=document.querySelector('#languageStatus');
   if(status)status.textContent='Language selected. Full page translation will be added in the multilingual release.';
 });
+
+</script>
+<style>
+.directory-search-group{display:flex;align-items:center;gap:8px;width:min(620px,100%)}
+.directory-search-group input{flex:1;min-width:0;width:auto!important}
+@media(max-width:620px){.directory-search-group{width:100%;flex-direction:column}.directory-search-group input,.directory-search-group .directory-search-btn{width:100%!important}}
+</style>
+<script>
+/* Standalone directory search fallback: works even if the backend module is unavailable. */
+(()=>{
+ const companies=[
+ ["Microsoft","Technology","United States","Software, cloud computing and AI","https://www.microsoft.com"],
+ ["Samsung Electronics","Technology","South Korea","Electronics and semiconductors","https://www.samsung.com"],
+ ["Siemens","Manufacturing","Germany","Industrial technology and automation","https://www.siemens.com"],
+ ["Toyota Motor Corporation","Manufacturing","Japan","Automotive manufacturing and mobility","https://global.toyota"],
+ ["Schneider Electric","Energy","France","Energy management and automation","https://www.se.com"],
+ ["Saudi Aramco","Energy","Saudi Arabia","Integrated energy and chemicals","https://www.aramco.com"],
+ ["Eni","Energy","Italy","Energy and transition technologies","https://www.eni.com"],
+ ["Maersk","Logistics","Denmark","Shipping and supply-chain services","https://www.maersk.com"],
+ ["DHL Group","Logistics","Germany","Express, freight and logistics","https://www.dhl.com"],
+ ["Nestlé","Agriculture","Switzerland","Food, beverages and nutrition","https://www.nestle.com"],
+ ["Unilever","Manufacturing","United Kingdom","Consumer goods and personal care","https://www.unilever.com"],
+ ["AstraZeneca","Healthcare","United Kingdom","Biopharmaceutical research and medicines","https://www.astrazeneca.com"],
+ ["Novartis","Healthcare","Switzerland","Medicines and pharmaceutical research","https://www.novartis.com"],
+ ["Caterpillar","Manufacturing","United States","Construction and mining equipment","https://www.caterpillar.com"],
+ ["Tata Consultancy Services","Technology","India","IT services and business consulting","https://www.tcs.com"],
+ ["Alibaba Group","Technology","China","Digital commerce and cloud technology","https://www.alibabagroup.com"],
+ ["Vale","Manufacturing","Brazil","Mining and metals","https://www.vale.com"],
+ ["JBS","Agriculture","Brazil","Food processing and protein products","https://www.jbs.com.br"],
+ ["Emirates","Logistics","United Arab Emirates","International air transport","https://www.emirates.com"],
+ ["Iberdrola","Energy","Spain","Electricity and renewable energy","https://www.iberdrola.com"],
+ ["ABB","Manufacturing","Switzerland","Electrification and industrial automation","https://global.abb"],
+ ["Hitachi","Technology","Japan","Digital systems and industrial technology","https://www.hitachi.com"],
+ ["Bayer","Healthcare","Germany","Life sciences and healthcare","https://www.bayer.com"],
+ ["DP World","Logistics","United Arab Emirates","Ports, logistics and global trade","https://www.dpworld.com"]
+ ];
+ const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),cards=document.getElementById('cards'),kind=document.getElementById('kind'),hero=document.getElementById('heroSearch');
+ if(!input||!button||!cards)return;
+ const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ function run(){
+  const q=input.value.trim().toLocaleLowerCase(),sector=kind?.value||'All industries';
+  const found=companies.filter(x=>(sector==='All industries'||x[1].toLowerCase()===sector.toLowerCase())&&(!q||x.join(' ').toLocaleLowerCase().includes(q)));
+  cards.innerHTML=found.length?found.map(x=>'<article class="card"><div class="icon">▦</div><div class="type">'+esc(x[1])+' · Public directory listing</div><h3>'+esc(x[0])+'</h3><p>'+esc(x[3])+'</p><div class="place">⌖ '+esc(x[2])+'</div><a href="'+esc(x[4])+'" target="_blank" rel="noopener noreferrer">Company website ↗</a><span class="tag">Public information</span></article>').join(''):'<div class="empty">No companies found. Try another company, sector or country.</div>';
+ }
+ input.addEventListener('input',run);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});
+ button.addEventListener('click',run);
+ kind?.addEventListener('change',run);
+ hero?.addEventListener('input',()=>{input.value=hero.value;run();});
+ document.querySelector('.search button')?.addEventListener('click',()=>{input.value=hero?.value||'';run();document.getElementById('directory')?.scrollIntoView({behavior:'smooth'});});
+ run();
+})();
 </script><div class="auth-backdrop" id="authBackdrop"><section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="auth-close" id="authClose" type="button">✕</button><h2 id="authTitle">KAVESO Account</h2><p class="muted" id="authDescription">Choose how you want to continue.</p>
 <form id="signInForm"><h3>Sign in</h3><input id="signInEmail" type="email" placeholder="Email address" required autocomplete="email"><input id="signInPassword" type="password" placeholder="Password" required autocomplete="current-password"><button type="submit" id="signInBtn">Sign in</button><button type="button" class="secondary" id="showSignUp">Create a new account</button></form>
 <form id="signUpForm" hidden><h3>Create account</h3><input id="signUpName" type="text" placeholder="Full name / Company contact" required autocomplete="name" minlength="2"><small class="field-status" id="nameStatus" aria-live="polite">Enter your name (at least 2 characters).</small><select id="signUpType"><option value="individual">Individual</option><option value="company">Company</option><option value="supplier">Supplier</option><option value="buyer">Buyer</option><option value="distributor">Distributor</option><option value="service_provider">Service provider</option></select><input id="signUpEmail" type="email" placeholder="Email address" required autocomplete="email"><small class="field-status" id="emailStatus" aria-live="polite">Enter a valid email address.</small><div class="password-wrap"><input id="signUpPassword" type="password" placeholder="Password (8+ characters, at least 1 letter and 1 number)" required minlength="8" autocomplete="new-password"><button type="button" class="password-toggle" id="toggleSignUpPassword" aria-label="Show password" aria-pressed="false">Show</button></div><small class="field-status" id="passwordStatus" aria-live="polite">Use at least 8 characters, including at least 1 letter and 1 number.</small><button type="submit" id="signUpBtn">Create account</button><button type="button" class="secondary" id="showSignIn">Already have an account? Sign in</button></form>
