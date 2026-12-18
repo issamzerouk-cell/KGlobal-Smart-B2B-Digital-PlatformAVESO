@@ -420,6 +420,12 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 .company-add{background:linear-gradient(110deg,#119b72,#25c6a0)!important;color:#fff!important;border:1px solid #55dfb7!important;border-radius:10px;box-shadow:0 7px 18px #119b7240;transition:transform .2s,filter .2s,box-shadow .2s}
 .company-add:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 11px 24px #119b7255}
 
+/* Search button feedback while results are prepared */
+.directory-search-btn.is-searching{opacity:.88;cursor:wait;min-width:132px}
+.directory-search-btn:disabled{cursor:wait}
+.search-spinner{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:kavesoSearchSpin .7s linear infinite}
+@keyframes kavesoSearchSpin{to{transform:rotate(360deg)}}
+
 /* Reliable standalone directory search fallback */
 .directory-search-group{display:flex;align-items:stretch;gap:10px;flex:1;min-width:0}
 .directory-autocomplete{position:relative;flex:1;min-width:0}
@@ -892,7 +898,23 @@ languageSelect.addEventListener('change',()=>{
  }
  input.addEventListener('input',run);
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});
- button.addEventListener('click',run);
+ button.addEventListener('click',()=>{
+  if(button.dataset.searching==='1')return;
+  button.dataset.searching='1';
+  const original=button.innerHTML;
+  button.disabled=true;
+  button.setAttribute('aria-busy','true');
+  button.innerHTML='<span class="search-spinner" aria-hidden="true"></span> Searching...';
+  button.classList.add('is-searching');
+  window.setTimeout(()=>{
+   run();
+   button.innerHTML=original;
+   button.disabled=false;
+   button.removeAttribute('aria-busy');
+   button.classList.remove('is-searching');
+   button.dataset.searching='0';
+  },450);
+ });
  kind?.addEventListener('change',run);
  hero?.addEventListener('input',()=>{input.value=hero.value;run();});
  document.querySelector('.search button')?.addEventListener('click',()=>{input.value=hero?.value||'';run();document.getElementById('directory')?.scrollIntoView({behavior:'smooth'});});
