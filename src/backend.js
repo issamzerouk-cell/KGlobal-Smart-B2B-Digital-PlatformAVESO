@@ -84,6 +84,51 @@ function safeHttpUrl(value) {
     return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
   } catch { return ''; }
 }
+let activeInquiryCompanyId = null;
+const inquiryDialog = $('#tradeInquiryDialog');
+const inquiryForm = $('#tradeInquiryForm');
+$('#tradeInquiryCancel')?.addEventListener('click', () => { if (inquiryDialog) inquiryDialog.style.display = 'none'; });
+inquiryDialog?.addEventListener('click', event => { if (event.target === inquiryDialog) inquiryDialog.style.display = 'none'; });
+window.addEventListener('kaveso-open-inquiry', async event => {
+  const companyId = String(event.detail?.companyId || '');
+  if (!companyId || !supabase) { say('Connect the KAVESO database before sending requests.'); return; }
+  if (!currentUser) { say('Sign in to send a business inquiry.'); openAuth(); return; }
+  const { data: company, error } = await supabase.from('companies')
+    .select('id,name,verification_status').eq('id', companyId).eq('verification_status', 'verified').maybeSingle();
+  if (error || !company) { say('This company is not currently available as a verified KAVESO member.'); return; }
+  const { data: ownCompany, error: ownError } = await supabase.from('companies')
+    .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
+  if (ownError) { say('Could not validate the recipient company: ' + ownError.message); return; }
+  if (ownCompany) { say('You cannot send a business inquiry to your own company.'); return; }
+  activeInquiryCompanyId = company.id;
+  $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
+  $('#tradeInquiryFeedback').textContent = '';
+  inquiryForm?.reset();
+  $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
+  if (inquiryDialog) inquiryDialog.style.display = 'flex';
+});
+inquiryForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!currentUser || !activeInquiryCompanyId || !supabase) { say('Sign in and select a verified company first.'); return; }
+  const submit = $('#tradeInquirySubmit');
+  const feedback = $('#tradeInquiryFeedback');
+  const subject = $('#tradeInquirySubject').value.trim();
+  const inquiryMessage = $('#tradeInquiryMessage').value.trim();
+  if (!subject || !inquiryMessage) { feedback.textContent = 'Enter both a subject and a message.'; return; }
+  submit.disabled = true;
+  feedback.textContent = 'Sending your business request…';
+  const { data, error } = await supabase.from('trade_inquiries').insert({
+    sender_id: currentUser.id, company_id: activeInquiryCompanyId,
+    subject, message: inquiryMessage, status: 'new'
+  }).select('id').single();
+  submit.disabled = false;
+  if (error) { feedback.textContent = 'Could not send the request: ' + error.message; return; }
+  if (!data?.id) { feedback.textContent = 'The database did not confirm the request. Please try again.'; return; }
+  feedback.textContent = 'Your request was sent successfully.';
+  activeInquiryCompanyId = null;
+  await loadTradeInquiries();
+  setTimeout(() => { if (inquiryDialog) inquiryDialog.style.display = 'none'; }, 1000);
+});
 let editingCompanyId = null;
 function openCompanyDialog(company = null) {
   if (!companyForm || !companyDialog) return;
