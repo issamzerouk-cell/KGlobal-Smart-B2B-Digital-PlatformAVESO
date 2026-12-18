@@ -101,12 +101,34 @@ create policy "Company owners manage products" on public.products for all to aut
 using (exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid()))
 with check (exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid()));
 
+-- Buyers can read their own sent inquiries and submit new requests.
 drop policy if exists "Users view own inquiries" on public.trade_inquiries;
-create policy "Users view own inquiries" on public.trade_inquiries for select to authenticated using (auth.uid() = sender_id);
+create policy "Users view own inquiries" on public.trade_inquiries
+for select to authenticated using (auth.uid() = sender_id);
 drop policy if exists "Users create own inquiries" on public.trade_inquiries;
-create policy "Users create own inquiries" on public.trade_inquiries for insert to authenticated with check (auth.uid() = sender_id);
+create policy "Users create own inquiries" on public.trade_inquiries
+for insert to authenticated with check (
+  auth.uid() = sender_id
+  and (
+    company_id is null
+    or exists (
+      select 1 from public.companies c
+      where c.id = company_id and c.verification_status = 'verified'
+    )
+  )
+);
+-- The recipient company owner can read inquiries addressed to their company.
+drop policy if exists "Company owners view received inquiries" on public.trade_inquiries;
+create policy "Company owners view received inquiries" on public.trade_inquiries
+for select to authenticated using (
+  exists (
+    select 1 from public.companies c
+    where c.id = company_id and c.owner_id = auth.uid()
+  )
+);
+-- Do not let senders rewrite inquiry status or recipient details through a broad update policy.
 drop policy if exists "Users update own inquiries" on public.trade_inquiries;
-create policy "Users update own inquiries" on public.trade_inquiries for update to authenticated using (auth.uid() = sender_id) with check (auth.uid() = sender_id);
+drop policy if exists "Company owners update received inquiries" on public.trade_inquiries;
 
 -- Automatically create a profile after email sign-up.
 create or replace function public.handle_new_user()
