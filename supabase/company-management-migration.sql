@@ -53,6 +53,54 @@ for select to authenticated using (
 drop policy if exists "Users update own inquiries" on public.trade_inquiries;
 drop policy if exists "Company owners update received inquiries" on public.trade_inquiries;
 
+
+-- Company recipients may update only the status of inquiries addressed to their own company.
+drop policy if exists "Company owners update received inquiries" on public.trade_inquiries;
+create policy "Company owners update received inquiries" on public.trade_inquiries
+for update to authenticated
+using (exists (
+  select 1 from public.companies c
+  where c.id = company_id and c.owner_id = auth.uid()
+))
+with check (exists (
+  select 1 from public.companies c
+  where c.id = company_id and c.owner_id = auth.uid()
+));
+
+create or replace function public.protect_trade_inquiry_updates()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $
+begin
+  if auth.uid() is not null then
+    if new.sender_id is distinct from old.sender_id
+      or new.company_id is distinct from old.company_id
+      or new.subject is distinct from old.subject
+      or new.message is distinct from old.message
+      or new.created_at is distinct from old.created_at then
+      raise exception 'Only the recipient company may change inquiry status';
+    end if;
+    if not exists (
+      select 1 from public.companies c
+      where c.id = old.company_id and c.owner_id = auth.uid()
+    ) then
+      raise exception 'Only the recipient company owner may update this inquiry';
+    end if;
+    if new.status not in ('in_progress', 'closed') then
+      raise exception 'Invalid inquiry status transition';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_trade_inquiry_updates on public.trade_inquiries;
+create trigger protect_trade_inquiry_updates
+before update on public.trade_inquiries
+for each row execute function public.protect_trade_inquiry_updates();
+
 -- Prevent owners from changing ownership or self-assigning verification status.
 create or replace function public.protect_company_review_fields()
 returns trigger
