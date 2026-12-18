@@ -1037,6 +1037,15 @@ languageSelect.addEventListener('change',()=>{
  const safeWebsiteUrl=value=>{
   try{const u=new URL(String(value||''));return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}
  };
+ const canonicalSector=value=>{
+ const v=String(value||'').trim().toLowerCase();
+ if(['logistics','transport','transport & logistics'].includes(v))return 'Transport & Logistics';
+ if(['manufacturing','industry','industry & manufacturing'].includes(v))return 'Industry & Manufacturing';
+ if(['international trade','e-commerce','e-commerce platform','trade','commerce','trade & commerce'].includes(v))return 'Trade & Commerce';
+ if(['agriculture','agribusiness','agriculture & agribusiness'].includes(v))return 'Agriculture & Agribusiness';
+ if(['technology','technology & digital economy','digital economy'].includes(v))return 'Technology & Digital Economy';
+ return value||'Business';
+};
  window.addEventListener('kaveso-directory-updated',event=>{
   const incoming=event.detail||{};
   const mergeCompany=company=>{
@@ -1105,17 +1114,7 @@ languageSelect.addEventListener('change',()=>{
   }));
 
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const canonicalSector=value=>{
-   const v=String(value||'').trim().toLowerCase();
-   if(['logistics','transport','transport & logistics'].includes(v))return 'Transport & Logistics';
-   if(['manufacturing','industry','industry & manufacturing'].includes(v))return 'Industry & Manufacturing';
-   if(['international trade','e-commerce','e-commerce platform','trade','commerce','trade & commerce'].includes(v))return 'Trade & Commerce';
-   if(['agriculture','agribusiness','agriculture & agribusiness'].includes(v))return 'Agriculture & Agribusiness';
-   if(['technology','technology & digital economy','digital economy'].includes(v))return 'Technology & Digital Economy';
-   return value||'Business';
-  };
-  const normalizeCompanies=()=>companies.forEach(c=>{c[1]=canonicalSector(c[1]);});
-  normalizeCompanies();
+  companies.forEach(c=>{c[1]=canonicalSector(c[1]);});
   let selectedCompany='';
   const draw=()=>{
    const sector=kind?.value||'All industries';
