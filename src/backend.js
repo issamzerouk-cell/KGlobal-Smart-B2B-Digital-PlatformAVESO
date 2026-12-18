@@ -74,43 +74,8 @@ function safe(value) {
 let liveCompanies = [];
 let publicCompanies = PUBLIC_COMPANIES;
 function renderDirectory() {
-  const cards = $('#cards');
-  if (!cards) return;
-  const query = ($('#search')?.value || '').trim().toLowerCase();
-  const industry = $('#kind')?.value || 'All industries';
-  const samples = publicCompanies.map((item, index) => ({
-    id: item.id || 'public-' + index, name: item.name, industry: item.industry, country: item.country,
-    description: item.description, city: item.city || '', website: item.website || '',
-    verification_status: 'public', tags: item.tags || [], isPublic: true
-  }));
-  const liveNames = new Set(liveCompanies.map(item => String(item.name || '').toLowerCase()));
-  const rows = [...liveCompanies, ...samples.filter(item => !liveNames.has(item.name.toLowerCase()))];
-  const filtered = rows.filter(company => {
-    const industryText = [company.industry, ...(company.tags || [])].filter(Boolean).join(' ').toLowerCase();
-    const matchesIndustry = industry === 'All industries' || industryText.includes(industry.toLowerCase());
-    const searchable = [company.name, company.industry, company.country, company.city, company.description, ...(company.tags || [])]
-      .filter(Boolean).join(' ').toLowerCase();
-    return matchesIndustry && (!query || searchable.includes(query));
-  });
-  if (!filtered.length) {
-    cards.innerHTML = '<div class="empty">No companies found. Try another keyword or industry.</div>';
-    return;
-  }
-  cards.innerHTML = filtered.map(company => {
-    let website = '';
-    try {
-      const parsed = new URL(company.website);
-      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') website = parsed.href;
-    } catch {}
-    const label = company.isPublic ? 'Public directory listing · Not a KAVESO member' :
-      company.verification_status === 'verified' ? 'Verified KAVESO member' : 'KAVESO member · Pending verification';
-    return `<article class="card"><div class="icon">▦</div>
-      <div class="type">${safe(company.industry || 'Business')} · ${safe(label)}</div>
-      <h3>${safe(company.name)}</h3><p>${safe(company.description || 'Company profile on the KAVESO business network.')}</p>
-      <div class="place">⌖ ${safe([company.city, company.country].filter(Boolean).join(', ') || 'Location not specified')}</div>
-      ${website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Company website ↗</a>' : ''}
-      <span class="tag">${company.isPublic ? 'Public information' : 'Member profile'}</span></article>`;
-  }).join('');
+  // Directory rendering is handled by the exact-name selection UI in index.html.
+  // Keep this function as a no-op so asynchronous backend refreshes cannot clear selected results.
 }
 async function loadCompanies() {
   if (!supabase) { renderDirectory(); return; }
@@ -133,16 +98,6 @@ async function loadCompanies() {
   }
   renderDirectory();
 }
-$('#search')?.addEventListener('input', renderDirectory);
-$('#heroSearch')?.addEventListener('input', event => {
-  const search = $('#search');
-  if (search) search.value = event.target.value;
-  renderDirectory();
-});
-$('#directorySearchBtn')?.addEventListener('click', renderDirectory);
-$('#search')?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); renderDirectory(); } });
-$('#kind')?.addEventListener('change', renderDirectory);
-
 // Render the bundled public directory immediately; do not wait for Supabase auth/network.
 renderDirectory();
 
