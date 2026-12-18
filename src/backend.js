@@ -330,9 +330,10 @@ if (!configured) {
     if (button.dataset.companyAction === 'delete') {
       if (!window.confirm('Delete this company profile? This action cannot be undone.')) return;
       button.disabled = true;
-      const { error } = await supabase.from('companies').delete()
-        .eq('id', companyId).eq('owner_id', currentUser.id);
+      const { data: deleted, error } = await supabase.from('companies').delete()
+        .eq('id', companyId).eq('owner_id', currentUser.id).select('id').maybeSingle();
       if (error) { button.disabled = false; say('Could not delete company profile: ' + error.message); return; }
+      if (!deleted) { button.disabled = false; say('This company profile was not found or you no longer have permission to delete it.'); await loadMyCompanies(); return; }
       await loadCompanies();
       await loadMyCompanies();
       say('Company profile deleted.');
@@ -355,10 +356,11 @@ if (!configured) {
     saveButton.disabled = true;
     status.textContent = editingCompanyId ? 'Saving company profile changes…' : 'Publishing company profile…';
     const result = editingCompanyId
-      ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', currentUser.id)
-      : await supabase.from('companies').insert({ ...payload, owner_id: currentUser.id, verification_status: 'pending' });
+      ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', currentUser.id).select('id').maybeSingle()
+      : await supabase.from('companies').insert({ ...payload, owner_id: currentUser.id, verification_status: 'pending' }).select('id').single();
     saveButton.disabled = false;
     if (result.error) { status.textContent = 'Could not save company profile: ' + result.error.message; return; }
+    if (!result.data) { status.textContent = 'The company profile was not found or you no longer have permission to edit it. Refresh your profiles and try again.'; return; }
     status.textContent = editingCompanyId
       ? 'Company profile updated successfully. Verification status is unchanged.'
       : 'Company profile submitted. It is awaiting verification.';
