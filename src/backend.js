@@ -70,28 +70,62 @@ function showSession(user) {
 function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function renderLiveCompanies(rows) {
+let liveCompanies = [];
+function renderDirectory() {
   const cards = $('#cards');
-  if (!cards || !rows?.length) return;
-  cards.innerHTML = rows.map(company => `
-    <article class="card">
-      <div class="icon">▦</div>
-      <div class="type">${safe(company.industry || 'Business')} · KAVESO member</div>
-      <h3>${safe(company.name)}</h3>
-      <p>${safe(company.description || 'Company profile on the KAVESO business network.')}</p>
-      <div class="place">⌖ ${safe([company.city, company.country].filter(Boolean).join(', '))}</div>
-      ${company.website ? '<a href="' + safe(company.website) + '" target="_blank" rel="noopener noreferrer">Company website ↗</a>' : ''}
-      <span class="tag">Member profile</span>
-    </article>`).join('');
+  if (!cards) return;
+  const query = ($('#search')?.value || '').trim().toLowerCase();
+  const industry = $('#kind')?.value || 'All industries';
+  const samples = (window.KAVESO_SAMPLE_COMPANIES || []).map((item, index) => ({
+    id: 'sample-' + index, name: item.name, industry: item.sector, country: item.country,
+    description: item.desc, city: '', website: '', verification_status: 'sample',
+    tags: item.tags || [], isSample: true
+  }));
+  const liveNames = new Set(liveCompanies.map(item => String(item.name || '').toLowerCase()));
+  const rows = [...liveCompanies, ...samples.filter(item => !liveNames.has(item.name.toLowerCase()))];
+  const filtered = rows.filter(company => {
+    const matchesIndustry = industry === 'All industries' ||
+      String(company.industry || '').toLowerCase().includes(industry.toLowerCase());
+    const searchable = [company.name, company.industry, company.country, company.city, company.description, ...(company.tags || [])]
+      .filter(Boolean).join(' ').toLowerCase();
+    return matchesIndustry && (!query || searchable.includes(query));
+  });
+  if (!filtered.length) {
+    cards.innerHTML = '<div class="empty">No companies found. Try another keyword or industry.</div>';
+    return;
+  }
+  cards.innerHTML = filtered.map(company => {
+    let website = '';
+    try {
+      const parsed = new URL(company.website);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') website = parsed.href;
+    } catch {}
+    const label = company.isSample ? 'Preview listing' :
+      company.verification_status === 'verified' ? 'Verified KAVESO member' : 'KAVESO member · Pending verification';
+    return `<article class="card"><div class="icon">▦</div>
+      <div class="type">${safe(company.industry || 'Business')} · ${safe(label)}</div>
+      <h3>${safe(company.name)}</h3><p>${safe(company.description || 'Company profile on the KAVESO business network.')}</p>
+      <div class="place">⌖ ${safe([company.city, company.country].filter(Boolean).join(', ') || 'Location not specified')}</div>
+      ${website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Company website ↗</a>' : ''}
+      <span class="tag">${company.isSample ? 'Demo data' : 'Member profile'}</span></article>`;
+  }).join('');
 }
 async function loadCompanies() {
   if (!supabase) return;
   const { data, error } = await supabase.from('companies')
     .select('id,name,description,industry,country,city,website,verification_status')
-    .order('created_at', { ascending: false }).limit(60);
-  if (error) { console.warn('KAVESO company directory:', error.message); return; }
-  renderLiveCompanies(data || []);
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) {
+    console.warn('KAVESO company directory:', error.message);
+    const cards = $('#cards');
+    if (cards) cards.insertAdjacentHTML('afterbegin', '<p class="empty">Live directory could not be loaded. Please refresh and try again.</p>');
+    return;
+  }
+  liveCompanies = data || [];
+  renderDirectory();
 }
+$('#search')?.addEventListener('input', renderDirectory);
+$('#kind')?.addEventListener('change', renderDirectory);
 
 if (!configured) {
   say('Backend not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to activate accounts and company profiles.');
@@ -241,6 +275,7 @@ if (!configured) {
     status.textContent = 'Company profile submitted. It is awaiting verification.';
     companyForm.reset();
     await loadCompanies();
+    renderDirectory();
     setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 1000);
   });
 }
