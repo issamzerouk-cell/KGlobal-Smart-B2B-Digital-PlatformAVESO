@@ -146,9 +146,34 @@ function renderInquiryList(target, rows, emptyText, companyNames = {}) {
     const company = companyNames[item.company_id] || 'KAVESO company';
     const status = String(item.status || 'new').replace(/_/g, ' ');
     const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
-    return '<article class="inquiry-item"><div class="inquiry-item-head"><strong>' + safe(item.subject) + '</strong><span>' + safe(status) + '</span></div><p class="inquiry-company">' + safe(company) + (date ? ' · ' + safe(date) : '') + '</p><p class="inquiry-message">' + safe(item.message) + '</p></article>';
+    const actions = item.received && item.status !== 'closed'
+      ? '<div class="inquiry-actions">' + (item.status === 'new' ? '<button type="button" data-inquiry-action="in_progress" data-inquiry-id="' + safe(item.id) + '">Mark in progress</button>' : '') + '<button type="button" data-inquiry-action="closed" data-inquiry-id="' + safe(item.id) + '">Close request</button></div>'
+      : '';
+    return '<article class="inquiry-item"><div class="inquiry-item-head"><strong>' + safe(item.subject) + '</strong><span>' + safe(status) + '</span></div><p class="inquiry-company">' + safe(company) + (date ? ' · ' + safe(date) : '') + '</p><p class="inquiry-message">' + safe(item.message) + '</p>' + actions + '</article>';
   }).join('');
 }
+$('#receivedTradeInquiries')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-inquiry-action][data-inquiry-id]');
+  if (!button || !currentUser) return;
+  const nextStatus = button.dataset.inquiryAction;
+  if (!['in_progress', 'closed'].includes(nextStatus)) return;
+  button.disabled = true;
+  const { data, error } = await supabase.from('trade_inquiries')
+    .update({ status: nextStatus }).eq('id', button.dataset.inquiryId)
+    .select('id').maybeSingle();
+  if (error) {
+    button.disabled = false;
+    say('Could not update this request: ' + error.message);
+    return;
+  }
+  if (!data) {
+    button.disabled = false;
+    say('This request could not be updated. Check that your company owns it and the database migration is applied.');
+    return;
+  }
+  say(nextStatus === 'closed' ? 'Request marked as closed.' : 'Request marked as in progress.');
+  await loadTradeInquiries();
+});
 async function loadTradeInquiries() {
   const sentTarget = $('#sentTradeInquiries');
   const receivedTarget = $('#receivedTradeInquiries');
@@ -191,7 +216,7 @@ async function loadTradeInquiries() {
     if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not load received requests: ' + safe(receivedError.message) + '</p>';
     return;
   }
-  renderInquiryList(receivedTarget, receivedRows || [], 'No business requests have been received yet.', ownedNames);
+  renderInquiryList(receivedTarget, (receivedRows || []).map(row => ({ ...row, received: true })), 'No business requests have been received yet.', ownedNames);
 }
 
 let liveCompanies = [];
