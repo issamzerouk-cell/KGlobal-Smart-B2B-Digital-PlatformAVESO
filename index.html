@@ -134,8 +134,8 @@ const languages=languageCodes.map(code=>{
 let activeLanguage='';
 function renderLanguageOptions(query=''){
   const q=query.trim().toLocaleLowerCase();
-  const matches=languages.filter(item=>!q||item.nativeName.toLocaleLowerCase().includes(q)||item.englishName.toLocaleLowerCase().includes(q)||item.code.includes(q));
-  languageOptions.innerHTML=matches.length?matches.map(item=>'<button type="button" class="language-option" role="option" data-code="'+item.code+'" aria-selected="'+(item.code===activeLanguage)+'"><span>'+item.nativeName+'</span><small>'+item.englishName+'</small></button>').join(''):'<div class="language-empty">No matching language found.</div>';
+  const matches=languages.filter(item=>!q||item.nativeName.toLocaleLowerCase().includes(q));
+  languageOptions.innerHTML=matches.length?matches.map(item=>'<button type="button" class="language-option" role="option" data-code="'+item.code+'" aria-selected="'+(item.code===activeLanguage)+'"><span>'+item.nativeName+'</span></button>').join(''):'<div class="language-empty">No matching language found.</div>';
 }
 function closeLanguagePanel(){
   languagePanel.hidden=true;
@@ -157,7 +157,7 @@ languageOptions.addEventListener('click',event=>{
   selectedLanguage.textContent=item.nativeName;
   document.documentElement.lang=item.code;
   document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(item.code)?'rtl':'ltr';
-  languageStatus.textContent='Selected: '+item.englishName+'. Full page translation is not enabled yet.';
+  languageStatus.textContent='Full page translation is not enabled yet.';
   renderLanguageOptions(languageSearch.value);
   closeLanguagePanel();
 });
