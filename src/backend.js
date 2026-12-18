@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { PUBLIC_COMPANIES } from './company-directory.js';
 
 // Only public browser keys belong here. Never expose a service_role key.
 const url = import.meta.env.VITE_SUPABASE_URL || '';
@@ -71,15 +72,16 @@ function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 let liveCompanies = [];
+let publicCompanies = PUBLIC_COMPANIES;
 function renderDirectory() {
   const cards = $('#cards');
   if (!cards) return;
   const query = ($('#search')?.value || '').trim().toLowerCase();
   const industry = $('#kind')?.value || 'All industries';
-  const samples = (window.KAVESO_SAMPLE_COMPANIES || []).map((item, index) => ({
-    id: 'sample-' + index, name: item.name, industry: item.sector, country: item.country,
-    description: item.desc, city: '', website: '', verification_status: 'sample',
-    tags: item.tags || [], isSample: true
+  const samples = publicCompanies.map((item, index) => ({
+    id: item.id || 'public-' + index, name: item.name, industry: item.industry, country: item.country,
+    description: item.description, city: item.city || '', website: item.website || '',
+    verification_status: 'public', tags: item.tags || [], isPublic: true
   }));
   const liveNames = new Set(liveCompanies.map(item => String(item.name || '').toLowerCase()));
   const rows = [...liveCompanies, ...samples.filter(item => !liveNames.has(item.name.toLowerCase()))];
@@ -100,28 +102,35 @@ function renderDirectory() {
       const parsed = new URL(company.website);
       if (parsed.protocol === 'https:' || parsed.protocol === 'http:') website = parsed.href;
     } catch {}
-    const label = company.isSample ? 'Preview listing' :
+    const label = company.isPublic ? 'Public directory listing · Not a KAVESO member' :
       company.verification_status === 'verified' ? 'Verified KAVESO member' : 'KAVESO member · Pending verification';
     return `<article class="card"><div class="icon">▦</div>
       <div class="type">${safe(company.industry || 'Business')} · ${safe(label)}</div>
       <h3>${safe(company.name)}</h3><p>${safe(company.description || 'Company profile on the KAVESO business network.')}</p>
       <div class="place">⌖ ${safe([company.city, company.country].filter(Boolean).join(', ') || 'Location not specified')}</div>
       ${website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Company website ↗</a>' : ''}
-      <span class="tag">${company.isSample ? 'Demo data' : 'Member profile'}</span></article>`;
+      <span class="tag">${company.isPublic ? 'Public information' : 'Member profile'}</span></article>`;
   }).join('');
 }
 async function loadCompanies() {
-  if (!supabase) return;
-  const { data, error } = await supabase.from('companies')
+  if (!supabase) { renderDirectory(); return; }
+  const { data: members, error: memberError } = await supabase.from('companies')
     .select('id,name,description,industry,country,city,website,verification_status')
     .order('created_at', { ascending: false }).limit(100);
-  if (error) {
-    console.warn('KAVESO company directory:', error.message);
-    const cards = $('#cards');
-    if (cards) cards.insertAdjacentHTML('afterbegin', '<p class="empty">Live directory could not be loaded. Please refresh and try again.</p>');
-    return;
+  if (memberError) console.warn('KAVESO member directory:', memberError.message);
+  liveCompanies = members || [];
+
+  // Optional database-backed public directory. If the migration has not been run yet,
+  // the bundled starter directory remains available and search still works.
+  const { data: directoryRows, error: directoryError } = await supabase.from('public_directory')
+    .select('id,name,description,industry,country,city,website,source_url,tags')
+    .eq('is_active', true).order('name').limit(1000);
+  if (!directoryError && directoryRows?.length) {
+    publicCompanies = directoryRows.map(row => ({ ...row, website: row.website || row.source_url }));
+  } else {
+    publicCompanies = PUBLIC_COMPANIES;
+    if (directoryError) console.info('Using bundled public directory until public_directory migration is installed.');
   }
-  liveCompanies = data || [];
   renderDirectory();
 }
 $('#search')?.addEventListener('input', renderDirectory);
