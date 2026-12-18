@@ -56,6 +56,13 @@ function showSession(user) {
   if (signInForm) signInForm.hidden = signedIn || authMode === 'signup';
   if (signUpForm) signUpForm.hidden = signedIn || authMode !== 'signup';
   if (signOutBtn) signOutBtn.hidden = !signedIn;
+  const dashboard = $('#userDashboard');
+  if (dashboard) dashboard.style.display = signedIn ? 'block' : 'none';
+  const identity = $('#dashboardIdentity');
+  if (identity && signedIn) {
+    const fullName = user.user_metadata?.full_name || 'KAVESO member';
+    identity.textContent = fullName + ' · ' + (user.email || '');
+  }
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) say('Signed in as ' + user.email);
   else setAuthMode('signin');
@@ -203,6 +210,10 @@ if (!configured) {
     if (!error) { showSession(null); setAuthMode('signin'); if (signInForm) signInForm.reset(); if (signUpForm) signUpForm.reset(); }
   });
 
+  $('#dashboardAddCompany')?.addEventListener('click', () => {
+    if (!currentUser) { openAuth(); return; }
+    if (companyDialog) companyDialog.style.display = 'flex';
+  });
   $('#addCompanyBtn')?.addEventListener('click', () => {
     if (!currentUser) { openAuth(); say('Sign in or create an account before publishing a company profile.'); return; }
     if (companyDialog) companyDialog.style.display = 'flex';
