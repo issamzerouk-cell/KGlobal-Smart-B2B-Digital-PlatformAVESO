@@ -65,11 +65,55 @@ function showSession(user) {
     identity.textContent = fullName + ' · ' + (user.email || '');
   }
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
-  if (signedIn) say('Signed in as ' + user.email);
-  else setAuthMode('signin');
+  if (signedIn) {
+    say('Signed in as ' + user.email);
+    if (configured) loadMyCompanies();
+  } else {
+    renderMyCompanies([]);
+    setAuthMode('signin');
+  }
 }
 function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch { return ''; }
+}
+function renderMyCompanies(rows, errorText = '') {
+  const target = $('#myCompanyProfiles');
+  if (!target) return;
+  if (errorText) {
+    target.innerHTML = '<p class="my-company-empty">' + safe(errorText) + '</p>';
+    return;
+  }
+  if (!rows?.length) {
+    target.innerHTML = '<p class="my-company-empty">No company profile yet. Select “Add company profile” to introduce your business.</p>';
+    return;
+  }
+  target.innerHTML = rows.map(company => {
+    const status = String(company.verification_status || 'pending').toLowerCase();
+    const label = status === 'verified' ? 'Verified' : status === 'rejected' ? 'Needs changes' : 'Under review';
+    const website = safeHttpUrl(company.website);
+    const location = [company.city, company.country].filter(Boolean).map(safe).join(', ');
+    return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + label + '</span></div><p>' + safe(company.industry || 'Business') + (location ? ' · ' + location : '') + '</p>' + (website ? '<a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Visit website ↗</a>' : '') + '</article>';
+  }).join('');
+}
+async function loadMyCompanies() {
+  const target = $('#myCompanyProfiles');
+  if (!target || !supabase || !currentUser) return;
+  target.innerHTML = '<p class="my-company-empty">Loading your company profiles…</p>';
+  const { data, error } = await supabase.from('companies')
+    .select('id,name,industry,country,city,website,verification_status,created_at')
+    .eq('owner_id', currentUser.id)
+    .order('created_at', { ascending: false });
+  if (error) {
+    renderMyCompanies([], 'Could not load your company profiles: ' + error.message);
+    return;
+  }
+  renderMyCompanies(data || []);
 }
 let liveCompanies = [];
 let publicCompanies = PUBLIC_COMPANIES;
@@ -263,6 +307,7 @@ if (!configured) {
     status.textContent = 'Company profile submitted. It is awaiting verification.';
     companyForm.reset();
     await loadCompanies();
+    await loadMyCompanies();
     renderDirectory();
     setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 1000);
   });
