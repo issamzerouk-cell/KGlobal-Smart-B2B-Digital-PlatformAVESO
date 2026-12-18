@@ -1306,4 +1306,40 @@ languageSelect.addEventListener('change',()=>{
 .hero .hero-search-link a:hover .hero-cta-icon{transform:translate(2px,-2px);background:#ffffff38}
 @media(max-width:620px){.hero .hero-search-link{width:auto;max-width:100%;margin-top:25px}.hero .hero-search-link a{min-height:55px;padding-left:18px;gap:12px;font-size:12px}.hero-cta-icon{width:35px;height:35px}}
 </style>
+
+<style>
+/* Clear, tactile sector and specialization navigation */
+#sectorExplorer{position:relative;overflow:hidden;border:1px solid #bfc5ff;background:linear-gradient(135deg,#fff 0%,#f5f3ff 52%,#eefaff 100%);box-shadow:0 18px 42px #27366f12,inset 0 1px 0 #fff}
+#sectorExplorer:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#9a70ff,#48cce8)}
+.sector-explorer-heading h3{font-size:clamp(20px,2.2vw,24px);letter-spacing:-.45px}
+.sector-explorer-heading p{font-size:13px;color:#657294}
+.sector-step{display:inline-flex;align-items:center;gap:6px;border:1px solid #d8d1ff;background:linear-gradient(135deg,#f1edff,#eafaff);color:#5948ca;box-shadow:0 4px 12px #6655d51a}
+.sector-quick-choices{gap:11px;margin-top:19px}
+.sector-quick-choices:before{content:"1. CHOOSE A BUSINESS SECTOR";display:block;flex:0 0 100%;margin:0 0 2px;color:#7883a3;font:800 10px Manrope;letter-spacing:1.05px}
+.sector-chip,.subcategory-chip{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 16px;border:1px solid #d8ddf4;border-radius:13px;background:linear-gradient(145deg,#fff,#f7f8ff);color:#34436e;font:700 12px Manrope;box-shadow:0 5px 12px #27366f0c,inset 0 1px 0 #fff;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+.sector-chip:after,.subcategory-chip:after{content:"↗";display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#eeedff;color:#6859df;font:700 13px Manrope;transition:transform .2s ease,background .2s ease}
+.sector-chip:hover,.subcategory-chip:hover{transform:translateY(-3px);border-color:#9b8cff;background:linear-gradient(135deg,#fff,#f0edff);color:#5142c7;box-shadow:0 12px 22px #6655d522}
+.sector-chip:hover:after,.subcategory-chip:hover:after{transform:translate(2px,-2px);background:#dedaff}
+.sector-chip:focus-visible,.subcategory-chip:focus-visible{outline:3px solid #70d9ee;outline-offset:3px}
+.sector-chip.active,.subcategory-chip.active{border-color:#7869ed;background:linear-gradient(120deg,#7765ec,#4c91dc);color:#fff;box-shadow:0 9px 20px #6655d544,inset 0 1px 0 #ffffff55}
+.sector-chip.active:after,.subcategory-chip.active:after{content:"✓";background:#ffffff2b;color:#fff}
+.subcategory-choices{gap:10px;margin-top:19px;padding:17px 0 0;border-top:1px solid #dfe3f5}
+.subcategory-label{font:800 10px Manrope;letter-spacing:.8px;text-transform:uppercase;color:#68749a}
+.subcategory-chip{min-height:42px;padding:9px 13px;border-radius:11px;font-size:11px}
+.sector-selection-note{display:flex;align-items:center;gap:8px;margin-top:17px;padding:11px 13px;border:1px dashed #c7c9ed;border-radius:11px;background:#ffffffa8;color:#667294;font-size:11px;line-height:1.6}
+.sector-selection-note:before{content:"☝";font-size:16px;color:#7868e9}
+@media(max-width:620px){
+ #sectorExplorer{padding:17px 14px}
+ .sector-explorer-heading h3{font-size:19px;line-height:1.3}
+ .sector-explorer-heading p{font-size:12px}
+ .sector-quick-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .sector-chip{width:100%;min-width:0;min-height:50px;justify-content:space-between;padding:10px 11px;font-size:10px;text-align:left}
+ .subcategory-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .subcategory-label{grid-column:1/-1}
+ .subcategory-chip{width:100%;min-width:0;min-height:46px;justify-content:space-between;padding:9px 10px;font-size:10px;text-align:left}
+ .sector-step{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.sector-chip,.subcategory-chip,.sector-chip:after,.subcategory-chip:after{transition:none}}
+</style>
+
 </body></html>
