@@ -134,7 +134,7 @@ if (!configured) {
     if (!email || password.length < 8) return say('Enter a valid email and a password with at least 8 characters.');
     say('Creating your account…');
     const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { full_name: fullName, account_type: accountType } }
+      email, password, options: { data: { full_name: fullName, account_type: accountType }, emailRedirectTo: window.location.origin + '/?auth=confirmed' }
     });
     if (error) return say(error.message);
     if (data.user && data.session) {
