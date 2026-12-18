@@ -858,6 +858,36 @@ languageSelect.addEventListener('change',()=>{
 .directory-search-group{display:flex;align-items:center;gap:8px;width:min(620px,100%)}
 .directory-search-group input{flex:1;min-width:0;width:auto!important}
 @media(max-width:620px){.directory-search-group{width:100%;flex-direction:column}.directory-search-group input,.directory-search-group .directory-search-btn{width:100%!important}}
+
+/* Simplified K inside both KAVESO world globes */
+.hero .globe-k{
+  top:50%;left:50%;right:auto;bottom:auto;
+  transform:translate(-50%,-50%);
+  width:30px;height:30px;
+  border:0;border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#fff;
+  font:800 27px/1 Manrope,sans-serif;
+  text-shadow:0 2px 8px #172052,0 0 12px #d8caff;
+}
+.world-network .network-core{
+  width:58px;height:58px;
+  border:0;border-radius:50%;
+  background:transparent;
+  box-shadow:none;
+  color:#fff;
+  font-size:38px;
+  font-weight:800;
+  text-shadow:0 2px 10px #172052,0 0 16px #d8caff;
+}
+@media(max-width:850px){
+  .world-network .network-core{width:54px;height:54px;font-size:35px}
+}
+@media(max-width:620px){
+  .hero .globe-k{width:26px;height:26px;font-size:23px}
+  .world-network .network-core{width:48px;height:48px;font-size:32px}
+}
 </style>
 <div class="auth-backdrop" id="authBackdrop"><section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle"><button class="auth-close" id="authClose" type="button">✕</button><h2 id="authTitle">KAVESO Account</h2><p class="muted" id="authDescription">Choose how you want to continue.</p>
 <form id="signInForm"><h3>Sign in</h3><input id="signInEmail" type="email" placeholder="Email address" required autocomplete="email"><input id="signInPassword" type="password" placeholder="Password" required autocomplete="current-password"><button type="submit" id="signInBtn">Sign in</button><button type="button" class="secondary" id="showSignUp">Create a new account</button></form>
