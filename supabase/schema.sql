@@ -85,8 +85,17 @@ create policy "Owners update companies" on public.companies for update to authen
 drop policy if exists "Owners delete companies" on public.companies;
 create policy "Owners delete companies" on public.companies for delete to authenticated using (auth.uid() = owner_id);
 
+-- Public visitors can view products only from verified companies.
+-- Company owners retain access to their own products through the management policy below.
 drop policy if exists "Public can view products" on public.products;
-create policy "Public can view products" on public.products for select using (true);
+drop policy if exists "Public can view verified company products" on public.products;
+create policy "Public can view verified company products" on public.products
+for select using (
+  exists (
+    select 1 from public.companies c
+    where c.id = company_id and c.verification_status = 'verified'
+  )
+);
 drop policy if exists "Company owners manage products" on public.products;
 create policy "Company owners manage products" on public.products for all to authenticated
 using (exists (select 1 from public.companies c where c.id = company_id and c.owner_id = auth.uid()))
