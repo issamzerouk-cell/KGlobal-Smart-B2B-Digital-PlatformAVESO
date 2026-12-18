@@ -901,7 +901,7 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
         <div><h4>Sent requests</h4><div id="sentTradeInquiries" class="trade-inquiry-list" aria-live="polite"><p class="my-company-empty">Your sent requests will appear here.</p></div></div>
         <div><h4>Received requests</h4><div id="receivedTradeInquiries" class="trade-inquiry-list" aria-live="polite"><p class="my-company-empty">Requests sent to your companies will appear here.</p></div></div>
       </div>
-      <p class="trade-inquiry-note">Request status is shown as stored in the database. Replying to requests and changing their status are not enabled yet.</p>
+      <p class="trade-inquiry-note">Send requests to verified KAVESO companies. Recipients can review requests and update their status here.</p>
     </section>
     <div class="dash-actions">
       <button class="primary" type="button" id="dashboardAddCompany">＋ Add company profile</button>
@@ -910,6 +910,7 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
     </div>
   </div>
 </section>
+<div class="company-dialog" id="tradeInquiryDialog"><form class="company-form" id="tradeInquiryForm"><h2 style="font:800 23px Manrope;margin:0 0 8px">Send business inquiry</h2><p id="tradeInquiryCompanyName" class="muted">Contact a verified KAVESO company.</p><input id="tradeInquirySubject" placeholder="Request subject" required maxlength="160"><textarea id="tradeInquiryMessage" placeholder="Describe your request, product needs or partnership proposal" required maxlength="4000"></textarea><div id="tradeInquiryFeedback" class="auth-msg" aria-live="polite"></div><button id="tradeInquirySubmit" type="submit">Send request</button><button type="button" class="cancel" id="tradeInquiryCancel">Cancel</button></form></div>
 <div class="company-dialog" id="companyDialog"><form class="company-form" id="companyForm"><h2 id="companyDialogTitle" style="font:800 23px Manrope;margin:0 0 8px">Create company profile</h2><p class="muted">Add your business to the KAVESO discovery directory.</p><input id="companyName" placeholder="Company name" required maxlength="120"><input id="companyIndustry" placeholder="Industry / sector" required maxlength="100"><input id="companyCountry" placeholder="Country" required maxlength="80"><input id="companyCity" placeholder="City" maxlength="80"><input id="companyWebsite" type="url" placeholder="Website (https://...)"><input id="companyEmail" type="email" placeholder="Business contact email"><textarea id="companyDescription" placeholder="Describe your company, products and services" maxlength="1500"></textarea><div id="companyMessage" class="auth-msg" aria-live="polite"></div><button id="companySubmit" type="submit">Publish company profile</button><button type="button" class="cancel" id="companyCancel">Cancel</button></form></div>
 <footer id="about"><span class="brand">KAVESO</span><span>© 2026 KAVESO · Global Digital Economy</span><span>Knowledge · Access · Value · Ecosystem · Services · Opportunities</span></footer>
 <script>
@@ -1109,8 +1110,10 @@ languageSelect.addEventListener('change',()=>{
  if(['technology','technology & digital economy','digital economy'].includes(v))return 'Technology & Digital Economy';
  return value||'Business';
 };
+ let verifiedMemberProfiles=[];
  window.addEventListener('kaveso-directory-updated',event=>{
   const incoming=event.detail||{};
+  verifiedMemberProfiles=Array.isArray(incoming.verifiedCompanies)?incoming.verifiedCompanies.filter(company=>company&&company.id&&company.name):[];
   const mergeCompany=company=>{
    const name=String(company.name||'').trim();
    if(!name)return;
@@ -1251,10 +1254,12 @@ languageSelect.addEventListener('change',()=>{
    const sector=kind?.value||'All industries';
    const country=countryFilter?.value||'All countries';
    const rows=selectedCompany?companies.filter(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase()&&(sector==='All industries'||canonicalSector(c[1]).toLowerCase()===sector.toLowerCase())&&(country==='All countries'||String(c[2]||'').trim()===country)):[];
-   cards.innerHTML=rows.length?rows.map(c=>{const site=safeWebsiteUrl(websiteLink(c[0]));let domain='';try{domain=new URL(site).hostname;}catch{}const logo=domain?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128':'';return '<article class="card"><div class="type">'+esc(c[1])+' · Public directory listing</div><div class="company-title-row">'+(logo?'<img class="company-logo" src="'+esc(logo)+'" alt="'+esc(c[0])+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<span class="company-logo-fallback">'+esc(c[0].slice(0,1).toUpperCase())+'</span>')+'<h3>'+esc(c[0])+'</h3></div><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">Public information · Not a KAVESO member</span>'+(site?'<a class="company-website-link" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>':'')+'<button type="button" class="shortlist-toggle" data-save-company="'+esc(c[0])+'">'+(isSaved(c[0])?'★ Saved to shortlist':'☆ Save to shortlist')+'</button></article>';}).join(''):'';
+   cards.innerHTML=rows.length?rows.map(c=>{const site=safeWebsiteUrl(websiteLink(c[0]));let domain='';try{domain=new URL(site).hostname;}catch{}const logo=domain?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128':'';const member=verifiedMemberProfiles.find(company=>String(company.name||'').toLocaleLowerCase()===c[0].toLocaleLowerCase());return '<article class="card"><div class="type">'+esc(c[1])+' · '+(member?'Verified KAVESO member':'Public directory listing')+'</div><div class="company-title-row">'+(logo?'<img class="company-logo" src="'+esc(logo)+'" alt="'+esc(c[0])+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<span class="company-logo-fallback">'+esc(c[0].slice(0,1).toUpperCase())+'</span>')+'<h3>'+esc(c[0])+'</h3></div><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">'+(member?'Verified KAVESO company':'Public information · Not a KAVESO member')+'</span>'+(site?'<a class="company-website-link" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>':'')+(member?'<button type="button" class="shortlist-toggle" data-inquiry-company-id="'+esc(member.id)+'">Send business inquiry</button>':'')+'<button type="button" class="shortlist-toggle" data-save-company="'+esc(c[0])+'">'+(isSaved(c[0])?'★ Saved to shortlist':'☆ Save to shortlist')+'</button></article>';}).join(''):'';
    renderSavedCompanies();
   };
   cards.addEventListener('click',e=>{
+   const inquiryButton=e.target.closest('[data-inquiry-company-id]');
+   if(inquiryButton){window.dispatchEvent(new CustomEvent('kaveso-open-inquiry',{detail:{companyId:inquiryButton.dataset.inquiryCompanyId}}));return;}
    const button=e.target.closest('[data-save-company]');
    if(!button)return;
    const name=button.dataset.saveCompany;
