@@ -18,17 +18,23 @@ begin
   end if;
 end $$;
 
-comment on column public.subscription_plans.price_usd is
-  'Annual base price in USD. Only the designated KAVESO app owner can change it through the authenticated app.';
+alter table public.subscription_plans
+  drop constraint if exists subscription_plans_billing_interval_check;
+alter table public.subscription_plans
+  add constraint subscription_plans_billing_interval_check
+  check (billing_interval in ('monthly','yearly','two_years','three_years','custom','free'));
 
--- Initial annual launch prices. The app owner can change them from the dashboard.
+comment on column public.subscription_plans.price_usd is
+  'USD list price for the plan term. Only the designated KAVESO app owner can change it through the authenticated app.';
+
+-- Initial Kompass-style listing prices. The app owner can change prices from the dashboard.
 update public.subscription_plans set price_usd = 0, billing_interval = 'free'
 where plan_code = 'free';
-update public.subscription_plans set price_usd = 49, billing_interval = 'yearly'
+update public.subscription_plans set price_usd = 40, billing_interval = 'yearly'
 where plan_code = 'business';
-update public.subscription_plans set price_usd = 199, billing_interval = 'yearly'
+update public.subscription_plans set price_usd = 70, billing_interval = 'two_years'
 where plan_code = 'professional';
-update public.subscription_plans set price_usd = 499, billing_interval = 'yearly'
+update public.subscription_plans set price_usd = 90, billing_interval = 'three_years'
 where plan_code = 'enterprise';
 
 -- Approved USD-per-Pi conversion rate. usd_per_pi = USD value of one Pi.
