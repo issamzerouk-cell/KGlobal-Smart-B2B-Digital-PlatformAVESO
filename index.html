@@ -396,6 +396,8 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
  .world-network .network-node{width:15px;height:15px}
 }
 
+.globe-map image,.foundation-world-map image{filter:brightness(1.22) saturate(.78) hue-rotate(8deg);opacity:.94}
+@media(max-width:620px){.globe-map image,.foundation-world-map image{opacity:.9}}
 </style></head>
 <body><header class="top"><a class="brand" href="#"><span class="mark" aria-label="KAVESO symbol"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M10 8v32M38 8 17 24l21 16" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="8" r="4" fill="#55e4f2"/><circle cx="38" cy="40" r="4" fill="#b9a7ff"/></svg></span><span>KAVESO<small>GLOBAL DIGITAL ECONOMY</small></span></a><nav class="nav"><a href="#home">Home</a><a href="#economy">Economy</a><a href="#directory">Markets</a><a href="#industries">Sectors</a><a href="#solutions">Ecosystem</a><a href="#about">About</a></nav><div class="language-wrap"><select id="languageSelect" aria-label="Choose language"><option value="">🌐 Choose language</option></select><button id="accountBtn" class="account-btn">Sign in / Register</button><a class="cta" href="#join">Join KAVESO</a><span id="languageStatus" class="language-status" aria-live="polite"></span></div></header>
 <main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">✦ POWERING A CONNECTED WORLD</div><h1>A new era of <em>global digital economy</em></h1><p>One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.</p><div class="search"><input id="heroSearch" placeholder="Search companies, products or services..."><button onclick="document.querySelector('#directory').scrollIntoView({behavior:'smooth'})">Explore network ↗</button></div><div class="trust"><span>◇ Global access</span><span>✧ Intelligent discovery</span><span>◎ Digital opportunity</span></div></div><div class="globe" aria-label="Illustrated globe showing the continents and global connections">
@@ -405,15 +407,8 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
       <linearGradient id="landGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f0ff"/><stop offset=".55" stop-color="#b8eaff"/><stop offset="1" stop-color="#a99aff"/></linearGradient>
     </defs>
     <g clip-path="url(#globeClip)">
-      <g fill="url(#landGlow)" stroke="#e8f7ff" stroke-width="2.2" stroke-linejoin="round" opacity=".94">
-        <path d="M47 105 65 83 91 73 111 82 126 72 151 82 163 99 151 115 132 119 122 137 104 143 94 166 77 163 67 144 52 137Z"/>
-        <path d="M119 171 139 163 157 176 162 197 151 218 145 244 131 273 119 259 116 233 105 213 108 190Z"/>
-        <path d="M177 92 195 78 220 82 234 94 255 91 275 104 299 100 323 117 337 139 321 154 298 149 283 164 261 158 245 172 224 162 208 145 188 143 174 124Z"/>
-        <path d="M195 160 216 150 240 161 250 185 242 208 232 231 217 255 203 277 187 264 181 241 171 219 176 194Z"/>
-        <path d="M270 224 289 214 312 220 327 236 318 253 296 260 278 249Z"/>
-        <path d="M338 287 350 279 362 287 357 301 344 304Z"/>
-        <path d="M63 189 75 181 84 189 80 203 68 207Z"/>
-        <path d="M285 177 298 170 307 180 302 193 289 194Z"/>
+      <g opacity=".96">
+        <image href="https://upload.wikimedia.org/wikipedia/commons/a/ad/NED_worldmap_110m.svg" x="20" y="112" width="360" height="180" preserveAspectRatio="xMidYMid meet"/>
       </g>
       <g fill="none" stroke="#bfeeff" stroke-width="1.5" opacity=".58">
         <path d="M28 200H372M200 26V374"/>
@@ -494,14 +489,8 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
         <ellipse cx="200" cy="200" rx="78" ry="166"/><ellipse cx="200" cy="200" rx="132" ry="166"/>
         <path d="M39 145Q200 200 361 145M39 255Q200 200 361 255"/>
       </g>
-      <g fill="url(#foundationLand)" stroke="#e9faff" stroke-opacity=".9" stroke-width="2.2" stroke-linejoin="round">
-        <path d="M42 103 62 79 91 69 112 78 128 68 151 78 169 98 157 115 137 121 126 139 107 146 96 166 78 161 66 143 50 135Z"/>
-        <path d="M116 172 137 163 157 176 164 198 153 220 147 245 133 276 119 260 114 235 103 213 107 190Z"/>
-        <path d="M174 91 194 76 220 81 236 94 257 90 279 103 302 99 327 117 341 140 324 157 300 151 284 167 261 160 244 174 222 164 206 146 186 145 171 123Z"/>
-        <path d="M194 161 216 150 241 161 252 186 243 210 233 234 218 258 203 280 187 265 180 241 170 218 176 194Z"/>
-        <path d="M269 224 289 213 314 220 330 237 320 255 297 262 277 250Z"/>
-        <path d="M338 287 351 278 364 287 358 302 344 305Z"/>
-        <path d="M284 177 298 169 308 180 302 194 289 195Z"/>
+      <g opacity=".96">
+        <image href="https://upload.wikimedia.org/wikipedia/commons/a/ad/NED_worldmap_110m.svg" x="20" y="112" width="360" height="180" preserveAspectRatio="xMidYMid meet"/>
       </g>
       <g class="foundation-routes" fill="none" stroke="#75eaff" stroke-width="2">
         <path d="M103 127Q164 56 226 126T303 137"/>
