@@ -994,7 +994,6 @@ languageSelect.addEventListener('change',()=>{
   };
   (incoming.publicCompanies||[]).forEach(mergeCompany);
   (incoming.verifiedCompanies||[]).forEach(mergeCompany);
-  if(typeof draw==='function')draw();
  });
  const start=()=>{
   const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),kind=document.getElementById('kind'),cards=document.getElementById('cards'),hero=document.getElementById('heroSearch'),suggestions=document.getElementById('directorySuggestions');
