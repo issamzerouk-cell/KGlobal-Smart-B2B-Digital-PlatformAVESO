@@ -1128,6 +1128,13 @@ if(languageSelect){
   languageSelect.addEventListener('change',()=>translateKavesoPage(languageSelect.value||'en'));
   translateKavesoPage(languageCatalog[savedLanguage]?savedLanguage:'en');
 }
+// Re-translate content rendered later by account, directory and notification modules.
+const kavesoLanguageObserver=new MutationObserver(()=>{
+  kavesoLanguageObserver.disconnect();
+  translateKavesoPage(languageSelect?.value||savedLanguage||'en');
+  kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true});
+});
+kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true});
 
 </script>
 <style>
