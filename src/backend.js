@@ -957,6 +957,7 @@ if (!configured) {
     const password = $('#newResetPassword')?.value || '';
     const confirm = $('#confirmResetPassword')?.value || '';
     if (password.length < 8) return say('Use at least 8 characters for your new password.');
+    if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return say('Include at least one letter and one number in your new password.');
     if (password !== confirm) return say('The two passwords do not match.');
     const submit = $('#passwordResetForm button[type="submit"]');
     if (submit) submit.disabled = true;
