@@ -109,6 +109,9 @@ assert.match(ownerSetupMigration, /alter table public\.kaveso_app_owner\s+add co
 assert.match(ownerLinkScript, /set owner_user_id = target_user_id,\s*email = target_email/i, 'Owner-link operation must update both owner identity fields');
 assert.match(ownerLinkScript, /alter table public\.kaveso_app_owner\s+add column if not exists email text/i, 'Owner-link operation must repair the email column on previously migrated projects');
 assert.match(ownerLinkScript, /where singleton = true/i, 'Owner-link operation must target only the singleton owner registry row');
+assert.match(ownerLinkScript, /do \$kaveso\$[\s\S]*?end\s*\$kaveso\$;/i, 'Owner-link operation must use a valid bounded PostgreSQL block');
+assert.match(ownerLinkScript, /matching_users <> 1/i, 'Owner-link operation must require exactly one matching Auth user');
+assert.match(ownerLinkScript, /for update[\s\S]*?already linked to another account/i, 'Owner-link operation must prevent accidental replacement of an existing application owner');
 assert.match(ownerMigration, /drop trigger if exists protect_company_review_fields on public\.companies[\s\S]*?drop trigger if exists protect_company_review_fields_trigger on public\.companies[\s\S]*?create trigger protect_company_review_fields_trigger/i, 'Company review migration must replace legacy trigger names and leave one protection trigger');
 
 assert.match(publicDirectorySeed, /grant select on public\.public_directory to anon, authenticated/i, 'Public directory must grant read access to anonymous and authenticated visitors');
