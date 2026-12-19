@@ -18,7 +18,7 @@ for (const locale of requiredLocales) {
   assert.ok(match, `Missing language catalog: ${locale}`);
   if (locale !== 'en') {
     const start = match.index;
-    const end = html.indexOf('\\n', start);
+    const end = html.indexOf(String.fromCharCode(10), start);
     const localeLine = html.slice(start, end < 0 ? start + 20000 : end);
     assert.ok(localeLine.includes("'Search':"), `Search translation missing for ${locale}`);
     assert.ok(localeLine.includes("'Notifications':"), `Notifications translation missing for ${locale}`);
