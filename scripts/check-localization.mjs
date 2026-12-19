@@ -186,7 +186,7 @@ function assertEscapedRenderer(startMarker, endMarker, fields, label) {
 }
 assertEscapedRenderer('notificationRows.map(row =>', "$('#notificationList')?.addEventListener", ['row.title','row.message','row.id'], 'Notifications');
 assertEscapedRenderer('function renderMyCompanies(', 'async function loadMyCompanies', ['company.name','company.description','company.contact_email'], 'Company profiles');
-assertEscapedRenderer('function renderMyProducts()', 'async function loadMyProducts', ['product.name','product.category','product.description'], 'Products');
+assertEscapedRenderer('function renderMyProducts()', 'async function loadMyProducts', ['product.name', "product.category || 'Uncategorized'", 'product.description'], 'Products');
 assertEscapedRenderer('function renderInquiryList(', 'async function loadTradeInquiries', ['item.subject','company','item.message','item.id'], 'Trade inquiries');
 assertEscapedRenderer('function renderMyPromotionRequests(', 'async function loadPromotionDashboard', ['row.company_name','brief','market','goal'], 'Promotion requests');
 assertEscapedRenderer('function renderOwnerPromotionRequests()', 'let myPromotionFilter', ['row.company_name','row.details','row.user_id'], 'Owner promotion requests');
