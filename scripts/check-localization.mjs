@@ -286,3 +286,7 @@ for (const [label, sql] of [['base schema', baseSchema], ['company management mi
 
 assert.match(backend, /placeholder="USD plan price"/, 'Owner pricing input must not label multi-year plan prices as annual');
 assert.ok(!backend.includes('Enter a valid annual USD price'), 'Owner pricing validation must not describe every plan as annual');
+
+
+assert.match(backend, /if \(accountBtn && currentUser\?\.id === user\.id && metadataName\) accountBtn\.textContent = metadataName/, 'Account button must show the signed-in user name from auth metadata while profile loading');
+assert.match(backend, /if \(accountBtn && currentUser\?\.id === user\.id\) accountBtn\.textContent = displayName/, 'Account button must update to the saved profile name when available');
