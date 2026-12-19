@@ -554,7 +554,19 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
   if (!currentUser) { openAuth(); say('Sign in to request a commercial service.'); return; }
   if (!supabase) { $('#promotionFeedback').textContent = 'The service request database is not connected.'; return; }
   const button = $('#promotionSubmit'), feedback = $('#promotionFeedback');
-  const campaignMarket = $('#promotionTargetMarket')?.value.trim() || '';\n  const campaignGoal = $('#promotionCampaignGoal')?.value || '';\n  const briefParts = [$('#promotionDetails').value.trim(), campaignMarket ? 'Target market: ' + campaignMarket : '', campaignGoal ? 'Campaign goal: ' + campaignGoal : ''].filter(Boolean);\n  const payload = { user_id: currentUser.id, service_code: $('#promotionService').value, company_name: $('#promotionCompany').value.trim(), details: briefParts.join('\n\n') };
+  const campaignMarket = $('#promotionTargetMarket')?.value.trim() || '';
+  const campaignGoal = $('#promotionCampaignGoal')?.value || '';
+  const briefParts = [
+    $('#promotionDetails').value.trim(),
+    campaignMarket ? 'Target market: ' + campaignMarket : '',
+    campaignGoal ? 'Campaign goal: ' + campaignGoal : ''
+  ].filter(Boolean);
+  const payload = {
+    user_id: currentUser.id,
+    service_code: $('#promotionService').value,
+    company_name: $('#promotionCompany').value.trim(),
+    details: briefParts.join('\n\n')
+  };
   if (payload.company_name.length < 2 || payload.details.length < 5) { feedback.textContent = 'Please provide a company name and service details.'; return; }
   button.disabled = true; feedback.textContent = 'Sending your request…';
   const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
