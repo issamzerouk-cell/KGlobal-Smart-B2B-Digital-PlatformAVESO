@@ -10,11 +10,11 @@
     "check:localization": "node scripts/check-localization.mjs"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "lucide-react": "latest",
-    "@supabase/supabase-js": "^2.89.0"
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "1.94.0",
+    "@supabase/supabase-js": "2.120.1"
   }
 }
