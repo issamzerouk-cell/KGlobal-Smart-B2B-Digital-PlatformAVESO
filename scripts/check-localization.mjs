@@ -143,6 +143,13 @@ assert.ok(ownerMigration.includes('create policy "KAVESO owner can update compan
 assert.ok(ownerMigration.includes('new.verification_status is distinct from old.verification_status') && ownerMigration.includes('and not public.is_kaveso_app_owner()'), 'Company review trigger must permit verification changes only for the registered KAVESO owner');
 assert.ok(backend.includes('card.dataset.reviewOwner === currentUser.id') && backend.includes('You cannot review or verify your own company profile'), 'The owner review interface must prevent self-verification');
 
+const inquirySecuritySql = baseSchema + companyManagementMigration;
+assert.ok(inquirySecuritySql.includes('create policy "Users view own inquiries"') && inquirySecuritySql.includes('using (auth.uid() = sender_id)'), 'Trade inquiry senders must be restricted to reading their own requests');
+assert.ok(inquirySecuritySql.includes('create policy "Company owners view received inquiries"') && inquirySecuritySql.includes('c.owner_id = auth.uid()'), 'Only the recipient company owner may read received trade inquiries');
+assert.ok(inquirySecuritySql.includes('create policy "Company owners update received inquiries"') && inquirySecuritySql.includes('for update to authenticated'), 'Only authenticated recipient company owners may update inquiry status');
+assert.ok(inquirySecuritySql.includes('new.sender_id is distinct from old.sender_id') && inquirySecuritySql.includes('new.company_id is distinct from old.company_id') && inquirySecuritySql.includes('new.message is distinct from old.message'), 'Trade inquiry updates must protect sender, recipient and message fields');
+assert.ok(inquirySecuritySql.includes("if new.status not in ('in_progress', 'closed')") && inquirySecuritySql.includes("if old.status = 'closed' and new.status <> 'closed'"), 'Trade inquiry status transitions must reject invalid states and reopening closed requests');
+
 assert.match(publicDirectorySeed, /grant select on public\.public_directory to anon, authenticated/i, 'Public directory must grant read access to anonymous and authenticated visitors');
 assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger\s+on public\.public_directory from anon, authenticated/i, 'Public directory must remain read-only for client roles');
 
