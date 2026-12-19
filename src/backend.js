@@ -14,7 +14,22 @@ const signInForm = $('#signInForm');
 const signUpForm = $('#signUpForm');
 const accountBtn = $('#accountBtn');
 const signOutBtn = $('#signOutBtn');
+
 const authDescription = $('#authDescription');
+// Restore an email passed back by an interrupted browser form submission, then
+// remove it from the address bar so the address is not retained in browser history.
+const loginEmailParam = new URLSearchParams(window.location.search).get('kaveso_login_email');
+if (loginEmailParam) {
+  const loginEmailField = $('#signInEmail');
+  if (loginEmailField && !loginEmailField.value) {
+    loginEmailField.value = loginEmailParam.normalize('NFKC').replace(/[\\u200B-\\u200D\\uFEFF]/g, '').trim().toLowerCase();
+  }
+  const cleanLoginUrl = new URL(window.location.href);
+  cleanLoginUrl.searchParams.delete('kaveso_login_email');
+  if (window.history?.replaceState) {
+    window.history.replaceState({}, document.title, cleanLoginUrl.pathname + cleanLoginUrl.search + cleanLoginUrl.hash);
+  }
+}
 let authMode = 'signin';
 const companyDialog = $('#companyDialog');
 const companyForm = $('#companyForm');
