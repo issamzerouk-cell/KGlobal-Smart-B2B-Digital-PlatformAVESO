@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
+const ownerMigration = readFileSync(new URL('../supabase/migrations/20261219_company_review_admin.sql', import.meta.url), 'utf8');
+const notificationMigration = readFileSync(new URL('../supabase/migrations/20261219_kaveso_notifications.sql', import.meta.url), 'utf8');
+const auditMigration = readFileSync(new URL('../supabase/migrations/20261219_owner_audit_log.sql', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
@@ -28,6 +31,12 @@ assert.match(backend, /function formatDate\(/, 'Locale-aware date formatter is m
 assert.ok(backend.includes('recoveryRequested = false;') && backend.includes('if (resetForm) resetForm.hidden = true;'), 'Authentication mode must close the password recovery form');
 assert.match(backend, /readAuthReturn\(\)\.catch\(/, 'Authentication callback failures must be handled without an unhandled rejection');
 assert.match(backend, /Could not process this authentication link/, 'Authentication callback fallback message is missing');
+assert.match(ownerMigration, /create policy \"KAVESO owner can review all companies\"[\s\S]*?using \(public\.is_kaveso_app_owner\(\)\)/, 'Company review queue must be restricted to the registered KAVESO owner');
+assert.match(ownerMigration, /new\.verification_status is distinct from old\.verification_status[\s\S]*?not public\.is_kaveso_app_owner\(\)/, 'Only the registered KAVESO owner may change verification status');
+assert.match(notificationMigration, /alter table public\.kaveso_notifications enable row level security/i, 'Notifications must have row-level security enabled');
+assert.match(notificationMigration, /using \(recipient_user_id = auth\.uid\(\)\)/, 'Notification reads must be restricted to their recipient');
+assert.match(notificationMigration, /grant update \(is_read\) on public\.kaveso_notifications to authenticated/i, 'Users must only receive column-level permission to mark notifications as read');
+assert.match(auditMigration, /using \(public\.is_kaveso_app_owner\(\)\)/, 'Owner audit log must be restricted to the registered owner');
 assert.ok(backend.includes('!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)'), 'Password recovery must enforce letter and number requirements');
 
 const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(match => match[1]);
