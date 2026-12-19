@@ -852,50 +852,48 @@ async function loadTradeInquiries() {
   if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Loading received requests…</p>';
   try {
     const [sentResult, ownedResult] = await Promise.all([
-    supabase.from('trade_inquiries')
-      .select('id,company_id,subject,message,status,created_at')
-      .eq('sender_id', currentUser.id).order('created_at', { ascending: false }).limit(100),
-    supabase.from('companies').select('id,name').eq('owner_id', currentUser.id)
-  ]);
+      supabase.from('trade_inquiries')
+        .select('id,company_id,subject,message,status,created_at')
+        .eq('sender_id', currentUser.id).order('created_at', { ascending: false }).limit(100),
+      supabase.from('companies').select('id,name').eq('owner_id', currentUser.id)
+    ]);
     if (sentResult.error) {
-    if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Could not load sent requests: ' + safe(sentResult.error.message) + '</p>';
-  }
+      if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Could not load sent requests: ' + safe(sentResult.error.message) + '</p>';
+    }
     if (ownedResult.error) {
-    if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not identify your company profiles: ' + safe(ownedResult.error.message) + '</p>';
-    return;
-  }
-  const owned = ownedResult.data || [];
-  const ownedIds = owned.map(company => company.id);
-  const ownedNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
-  const sentRows = sentResult.data || [];
-  const externalIds = [...new Set(sentRows.map(row => row.company_id).filter(Boolean))].filter(id => !ownedNames[id]);
-  let sentCompanyNames = { ...ownedNames };
-  if (externalIds.length) {
-    const { data: recipientCompanies, error: recipientError } = await supabase.from('companies')
-      .select('id,name').in('id', externalIds);
-    if (!recipientError) (recipientCompanies || []).forEach(company => { sentCompanyNames[company.id] = company.name; });
-  }
-  if (!sentResult.error) renderInquiryList(sentTarget, sentRows, 'You have not sent any business requests yet.', sentCompanyNames);
-  if (!ownedIds.length) {
+      if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not identify your company profiles: ' + safe(ownedResult.error.message) + '</p>';
+      return;
+    }
+    const owned = ownedResult.data || [];
+    const ownedIds = owned.map(company => company.id);
+    const ownedNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
+    const sentRows = sentResult.data || [];
+    const externalIds = [...new Set(sentRows.map(row => row.company_id).filter(Boolean))].filter(id => !ownedNames[id]);
+    const sentCompanyNames = { ...ownedNames };
+    if (externalIds.length) {
+      const { data: recipientCompanies, error: recipientError } = await supabase.from('companies')
+        .select('id,name').in('id', externalIds);
+      if (!recipientError) (recipientCompanies || []).forEach(company => { sentCompanyNames[company.id] = company.name; });
+    }
+    if (!sentResult.error) renderInquiryList(sentTarget, sentRows, 'You have not sent any business requests yet.', sentCompanyNames);
+    if (!ownedIds.length) {
       if (receivedTarget) renderInquiryList(receivedTarget, [], 'Add a KAVESO company profile to receive business requests.');
-    return;
-  }
-  const { data: receivedRows, error: receivedError } = await supabase.from('trade_inquiries')
-    .select('id,company_id,subject,message,status,created_at')
-    .in('company_id', ownedIds).order('created_at', { ascending: false }).limit(100);
-  if (receivedError) {
-    if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not load received requests: ' + safe(receivedError.message) + '</p>';
-    return;
-  }
-  renderInquiryList(receivedTarget, (receivedRows || []).map(row => ({ ...row, received: true })), 'No business requests have been received yet.', ownedNames);
-}
+      return;
+    }
+    const { data: receivedRows, error: receivedError } = await supabase.from('trade_inquiries')
+      .select('id,company_id,subject,message,status,created_at')
+      .in('company_id', ownedIds).order('created_at', { ascending: false }).limit(100);
+    if (receivedError) {
+      if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not load received requests: ' + safe(receivedError.message) + '</p>';
+      return;
+    }
+    renderInquiryList(receivedTarget, (receivedRows || []).map(row => ({ ...row, received: true })), 'No business requests have been received yet.', ownedNames);
   } catch {
     const unavailable = '<p class="my-company-empty">Connection interrupted. Your business requests could not be loaded. Please try again.</p>';
     if (sentTarget) sentTarget.innerHTML = unavailable;
     if (receivedTarget) receivedTarget.innerHTML = unavailable;
   }
 }
-
 let liveCompanies = [];
 let publicCompanies = PUBLIC_COMPANIES;
 function renderDirectory() {
