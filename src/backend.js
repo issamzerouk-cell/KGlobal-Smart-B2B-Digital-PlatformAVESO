@@ -229,6 +229,27 @@ function renderOwnerCompanyReviewQueue() {
   }).join('');
 }
 
+async function loadOwnerAuditLog() {
+  const target = $('#ownerAuditLogList');
+  if (!target || !supabase || !currentUser) return;
+  target.innerHTML = '<p class="my-company-empty">Loading owner activity…</p>';
+  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+    .select('owner_user_id').eq('singleton', true).maybeSingle();
+  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
+  const { data: rows, error } = await supabase.from('kaveso_owner_audit_log')
+    .select('company_name,old_status,new_status,actor_user_id,changed_at')
+    .order('changed_at', { ascending: false }).limit(100);
+  if (error) {
+    target.innerHTML = '<p class="my-company-empty">Activity log is not available yet. Apply the owner audit-log SQL migration. ' + safe(error.message) + '</p>';
+    return;
+  }
+  target.innerHTML = (rows || []).map(row => {
+    const when = row.changed_at ? new Date(row.changed_at).toLocaleString() : 'Time unavailable';
+    const previous = row.old_status || 'unset';
+    return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + '</strong><span class="my-company-status">' + safe(row.new_status) + '</span></div><p>Status changed: ' + safe(previous) + ' → ' + safe(row.new_status) + '</p><p>' + safe(when) + '</p></article>';
+  }).join('') || '<p class="my-company-empty">No company review activity has been recorded yet.</p>';
+}
+
 async function loadOwnerCompanyReviews() {
   const panel = $('#ownerCompanyReviewPanel');
   const list = $('#ownerCompanyReviewList');
@@ -248,6 +269,7 @@ async function loadOwnerCompanyReviews() {
   }
   kavesoReviewRows = rows || [];
   renderOwnerCompanyReviewQueue();
+  await loadOwnerAuditLog();
 }
 
 async function loadPromotionDashboard() {
