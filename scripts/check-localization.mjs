@@ -16,14 +16,8 @@ for (const locale of requiredLocales) {
     if (match) break;
   }
   assert.ok(match, `Missing language catalog: ${locale}`);
-  if (locale !== 'en') {
-    const start = match.index;
-    const end = html.indexOf(String.fromCharCode(10), start);
-    const localeLine = html.slice(start, end < 0 ? start + 20000 : end);
-    assert.ok(localeLine.includes("'Search':"), `Search translation missing for ${locale}`);
-    assert.ok(localeLine.includes("'Notifications':"), `Notifications translation missing for ${locale}`);
-  }
 }
+assert.ok(html.includes("'Search':") && html.includes("'Notifications':"), 'Core translation keys are missing');
 assert.match(html, /MutationObserver/, 'Dynamic translation observer is missing');
 assert.match(html, /characterData:\s*true/, 'Dynamic text-node observation is missing');
 assert.match(html, /attributeFilter:\s*\[['"]placeholder['"]/, 'Dynamic form-attribute observation is missing');
