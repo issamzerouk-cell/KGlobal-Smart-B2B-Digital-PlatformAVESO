@@ -227,6 +227,18 @@ function showSession(user) {
     if (productsTarget) productsTarget.innerHTML = '<p class="my-company-empty">Sign in to view and manage your products.</p>';
     renderInquiryList($('#sentTradeInquiries'), [], 'Sign in to view your sent requests.');
     renderInquiryList($('#receivedTradeInquiries'), [], 'Sign in to view requests sent to your companies.');
+    const ownerReviewPanel = $('#ownerCompanyReviewPanel');
+    if (ownerReviewPanel) ownerReviewPanel.hidden = true;
+    kavesoReviewRows = [];
+    const ownerReviewList = $('#ownerCompanyReviewList');
+    if (ownerReviewList) ownerReviewList.textContent = 'Owner access required.';
+    const ownerAuditList = $('#ownerAuditLogList');
+    if (ownerAuditList) ownerAuditList.textContent = 'Owner access required.';
+    ownerPromotionRows = [];
+    const ownerPromotionTarget = $('#ownerPromotionRequests');
+    if (ownerPromotionTarget) ownerPromotionTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
+    const ownerPricingPanel = $('#ownerPricingPanel');
+    if (ownerPricingPanel) ownerPricingPanel.hidden = true;
     setAuthMode('signin');
   }
   if (configured) { loadPricingPlans(); if (!signedIn) loadPromotionDashboard(); }
