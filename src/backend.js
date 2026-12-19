@@ -124,6 +124,7 @@ async function loadNotifications() {
   const list = $('#notificationList');
   const badge = $('#notificationUnreadCount');
   if (!panel || !list || !badge || !supabase || !currentUser) return;
+  badge.hidden = false;
   const { data, error } = await supabase.from('kaveso_notifications')
     .select('id,type,title,message,related_table,related_id,is_read,created_at')
     .order('created_at', { ascending: false }).limit(50);
@@ -172,6 +173,8 @@ function showSession(user) {
   }
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
+    const notificationBadge = $('#notificationUnreadCount');
+    if (notificationBadge) notificationBadge.hidden = false;
     if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
     notificationRefreshTimer = setInterval(loadNotifications, 45000);
     say('Signed in as ' + user.email);
