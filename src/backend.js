@@ -633,7 +633,8 @@ if (!configured) {
     e.preventDefault();
     const emailInput = $('#signInEmail');
     const passwordInput = $('#signInPassword');
-    const email = emailInput?.value.trim() || '';
+    const email = (emailInput?.value || '').normalize('NFKC').replace(/[\\u200B-\\u200D\\uFEFF]/g, '').trim().toLowerCase();
+    if (emailInput) emailInput.value = email;
     const password = passwordInput?.value || '';
 
     // Give clear local feedback before contacting Supabase.
