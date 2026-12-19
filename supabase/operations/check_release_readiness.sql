@@ -70,3 +70,46 @@ where n.nspname = 'public'
 order by c.relname;
 
 select to_regclass('public.kaveso_app_owner') as owner_registry_table;
+
+-- RLS policies currently installed on application tables.
+select
+  tablename,
+  policyname,
+  cmd,
+  roles,
+  qual,
+  with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in (
+    'profiles',
+    'companies',
+    'products',
+    'trade_inquiries',
+    'promotion_requests',
+    'subscription_plans',
+    'subscription_requests',
+    'payment_exchange_settings',
+    'kaveso_app_owner',
+    'public_directory',
+    'kaveso_notifications',
+    'kaveso_owner_audit_log'
+  )
+order by tablename, policyname;
+
+-- Database triggers that support profiles, review, notifications and inquiry protection.
+select
+  event_object_table as table_name,
+  trigger_name,
+  event_manipulation,
+  action_timing
+from information_schema.triggers
+where trigger_schema = 'public'
+  and event_object_table in (
+    'profiles',
+    'companies',
+    'trade_inquiries',
+    'promotion_requests'
+  )
+order by event_object_table, trigger_name, event_manipulation;
+
