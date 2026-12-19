@@ -37,8 +37,8 @@ assert.match(html, /id="signUpForm"[^>]*onsubmit="return false;"/, 'Registration
 assert.match(html, /id="passwordResetForm"[^>]*onsubmit="return false;"/, 'Password-reset form must not fall back to a GET navigation when its handler is unavailable');
 assert.match(backend, /kaveso_login_email/, 'Login email callback parameter must be restored');
 assert.match(backend, /searchParams\.delete\('kaveso_login_email'\)/, 'Login email callback parameter must be removed from the address bar');
-assert.match(backend, /from\\('profiles'\\)[\\s\\S]*select\\('full_name'\\)/, 'Signed-in dashboard must load the profile display name');\nassert.match(backend, /currentUser\\?\\.id !== user\\.id/, 'Profile lookup must ignore stale account responses');
-assert.match(backend, /profileIdentityRequest !== profileIdentityRequest/, ''); 
+assert.match(backend, /from\\('profiles'\\)[\\s\\S]*select\\('full_name'\\)/, 'Signed-in dashboard must load the profile display name');
+assert.match(backend, /currentUser\\?\\.id !== user\\.id/, 'Profile lookup must ignore stale account responses');
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
 for (const locale of requiredLocales) {
   const patterns = locale === 'en'
