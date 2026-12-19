@@ -56,3 +56,6 @@ assert.deepEqual(missingTargets, [], 'Internal navigation links point to missing
 
 
 console.log(`KAVESO localization checks passed for ${requiredLocales.length} locales.`);
+
+assert.match(backend, /async function loadMyCompanies\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. Your company profiles could not be loaded/i, 'My-company loading must handle rejected network/database requests');
+assert.match(backend, /async function loadMyProducts\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?\.from\('products'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. Your products could not be loaded/i, 'My-product loading must handle rejected company or product requests');
