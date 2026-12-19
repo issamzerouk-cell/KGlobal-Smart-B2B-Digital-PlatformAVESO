@@ -1267,32 +1267,43 @@ if (!configured) {
   });
   $('#myProductsList')?.addEventListener('click', async event => {
     const button = event.target.closest('[data-product-action]');
-    if (!button || !currentUser) return;
+    if (!button || !currentUser || !supabase) return;
     const card = button.closest('[data-product-id]');
     const productId = card?.dataset.productId;
     if (!productId) return;
-    const { data: companies, error: companyError } = await supabase.from('companies')
-      .select('id,name').eq('owner_id', currentUser.id);
-    if (companyError || !companies?.length) { say('Could not verify your company profiles.'); return; }
-    const companyIds = companies.map(company => company.id);
-    if (button.dataset.productAction === 'edit') {
-      const { data, error } = await supabase.from('products')
-        .select('id,company_id,name,description,category,price,currency')
-        .eq('id', productId).in('company_id', companyIds).single();
-      if (error || !data) { say('Could not open this product: ' + (error?.message || 'Product not found.')); return; }
-      openProductDialog(data, companies);
-    } else if (button.dataset.productAction === 'delete') {
-      if (!window.confirm('Delete this product? This action cannot be undone.')) return;
-      button.disabled = true;
-      const { data, error } = await supabase.from('products').delete()
-        .eq('id', productId).in('company_id', companyIds).select('id').maybeSingle();
-      if (error || !data) {
-        button.disabled = false;
-        say('Could not confirm product deletion: ' + (error?.message || 'Product not found or access denied.'));
+    if (button.dataset.productAction === 'delete' && !window.confirm('Delete this product? This action cannot be undone.')) return;
+    button.disabled = true;
+    try {
+      const { data: companies, error: companyError } = await supabase.from('companies')
+        .select('id,name').eq('owner_id', currentUser.id);
+      if (companyError || !companies?.length) {
+        say('Could not verify your company profiles. ' + (companyError?.message || ''));
         return;
       }
-      await loadMyProducts();
-      say('Product deleted.');
+      const companyIds = companies.map(company => company.id);
+      if (button.dataset.productAction === 'edit') {
+        const { data, error } = await supabase.from('products')
+          .select('id,company_id,name,description,category,price,currency')
+          .eq('id', productId).in('company_id', companyIds).single();
+        if (error || !data) {
+          say('Could not open this product: ' + (error?.message || 'Product not found.'));
+          return;
+        }
+        openProductDialog(data, companies);
+      } else if (button.dataset.productAction === 'delete') {
+        const { data, error } = await supabase.from('products').delete()
+          .eq('id', productId).in('company_id', companyIds).select('id').maybeSingle();
+        if (error || !data) {
+          say('Could not confirm product deletion: ' + (error?.message || 'Product not found or access denied.'));
+          return;
+        }
+        await loadMyProducts();
+        say('Product deleted.');
+      }
+    } catch {
+      say('Connection interrupted. The product action was not confirmed. Refresh your product list before retrying.');
+    } finally {
+      button.disabled = false;
     }
   });
   productForm?.addEventListener('submit', async event => {
