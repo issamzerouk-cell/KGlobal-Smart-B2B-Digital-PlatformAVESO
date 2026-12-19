@@ -1404,6 +1404,7 @@ if (!configured) {
   $('#myProductsList')?.addEventListener('click', async event => {
     const button = event.target.closest('[data-product-action]');
     if (!button || !currentUser || !supabase) return;
+    const productActionUserId = currentUser.id;
     const card = button.closest('[data-product-id]');
     const productId = card?.dataset.productId;
     if (!productId) return;
@@ -1411,7 +1412,8 @@ if (!configured) {
     button.disabled = true;
     try {
       const { data: companies, error: companyError } = await supabase.from('companies')
-        .select('id,name').eq('owner_id', currentUser.id);
+        .select('id,name').eq('owner_id', productActionUserId);
+      if (currentUser?.id !== productActionUserId) return;
       if (companyError || !companies?.length) {
         say('Could not verify your company profiles. ' + (companyError?.message || ''));
         return;
@@ -1421,6 +1423,7 @@ if (!configured) {
         const { data, error } = await supabase.from('products')
           .select('id,company_id,name,description,category,price,currency')
           .eq('id', productId).in('company_id', companyIds).single();
+        if (currentUser?.id !== productActionUserId) return;
         if (error || !data) {
           say('Could not open this product: ' + (error?.message || 'Product not found.'));
           return;
@@ -1429,6 +1432,7 @@ if (!configured) {
       } else if (button.dataset.productAction === 'delete') {
         const { data, error } = await supabase.from('products').delete()
           .eq('id', productId).in('company_id', companyIds).select('id').maybeSingle();
+        if (currentUser?.id !== productActionUserId) return;
         if (error || !data) {
           say('Could not confirm product deletion: ' + (error?.message || 'Product not found or access denied.'));
           return;
@@ -1437,6 +1441,7 @@ if (!configured) {
         say('Product deleted.');
       }
     } catch {
+      if (currentUser?.id !== productActionUserId) return;
       say('Connection interrupted. The product action was not confirmed. Refresh your product list before retrying.');
     } finally {
       button.disabled = false;
@@ -1509,6 +1514,7 @@ if (!configured) {
   $('#myCompanyProfiles')?.addEventListener('click', async e => {
     const button = e.target.closest('[data-company-action]');
     if (!button || !currentUser || !supabase) return;
+    const companyActionUserId = currentUser.id;
     const card = button.closest('[data-company-id]');
     const companyId = card?.dataset.companyId;
     if (!companyId) return;
@@ -1518,7 +1524,8 @@ if (!configured) {
       if (button.dataset.companyAction === 'edit') {
         const { data, error } = await supabase.from('companies')
           .select('id,name,description,industry,country,city,website,contact_email,verification_status')
-          .eq('id', companyId).eq('owner_id', currentUser.id).single();
+          .eq('id', companyId).eq('owner_id', companyActionUserId).single();
+        if (currentUser?.id !== companyActionUserId) return;
         if (error || !data) {
           say('Could not open this company profile: ' + (error?.message || 'Profile not found.'));
           return;
@@ -1526,7 +1533,8 @@ if (!configured) {
         openCompanyDialog(data);
       } else if (button.dataset.companyAction === 'delete') {
         const { data: deleted, error } = await supabase.from('companies').delete()
-          .eq('id', companyId).eq('owner_id', currentUser.id).select('id').maybeSingle();
+          .eq('id', companyId).eq('owner_id', companyActionUserId).select('id').maybeSingle();
+        if (currentUser?.id !== companyActionUserId) return;
         if (error) {
           say('Could not delete company profile: ' + error.message);
           return;
@@ -1541,6 +1549,7 @@ if (!configured) {
         say('Company profile deleted.');
       }
     } catch {
+      if (currentUser?.id !== companyActionUserId) return;
       say('Connection interrupted. The company action was not confirmed. Refresh your company profiles before retrying.');
     } finally {
       button.disabled = false;
