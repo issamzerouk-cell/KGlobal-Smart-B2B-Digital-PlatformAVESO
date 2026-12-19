@@ -9,6 +9,7 @@ const auditMigration = readFileSync(new URL('../supabase/migrations/20261219_own
 const ownerSetupMigration = readFileSync(new URL('../supabase/dual-currency-payments-migration.sql', import.meta.url), 'utf8');
 const ownerLinkScript = readFileSync(new URL('../supabase/operations/link_kaveso_owner.sql', import.meta.url), 'utf8');
 const publicDirectorySeed = readFileSync(new URL('../supabase/public-directory-seed.sql', import.meta.url), 'utf8');
+const releaseReadinessSql = readFileSync(new URL('../supabase/operations/check_release_readiness.sql', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
@@ -109,3 +110,8 @@ assert.match(ownerMigration, /drop trigger if exists protect_company_review_fiel
 
 assert.match(publicDirectorySeed, /grant select on public\.public_directory to anon, authenticated/i, 'Public directory must grant read access to anonymous and authenticated visitors');
 assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger\s+on public\.public_directory from anon, authenticated/i, 'Public directory must remain read-only for client roles');
+
+for (const table of ['profiles','companies','products','trade_inquiries','promotion_requests','subscription_plans','subscription_requests','payment_exchange_settings','kaveso_app_owner','kaveso_notifications','kaveso_owner_audit_log','public_directory']) {
+  assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
+}
+assert.match(releaseReadinessSql, /relrowsecurity as row_level_security_enabled/i, 'Release readiness check must report RLS status');
