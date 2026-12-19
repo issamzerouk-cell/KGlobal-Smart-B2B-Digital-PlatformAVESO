@@ -25,4 +25,12 @@ assert.match(html, /kaveso-language/, 'Language preference persistence is missin
 assert.match(backend, /function formatMoney\(/, 'Locale-aware currency formatter is missing');
 assert.match(backend, /function formatDate\(/, 'Locale-aware date formatter is missing');
 
+const ids = [...html.matchAll(/\\bid\\s*=\\s*["']([^"']+)["']/g)].map(match => match[1]);
+assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML id attributes found');
+const idSet = new Set(ids);
+const internalTargets = [...html.matchAll(/\\bhref\\s*=\\s*["']#([^"']+)["']/g)].map(match => match[1]).filter(Boolean);
+const missingTargets = internalTargets.filter(target => !idSet.has(target));
+assert.deepEqual(missingTargets, [], 'Internal navigation links point to missing elements');
+
+
 console.log(`KAVESO localization checks passed for ${requiredLocales.length} locales.`);
