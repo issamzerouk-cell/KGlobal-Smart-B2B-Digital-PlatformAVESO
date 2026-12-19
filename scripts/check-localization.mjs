@@ -124,6 +124,7 @@ for (const table of ['profiles','companies','products','trade_inquiries','promot
   assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
 }
 assert.match(releaseReadinessSql, /relrowsecurity as row_level_security_enabled/i, 'Release readiness check must report RLS status');
+assert.match(releaseReadinessSql, /relforcerowsecurity as row_level_security_forced/i, 'Release readiness check must report forced RLS status');
 assert.match(releaseReadinessSql, /from pg_policies/i, 'Release readiness check must query installed RLS policies');
 assert.match(releaseReadinessSql, /policyname/i, 'Release readiness check must display policy names');
 assert.match(releaseReadinessSql, /with_check/i, 'Release readiness check must display policy write conditions');
