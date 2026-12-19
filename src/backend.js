@@ -353,22 +353,24 @@ function renderOwnerCompanyReviewQueue() {
 async function loadOwnerAuditLog() {
   const target = $('#ownerAuditLogList');
   if (!target || !supabase || !currentUser) return;
+  const auditUserId = currentUser.id;
   target.innerHTML = '<p class="my-company-empty">Loading owner activity…</p>';
   try {
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
       .select('owner_user_id').eq('singleton', true).maybeSingle();
-    if (currentUser?.id !== promotionUserId) return;
+    if (currentUser?.id !== auditUserId) return;
     if (ownerError) {
       target.innerHTML = '<p class="my-company-empty">Owner activity is temporarily unavailable. Please try again.</p>';
       return;
     }
-    if (!ownerRow || ownerRow.owner_user_id !== currentUser.id) {
+    if (!ownerRow || ownerRow.owner_user_id !== auditUserId) {
       target.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
       return;
     }
     const { data: rows, error } = await supabase.from('kaveso_owner_audit_log')
       .select('company_name,old_status,new_status,actor_user_id,changed_at')
       .order('changed_at', { ascending: false }).limit(100);
+    if (currentUser?.id !== auditUserId) return;
     if (error) {
       target.innerHTML = '<p class="my-company-empty">Activity log is not available yet. Apply the owner audit-log SQL migration. ' + safe(error.message) + '</p>';
       return;
@@ -379,6 +381,7 @@ async function loadOwnerAuditLog() {
       return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + '</strong><span class="my-company-status">' + safe(row.new_status) + '</span></div><p>Status changed: ' + safe(previous) + ' → ' + safe(row.new_status) + '</p><p>' + safe(when) + '</p></article>';
     }).join('') || '<p class="my-company-empty">No company review activity has been recorded yet.</p>';
   } catch {
+    if (currentUser?.id !== auditUserId) return;
     target.innerHTML = '<p class="my-company-empty">Connection interrupted. Owner activity could not be loaded. Please try again.</p>';
   }
 }
@@ -488,6 +491,7 @@ async function loadPromotionDashboard() {
     }
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
       .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (currentUser?.id !== promotionUserId) return;
     if (ownerError) {
       if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner dashboard is temporarily unavailable. Please try again.</p>';
       return;
@@ -496,7 +500,7 @@ async function loadPromotionDashboard() {
     const { data: allRows, error } = await supabase.from('promotion_requests')
       .select('id,user_id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
       .order('created_at', { ascending: false }).limit(200);
-    if (currentUser?.id !== reviewUserId) return;
+    if (currentUser?.id !== promotionUserId) return;
     if (error) {
       ownerTarget.innerHTML = '<p class="my-company-empty">Could not load requests: ' + safe(error.message) + '</p>';
       return;
