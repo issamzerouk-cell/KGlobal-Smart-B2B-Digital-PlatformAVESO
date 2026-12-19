@@ -1368,32 +1368,47 @@ if (!configured) {
   });
   $('#myCompanyProfiles')?.addEventListener('click', async e => {
     const button = e.target.closest('[data-company-action]');
-    if (!button || !currentUser) return;
+    if (!button || !currentUser || !supabase) return;
     const card = button.closest('[data-company-id]');
     const companyId = card?.dataset.companyId;
     if (!companyId) return;
-    if (button.dataset.companyAction === 'edit') {
-      const { data, error } = await supabase.from('companies')
-        .select('id,name,description,industry,country,city,website,contact_email,verification_status')
-        .eq('id', companyId).eq('owner_id', currentUser.id).single();
-      if (error || !data) { say('Could not open this company profile: ' + (error?.message || 'Profile not found.')); return; }
-      openCompanyDialog(data);
-    }
-    if (button.dataset.companyAction === 'delete') {
-      if (!window.confirm('Delete this company profile? This action cannot be undone.')) return;
-      button.disabled = true;
-      const { data: deleted, error } = await supabase.from('companies').delete()
-        .eq('id', companyId).eq('owner_id', currentUser.id).select('id').maybeSingle();
-      if (error) { button.disabled = false; say('Could not delete company profile: ' + error.message); return; }
-      if (!deleted) { button.disabled = false; say('This company profile was not found or you no longer have permission to delete it.'); await loadMyCompanies(); return; }
-      await loadCompanies();
-      await loadMyCompanies();
-      say('Company profile deleted.');
+    if (button.dataset.companyAction === 'delete' && !window.confirm('Delete this company profile? This action cannot be undone.')) return;
+    button.disabled = true;
+    try {
+      if (button.dataset.companyAction === 'edit') {
+        const { data, error } = await supabase.from('companies')
+          .select('id,name,description,industry,country,city,website,contact_email,verification_status')
+          .eq('id', companyId).eq('owner_id', currentUser.id).single();
+        if (error || !data) {
+          say('Could not open this company profile: ' + (error?.message || 'Profile not found.'));
+          return;
+        }
+        openCompanyDialog(data);
+      } else if (button.dataset.companyAction === 'delete') {
+        const { data: deleted, error } = await supabase.from('companies').delete()
+          .eq('id', companyId).eq('owner_id', currentUser.id).select('id').maybeSingle();
+        if (error) {
+          say('Could not delete company profile: ' + error.message);
+          return;
+        }
+        if (!deleted) {
+          say('This company profile was not found or you no longer have permission to delete it.');
+          await loadMyCompanies();
+          return;
+        }
+        await loadCompanies();
+        await loadMyCompanies();
+        say('Company profile deleted.');
+      }
+    } catch {
+      say('Connection interrupted. The company action was not confirmed. Refresh your company profiles before retrying.');
+    } finally {
+      button.disabled = false;
     }
   });
   companyForm?.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!currentUser) { openAuth(); return; }
+    if (!currentUser || !supabase) { openAuth(); return; }
     const payload = {
       name: $('#companyName').value.trim(),
       industry: $('#companyIndustry').value.trim(),
@@ -1405,22 +1420,34 @@ if (!configured) {
     };
     const status = $('#companyMessage');
     const saveButton = $('#companySubmit');
+    const wasEditing = Boolean(editingCompanyId);
     saveButton.disabled = true;
-    status.textContent = editingCompanyId ? 'Saving company profile changes…' : 'Publishing company profile…';
-    const result = editingCompanyId
-      ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', currentUser.id).select('id').maybeSingle()
-      : await supabase.from('companies').insert({ ...payload, owner_id: currentUser.id, verification_status: 'pending' }).select('id').single();
-    saveButton.disabled = false;
-    if (result.error) { status.textContent = 'Could not save company profile: ' + result.error.message; return; }
-    if (!result.data) { status.textContent = 'The company profile was not found or you no longer have permission to edit it. Refresh your profiles and try again.'; return; }
-    status.textContent = editingCompanyId
-      ? 'Company profile updated successfully. Verification status is unchanged.'
-      : 'Company profile submitted. It is awaiting verification.';
-    editingCompanyId = null;
-    companyForm.reset();
-    await loadCompanies();
-    await loadMyCompanies();
-    setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
+    status.textContent = wasEditing ? 'Saving company profile changes…' : 'Publishing company profile…';
+    try {
+      const result = wasEditing
+        ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', currentUser.id).select('id').maybeSingle()
+        : await supabase.from('companies').insert({ ...payload, owner_id: currentUser.id, verification_status: 'pending' }).select('id').single();
+      if (result.error) {
+        status.textContent = 'Could not save company profile: ' + result.error.message;
+        return;
+      }
+      if (!result.data) {
+        status.textContent = 'The company profile was not found or you no longer have permission to edit it. Refresh your profiles and try again.';
+        return;
+      }
+      status.textContent = wasEditing
+        ? 'Company profile updated successfully. Verification status is unchanged.'
+        : 'Company profile submitted. It is awaiting verification.';
+      editingCompanyId = null;
+      companyForm.reset();
+      await loadCompanies();
+      await loadMyCompanies();
+      setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
+    } catch {
+      status.textContent = 'Connection interrupted. The company profile change was not confirmed. Check your profiles before retrying.';
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 }
 // Refresh currency-formatted values whenever the visitor changes the interface locale.
