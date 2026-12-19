@@ -95,7 +95,6 @@ begin
   return new;
 end;
 $;
-
 drop trigger if exists protect_trade_inquiry_updates on public.trade_inquiries;
 create trigger protect_trade_inquiry_updates
 before update on public.trade_inquiries
