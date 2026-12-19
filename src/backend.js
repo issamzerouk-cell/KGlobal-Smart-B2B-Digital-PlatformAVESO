@@ -1419,6 +1419,7 @@ if (!configured) {
   productForm?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!currentUser || !supabase) { openAuth(); return; }
+    const productUserId = currentUser.id;
     const submit = $('#productSubmit');
     const feedback = $('#productMessage');
     const companyId = $('#productCompany').value;
@@ -1440,7 +1441,8 @@ if (!configured) {
     feedback.textContent = editingProductId ? 'Saving product changes…' : 'Adding product…';
     try {
       const { data: ownedCompany, error: ownerError } = await supabase.from('companies')
-        .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
+        .select('id').eq('id', companyId).eq('owner_id', productUserId).maybeSingle();
+      if (currentUser?.id !== productUserId) return;
       if (ownerError || !ownedCompany) {
         feedback.textContent = 'Choose one of your own company profiles. ' + (ownerError?.message || '');
         return;
@@ -1448,6 +1450,7 @@ if (!configured) {
       const result = editingProductId
         ? await supabase.from('products').update(payload).eq('id', editingProductId).select('id').maybeSingle()
         : await supabase.from('products').insert(payload).select('id').single();
+      if (currentUser?.id !== productUserId) return;
       if (result.error || !result.data) {
         feedback.textContent = 'Could not save the product: ' + (result.error?.message || 'No saved record was confirmed.');
         return;
@@ -1458,6 +1461,7 @@ if (!configured) {
       await loadMyProducts();
       setTimeout(() => { if (productDialog) productDialog.style.display = 'none'; }, 700);
     } catch {
+      if (currentUser?.id !== productUserId) return;
       feedback.textContent = 'Connection interrupted. The product change was not confirmed as saved. Please check your product list before retrying.';
     } finally {
       submit.disabled = false;
@@ -1519,6 +1523,7 @@ if (!configured) {
   companyForm?.addEventListener('submit', async e => {
     e.preventDefault();
     if (!currentUser || !supabase) { openAuth(); return; }
+    const companyUserId = currentUser.id;
     const payload = {
       name: $('#companyName').value.trim(),
       industry: $('#companyIndustry').value.trim(),
@@ -1535,8 +1540,9 @@ if (!configured) {
     status.textContent = wasEditing ? 'Saving company profile changes…' : 'Publishing company profile…';
     try {
       const result = wasEditing
-        ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', currentUser.id).select('id').maybeSingle()
-        : await supabase.from('companies').insert({ ...payload, owner_id: currentUser.id, verification_status: 'pending' }).select('id').single();
+        ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', companyUserId).select('id').maybeSingle()
+        : await supabase.from('companies').insert({ ...payload, owner_id: companyUserId, verification_status: 'pending' }).select('id').single();
+      if (currentUser?.id !== companyUserId) return;
       if (result.error) {
         status.textContent = 'Could not save company profile: ' + result.error.message;
         return;
@@ -1554,6 +1560,7 @@ if (!configured) {
       await loadMyCompanies();
       setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
     } catch {
+      if (currentUser?.id !== companyUserId) return;
       status.textContent = 'Connection interrupted. The company profile change was not confirmed. Check your profiles before retrying.';
     } finally {
       saveButton.disabled = false;
