@@ -910,6 +910,13 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
     <p class="dash-sub">Your account is connected. Use this space to begin building your presence in the global digital economy.</p>
     <div class="dash-grid">
       <article class="dash-card"><b>Account profile</b><span id="dashboardIdentity">Your account details will appear here.</span></article>
+    <section class="my-company-section" id="notificationPanel" aria-labelledby="notificationHeading" style="margin-top:22px;padding:20px;background:#fff;border:1px solid #e7eafb;border-radius:14px">
+      <div class="my-company-heading" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <h3 id="notificationHeading">Notifications <span id="notificationUnreadCount" hidden style="display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#e95c7b;color:#fff;font-size:11px">0</span></h3>
+        <button type="button" id="notificationMarkAllRead" style="border:0;border-radius:8px;padding:9px 12px;background:#eeeaff;color:#5146c8;font-weight:700;cursor:pointer">Mark all as read</button>
+      </div>
+      <div id="notificationList" class="my-company-list" aria-live="polite"><p class="my-company-empty">Your notifications will appear here.</p></div>
+    </section>
       <article class="dash-card"><b>Company presence</b><span>Publish a company profile to introduce your business to the KAVESO network.</span></article>
       <article class="dash-card"><b>Trade opportunities</b><span>Explore markets, discover potential partners and prepare to connect across borders.</span></article>
     </div>
