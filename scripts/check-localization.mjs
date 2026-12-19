@@ -31,6 +31,12 @@ assert.ok(companyManagementMigration.includes("to_regprocedure('public.is_kaveso
 assert.equal((companyManagementMigration.match(/create trigger protect_company_review_fields\n/g) || []).length, 1, 'Company management migration must create the review guard exactly once');
 assert.ok(companyManagementMigration.includes('drop trigger if exists protect_company_review_fields_trigger on public.companies;') && companyManagementMigration.includes('create trigger protect_company_review_fields\n'), 'Company management migration must replace both legacy and owner-review trigger names to avoid duplicate guards');
 
+assert.match(html, /id="accountBtn"[^>]*aria-controls="authBackdrop"/, 'Account entry button must be explicitly connected to the sign-in dialog');
+assert.match(html, /id="signInForm"[^>]*onsubmit="return false;"/, 'Sign-in form must not fall back to a GET navigation when its handler is unavailable');
+assert.match(html, /id="signUpForm"[^>]*onsubmit="return false;"/, 'Registration form must not fall back to a GET navigation when its handler is unavailable');
+assert.match(html, /id="passwordResetForm"[^>]*onsubmit="return false;"/, 'Password-reset form must not fall back to a GET navigation when its handler is unavailable');
+assert.match(backend, /kaveso_login_email/, 'Login email callback parameter must be restored');
+assert.match(backend, /searchParams\\.delete\\('kaveso_login_email'\\)/, 'Login email callback parameter must be removed from the address bar');
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
 for (const locale of requiredLocales) {
   const patterns = locale === 'en'
