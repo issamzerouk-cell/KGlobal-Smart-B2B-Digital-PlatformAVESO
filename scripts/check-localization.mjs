@@ -96,3 +96,5 @@ assert.match(backend, /\$\('#addProductBtn'\)\?\.addEventListener\('click', asyn
 
 assert.match(backend, /passwordResetForm['"]\)\?\.addEventListener\('submit'[\s\S]*?try \{[\s\S]*?auth\.updateUser[\s\S]*?Connection interrupted\. The password change was not confirmed[\s\S]*?finally \{[\s\S]*?submit\.disabled = false/i, 'Password reset must handle rejected updates and restore its submit button');
 assert.match(backend, /resendConfirmationBtn['"]\)\?\.addEventListener\('click', async \(\) => \{[\s\S]*?try \{[\s\S]*?auth\.resend[\s\S]*?Connection interrupted\. The confirmation email request was not confirmed[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Resending confirmation email must handle rejected requests and restore its button');
+
+assert.match(backend, /forgotPasswordBtn['"]\)\?\.addEventListener\('click', async \(\) => \{[\s\S]*?try \{[\s\S]*?resetPasswordForEmail[\s\S]*?Connection interrupted\. The password-reset email request was not confirmed[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Password-reset email requests must handle network failures and restore their button');
