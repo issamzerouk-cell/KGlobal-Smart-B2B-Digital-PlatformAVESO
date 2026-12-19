@@ -12,6 +12,8 @@ from (
     ('trade_inquiries'),
     ('promotion_requests'),
     ('subscription_plans'),
+    ('subscription_requests'),
+    ('payment_exchange_settings'),
     ('kaveso_app_owner'),
     ('kaveso_notifications'),
     ('kaveso_owner_audit_log'),
@@ -30,12 +32,16 @@ select
 from information_schema.columns
 where table_schema = 'public'
   and table_name in (
+    'profiles',
     'companies',
     'products',
     'trade_inquiries',
     'promotion_requests',
     'subscription_plans',
+    'subscription_requests',
+    'payment_exchange_settings',
     'kaveso_app_owner',
+    'public_directory',
     'kaveso_notifications',
     'kaveso_owner_audit_log'
   )
@@ -54,7 +60,10 @@ where n.nspname = 'public'
     'trade_inquiries',
     'promotion_requests',
     'subscription_plans',
+    'subscription_requests',
+    'payment_exchange_settings',
     'kaveso_app_owner',
+    'public_directory',
     'kaveso_notifications',
     'kaveso_owner_audit_log'
   )
