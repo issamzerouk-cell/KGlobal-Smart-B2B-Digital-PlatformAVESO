@@ -12,6 +12,7 @@ const publicDirectorySeed = readFileSync(new URL('../supabase/public-directory-s
 const releaseReadinessSql = readFileSync(new URL('../supabase/operations/check_release_readiness.sql', import.meta.url), 'utf8');
 const monetizationMigration = readFileSync(new URL('../supabase/monetization-plans-migration.sql', import.meta.url), 'utf8');
 const revenueMigration = readFileSync(new URL('../supabase/revenue-channels-migration.sql', import.meta.url), 'utf8');
+const revenueSetupGuide = readFileSync(new URL('../supabase/REVENUE_SETUP.md', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
@@ -131,3 +132,6 @@ assert.match(releaseReadinessSql, /action_timing/i, 'Release readiness check mus
 assert.match(monetizationMigration, /revoke all on public\.subscription_plans from anon, authenticated/i, 'Subscription plans must use explicit least-privilege client grants');
 assert.match(monetizationMigration, /revoke all on public\.subscription_requests from anon, authenticated/i, 'Subscription requests must use explicit least-privilege client grants');
 assert.match(revenueMigration, /revoke all on public\.promotion_requests from anon, authenticated/i, 'Promotion requests must use explicit least-privilege client grants');
+
+assert.match(revenueSetupGuide, /operations\/link_kaveso_owner\.sql/i, 'Revenue setup guide must use the guarded canonical owner-link operation');
+assert.match(revenueSetupGuide, /refuses to replace a different owner automatically/i, 'Revenue setup guide must explain the existing-owner safety check');
