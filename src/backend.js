@@ -278,6 +278,7 @@ async function loadPricingPlans() {
     });
 
     if (!panel || !list || !currentUser) return;
+    const pricingUserId = currentUser.id;
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
       .select('owner_user_id').eq('singleton', true).maybeSingle();
     if (currentUser?.id !== reviewUserId) return;
@@ -294,6 +295,7 @@ async function loadPricingPlans() {
         </div>
       </div>`).join('') || '<p class="my-company-empty">No paid plans are available.</p>';
   } catch {
+    if (typeof pricingUserId !== 'undefined' && currentUser?.id !== pricingUserId) return;
     if (panel) panel.hidden = true;
     say('Connection interrupted. Subscription pricing could not be refreshed. Please try again.');
   }
@@ -389,7 +391,8 @@ async function loadOwnerCompanyReviews() {
   try {
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
       .select('owner_user_id').eq('singleton', true).maybeSingle();
-    if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
+    if (currentUser?.id !== pricingUserId) return;
+    if (ownerError || !ownerRow || ownerRow.owner_user_id !== pricingUserId) return;
     panel.hidden = false;
     list.innerHTML = '<p class="my-company-empty">Loading company verification queue…</p>';
     const { data: rows, error } = await supabase.from('companies')
