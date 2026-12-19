@@ -162,13 +162,16 @@ async function loadNotifications() {
 $('#notificationList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-notification-read]');
   if (!button || !currentUser || !supabase) return;
+  const notificationUserId = currentUser.id;
   button.disabled = true;
   try {
     const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
-      .eq('id', button.dataset.notificationRead).eq('recipient_user_id', currentUser.id);
+      .eq('id', button.dataset.notificationRead).eq('recipient_user_id', notificationUserId);
+    if (currentUser?.id !== notificationUserId) return;
     if (error) { say('Could not mark notification as read: ' + error.message); return; }
     await loadNotifications();
   } catch {
+    if (currentUser?.id !== notificationUserId) return;
     say('Connection interrupted. The notification could not be marked as read. Please try again.');
   } finally {
     button.disabled = false;
@@ -176,12 +179,15 @@ $('#notificationList')?.addEventListener('click', async event => {
 });
 $('#notificationMarkAllRead')?.addEventListener('click', async () => {
   if (!currentUser || !supabase) return;
+  const notificationUserId = currentUser.id;
   try {
     const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
-      .eq('recipient_user_id', currentUser.id).eq('is_read', false);
+      .eq('recipient_user_id', notificationUserId).eq('is_read', false);
+    if (currentUser?.id !== notificationUserId) return;
     if (error) { say('Could not update notifications: ' + error.message); return; }
     await loadNotifications();
   } catch {
+    if (currentUser?.id !== notificationUserId) return;
     say('Connection interrupted. Notifications could not be updated. Please try again.');
   }
 });
