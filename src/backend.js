@@ -1026,22 +1026,30 @@ if (!configured) {
   accountBtn?.addEventListener('click', () => say('Connect the Supabase project before account registration can work.'));
   $('#addCompanyBtn')?.addEventListener('click', openAuth);
 } else {
-  readAuthReturn().catch(() => {
-    openAuth();
-    setAuthMode('signin');
-    say('We could not process this authentication link. Request a new link and try again.');
-  });
-  supabase.auth.getSession().then(({ data }) => {
-    showSession(data.session?.user);
-    loadCompanies();
-  }).catch(() => {
-    // A temporary network/storage failure must not become an unhandled rejection.
-    // Keep the public directory available and let the visitor retry authentication.
-    openAuth();
-    setAuthMode('signin');
-    say('We could not restore your sign-in session. Check your connection and try signing in again.');
-    loadCompanies();
-  });
+  // Process email/recovery callback parameters before reading the initial session.
+  // This prevents a recovery-link exchange racing the first getSession() call.
+  (async () => {
+    try {
+      await readAuthReturn();
+    } catch {
+      openAuth();
+      setAuthMode('signin');
+      say('We could not process this authentication link. Request a new link and try again.');
+    }
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      showSession(data.session?.user);
+      loadCompanies();
+    } catch {
+      // A temporary network/storage failure must not become an unhandled rejection.
+      // Keep the public directory available and let the visitor retry authentication.
+      openAuth();
+      setAuthMode('signin');
+      say('We could not restore your sign-in session. Check your connection and try signing in again.');
+      loadCompanies();
+    }
+  })();
   supabase.auth.onAuthStateChange((event, session) => {
     showSession(session?.user);
     if (event === 'PASSWORD_RECOVERY' || (recoveryRequested && session)) {
