@@ -1,7 +1,11 @@
 -- Run only after the intended KAVESO application owner has registered.
 -- Replace OWNER_EMAIL_HERE with the exact email used for that KAVESO account.
 -- Execute in the Supabase SQL Editor as the project administrator.
-do $$
+-- Backward-compatible repair for projects that applied an earlier owner-table migration.
+alter table public.kaveso_app_owner
+  add column if not exists email text;
+
+do $
 declare
   target_email text := lower(trim('OWNER_EMAIL_HERE'));
   target_user_id uuid;
