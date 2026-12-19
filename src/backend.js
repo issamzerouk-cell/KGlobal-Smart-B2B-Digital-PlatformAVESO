@@ -931,6 +931,13 @@ if (!configured) {
   supabase.auth.getSession().then(({ data }) => {
     showSession(data.session?.user);
     loadCompanies();
+  }).catch(() => {
+    // A temporary network/storage failure must not become an unhandled rejection.
+    // Keep the public directory available and let the visitor retry authentication.
+    openAuth();
+    setAuthMode('signin');
+    say('We could not restore your sign-in session. Check your connection and try signing in again.');
+    loadCompanies();
   });
   supabase.auth.onAuthStateChange((event, session) => {
     showSession(session?.user);
