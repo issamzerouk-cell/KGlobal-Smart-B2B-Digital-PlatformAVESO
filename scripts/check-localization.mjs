@@ -77,6 +77,13 @@ const missingTargets = internalTargets.filter(target => !idSet.has(target));
 assert.deepEqual(missingTargets, [], 'Internal navigation links point to missing elements');
 
 
+
+// Supabase browser configuration must use only the public URL and anon key.
+assert.match(backend, /import\.meta\.env\.VITE_SUPABASE_URL/, 'Supabase URL must come from the public Vite environment');
+assert.match(backend, /import\.meta\.env\.VITE_SUPABASE_ANON_KEY/, 'Browser Supabase client must use the public anon key');
+assert.match(backend, /createClient\(url, anonKey\)/, 'Browser Supabase client must be initialized with the anon key, never an admin key');
+assert.doesNotMatch(backend, /import\.meta\.env\.VITE_[A-Z0-9_]*(?:SERVICE_ROLE|SECRET|PRIVATE)/i, 'Service-role, secret or private keys must never be exposed through frontend environment variables');
+
 console.log(`KAVESO localization checks passed for ${requiredLocales.length} locales.`);
 
 assert.match(backend, /async function loadMyCompanies\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. Your company profiles could not be loaded/i, 'My-company loading must handle rejected network/database requests');
