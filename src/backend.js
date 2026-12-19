@@ -207,6 +207,32 @@ $('#notificationMarkAllRead')?.addEventListener('click', async () => {
   }
 });
 
+let profileIdentityRequest = 0;
+async function loadProfileIdentity(user) {
+  if (!user?.id || !supabase) return;
+  const requestId = ++profileIdentityRequest;
+  const identity = $('#dashboardIdentity');
+  if (!identity) return;
+  const metadataName = String(user.user_metadata?.full_name || '').trim();
+  identity.textContent = (metadataName || 'KAVESO member') + ' · ' + (user.email || '');
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (requestId !== profileIdentityRequest || currentUser?.id !== user.id) return;
+    const profileName = String(data?.full_name || '').normalize('NFKC').trim();
+    const displayName = profileName || metadataName || 'KAVESO member';
+    identity.textContent = displayName + ' · ' + (user.email || '');
+  } catch (error) {
+    if (requestId !== profileIdentityRequest || currentUser?.id !== user.id) return;
+    // Keep the safe metadata fallback if the profile cannot be loaded.
+    console.warn('KAVESO profile name could not be loaded:', error?.message || error);
+  }
+}
+
 function showSession(user) {
   currentUser = user || null;
   if (!accountBtn) return;
@@ -219,8 +245,10 @@ function showSession(user) {
   if (dashboard) dashboard.style.display = signedIn ? 'block' : 'none';
   const identity = $('#dashboardIdentity');
   if (identity && signedIn) {
-    const fullName = user.user_metadata?.full_name || 'KAVESO member';
-    identity.textContent = fullName + ' · ' + (user.email || '');
+    void loadProfileIdentity(user);
+  } else if (identity) {
+    profileIdentityRequest += 1;
+    identity.textContent = '';
   }
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
