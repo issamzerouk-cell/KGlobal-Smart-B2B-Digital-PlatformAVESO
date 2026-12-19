@@ -59,6 +59,7 @@ assert.match(ownerMigration, /create policy \"KAVESO owner can review all compan
 assert.match(ownerMigration, /new\.verification_status is distinct from old\.verification_status[\s\S]*?not public\.is_kaveso_app_owner\(\)/, 'Only the registered KAVESO owner may change verification status');
 assert.match(notificationMigration, /alter table public\.kaveso_notifications enable row level security/i, 'Notifications must have row-level security enabled');
 assert.match(notificationMigration, /using \(recipient_user_id = auth\.uid\(\)\)/, 'Notification reads must be restricted to their recipient');
+assert.match(backend, /from\('kaveso_notifications'\)[\s\S]*?\.eq\('recipient_user_id', currentUser\.id\)/, 'Notification reads must explicitly filter to the signed-in recipient as defense in depth');
 assert.match(notificationMigration, /grant update \(is_read\) on public\.kaveso_notifications to authenticated/i, 'Users must only receive column-level permission to mark notifications as read');
 assert.match(auditMigration, /using \(public\.is_kaveso_app_owner\(\)\)/, 'Owner audit log must be restricted to the registered owner');
 assert.ok(backend.includes('!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)'), 'Password recovery must enforce letter and number requirements');
