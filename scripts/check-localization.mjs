@@ -61,3 +61,5 @@ assert.match(backend, /async function loadMyCompanies\(\) \{[\s\S]*?try \{[\s\S]
 assert.match(backend, /async function loadMyProducts\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?\.from\('products'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. Your products could not be loaded/i, 'My-product loading must handle rejected company or product requests');
 
 assert.match(backend, /async function loadOwnerCompanyReviews\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('kaveso_app_owner'\)[\s\S]*?\.from\('companies'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. The company review queue could not be loaded/i, 'Owner company review loading must handle rejected owner-check and queue requests');
+
+assert.match(backend, /async function loadPromotionDashboard\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('promotion_requests'\)[\s\S]*?\.from\('kaveso_app_owner'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. Your service requests could not be loaded/i, 'Promotion dashboard must handle rejected customer, owner-check and owner-request calls');
