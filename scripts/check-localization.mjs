@@ -24,6 +24,8 @@ assert.match(html, /attributeFilter:\s*\[['"]placeholder['"]/, 'Dynamic form-att
 assert.match(html, /kaveso-language/, 'Language preference persistence is missing');
 assert.match(backend, /function formatMoney\(/, 'Locale-aware currency formatter is missing');
 assert.match(backend, /function formatDate\(/, 'Locale-aware date formatter is missing');
+assert.ok(backend.includes('recoveryRequested = false;') && backend.includes('if (resetForm) resetForm.hidden = true;'), 'Authentication mode must close the password recovery form');
+assert.ok(backend.includes('!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)'), 'Password recovery must enforce letter and number requirements');
 
 const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML id attributes found');
