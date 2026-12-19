@@ -24,6 +24,10 @@ const baseSchema = readFileSync(new URL('../supabase/schema.sql', import.meta.ur
 const companyManagementMigration = readFileSync(new URL('../supabase/company-management-migration.sql', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
+for (const table of ['profiles', 'companies', 'products', 'trade_inquiries']) {
+  assert.match(companyManagementMigration, new RegExp('alter table public\\\\.' + table + '\\\\s+enable row level security', 'i'), `Company management migration must explicitly enable RLS on ${table}`);
+}
+
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
 for (const locale of requiredLocales) {
   const patterns = locale === 'en'
