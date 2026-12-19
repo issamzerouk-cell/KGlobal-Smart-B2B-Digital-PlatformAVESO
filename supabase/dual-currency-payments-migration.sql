@@ -81,6 +81,12 @@ create table if not exists public.kaveso_app_owner (
   owner_user_id uuid references auth.users(id) on delete restrict,
   updated_at timestamptz not null default now()
 );
+
+-- Keep the owner email alongside the linked Auth user for the release-link script
+-- and administrative verification. Safe for projects where the column already exists.
+alter table public.kaveso_app_owner
+  add column if not exists email text;
+
 insert into public.kaveso_app_owner(singleton,owner_user_id)
 values (true,null)
 on conflict (singleton) do nothing;
