@@ -26,6 +26,8 @@ assert.match(html, /kaveso-language/, 'Language preference persistence is missin
 assert.match(backend, /function formatMoney\(/, 'Locale-aware currency formatter is missing');
 assert.match(backend, /function formatDate\(/, 'Locale-aware date formatter is missing');
 assert.ok(backend.includes('recoveryRequested = false;') && backend.includes('if (resetForm) resetForm.hidden = true;'), 'Authentication mode must close the password recovery form');
+assert.match(backend, /readAuthReturn\(\)\.catch\(/, 'Authentication callback failures must be handled without an unhandled rejection');
+assert.match(backend, /Could not process this authentication link/, 'Authentication callback fallback message is missing');
 assert.ok(backend.includes('!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)'), 'Password recovery must enforce letter and number requirements');
 
 const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(match => match[1]);
