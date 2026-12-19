@@ -161,7 +161,8 @@ set search_path = public
 as $$
 begin
   if auth.uid() is not null then
-    if new.sender_id is distinct from old.sender_id
+    if new.id is distinct from old.id
+      or new.sender_id is distinct from old.sender_id
       or new.company_id is distinct from old.company_id
       or new.subject is distinct from old.subject
       or new.message is distinct from old.message
@@ -176,6 +177,9 @@ begin
     end if;
     if new.status not in ('in_progress', 'closed') then
       raise exception 'Invalid inquiry status transition';
+    end if;
+    if old.status = 'closed' and new.status <> 'closed' then
+      raise exception 'Closed inquiries cannot be reopened';
     end if;
   end if;
   return new;
