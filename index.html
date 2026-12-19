@@ -1099,7 +1099,13 @@ function translateKavesoText(source,strings){
  if(Object.prototype.hasOwnProperty.call(strings,exact))return result.replace(exact,strings[exact]);
  const entries=Object.entries(strings).filter(([key])=>key.length>3).sort((a,b)=>b[0].length-a[0].length);
  for(const [key,value] of entries){
+  if(!result.includes(key))continue;
+  if(/^[A-Za-z0-9]+$/.test(key)){
+   const escaped=key.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\ for(const [key,value] of entries){
   if(result.includes(key))result=result.split(key).join(value);
+ }');
+   result=result.replace(new RegExp('\\\\b'+escaped+'\\\\b','g'),value);
+  }else result=result.split(key).join(value);
  }
  return result;
 }
