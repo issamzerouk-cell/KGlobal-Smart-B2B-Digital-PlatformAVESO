@@ -156,7 +156,3 @@ create trigger protect_company_review_fields
 before update on public.companies
 for each row execute function public.protect_company_review_fields();
 
-drop trigger if exists protect_company_review_fields on public.companies;
-create trigger protect_company_review_fields
-before update on public.companies
-for each row execute function public.protect_company_review_fields();
