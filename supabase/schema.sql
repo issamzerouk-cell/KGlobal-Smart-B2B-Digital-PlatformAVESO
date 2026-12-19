@@ -149,7 +149,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = public
-as $
+as $$
 begin
   if auth.uid() is not null then
     if new.sender_id is distinct from old.sender_id
@@ -171,7 +171,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists protect_trade_inquiry_updates on public.trade_inquiries;
 create trigger protect_trade_inquiry_updates
 before update on public.trade_inquiries
