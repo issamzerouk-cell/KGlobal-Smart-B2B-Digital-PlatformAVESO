@@ -921,7 +921,11 @@ if (!configured) {
   accountBtn?.addEventListener('click', () => say('Connect the Supabase project before account registration can work.'));
   $('#addCompanyBtn')?.addEventListener('click', openAuth);
 } else {
-  readAuthReturn();
+  readAuthReturn().catch(() => {
+    openAuth();
+    setAuthMode('signin');
+    say('We could not process this authentication link. Request a new link and try again.');
+  });
   supabase.auth.getSession().then(({ data }) => {
     showSession(data.session?.user);
     loadCompanies();
