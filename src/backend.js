@@ -130,7 +130,7 @@ function showSession(user) {
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
     say('Signed in as ' + user.email);
-    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); }
+    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); }
   } else {
     renderMyCompanies([]);
     const productsTarget = $('#myProductsList');
@@ -189,6 +189,37 @@ async function loadPricingPlans() {
 }
 
 
+
+async function loadOwnerCompanyReviews() {
+  const panel = $('#ownerCompanyReviewPanel');
+  const list = $('#ownerCompanyReviewList');
+  if (!panel || !list || !supabase || !currentUser) return;
+  panel.hidden = true;
+  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+    .select('owner_user_id').eq('singleton', true).maybeSingle();
+  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
+  panel.hidden = false;
+  list.innerHTML = '<p class="my-company-empty">Loading company verification queue…</p>';
+  const { data: rows, error } = await supabase.from('companies')
+    .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error) {
+    list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Apply the company-review SQL migration in Supabase. Details: ' + safe(error.message) + '</p>';
+    return;
+  }
+  list.innerHTML = (rows || []).map(company => {
+    const status = String(company.verification_status || 'pending').toLowerCase();
+    const location = [company.city, company.country].filter(Boolean).join(', ');
+    return '<article class="my-company-item" data-review-company="' + safe(company.id) + '">' +
+      '<div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + safe(status) + '</span></div>' +
+      '<p>' + safe(company.industry || 'Unspecified sector') + (location ? ' · ' + safe(location) : '') + '</p>' +
+      '<p>' + safe(company.contact_email || 'No business email supplied') + '</p>' +
+      (company.website ? '<p><a href="' + safe(safeHttpUrl(company.website)) + '" target="_blank" rel="noopener noreferrer">Open website ↗</a></p>' : '') +
+      (company.description ? '<p>' + safe(company.description) + '</p>' : '') +
+      '<div class="my-company-actions"><button type="button" data-review-status="verified">Approve / verify</button><button type="button" class="delete" data-review-status="rejected">Reject / request changes</button><button type="button" data-review-status="pending">Return to pending</button></div></article>';
+  }).join('') || '<p class="my-company-empty">No company profiles have been submitted yet.</p>';
+}
+
 async function loadPromotionDashboard() {
   const ownTarget = $('#myPromotionRequests');
   const ownerTarget = $('#ownerPromotionRequests');
@@ -222,6 +253,28 @@ async function loadPromotionDashboard() {
   if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(revenue) + ' · owner-confirmed receipts only</span></article><article class="dash-card"><b>Open requests · latest 200</b><span>' + open + '</span></article><article class="dash-card"><b>Requests checked</b><span>' + rows.length + ' (maximum 200)</span></article>';
   ownerTarget.innerHTML = rows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No commercial service requests have been received.</p>';
 }
+
+
+$('#ownerCompanyReviewList')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-review-status]');
+  const card = button?.closest('[data-review-company]');
+  if (!button || !card || !currentUser || !supabase) return;
+  const nextStatus = button.dataset.reviewStatus;
+  if (!['pending','verified','rejected'].includes(nextStatus)) return;
+  const companyId = card.dataset.reviewCompany;
+  button.disabled = true;
+  const { data, error } = await supabase.from('companies')
+    .update({ verification_status: nextStatus }).eq('id', companyId)
+    .select('id,verification_status').maybeSingle();
+  button.disabled = false;
+  if (error || !data) {
+    say('Company review was not saved. Apply the company-review SQL migration first. ' + (error?.message || 'No updated record was returned.'));
+    return;
+  }
+  say('Company status updated to ' + nextStatus + '.');
+  await loadOwnerCompanyReviews();
+  await loadCompanies();
+});
 
 $('#ownerPricingList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-save-plan-price]');
