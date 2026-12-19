@@ -585,7 +585,8 @@ $('#ownerPricingList')?.addEventListener('click', async event => {
 function safeHttpUrl(value) {
   try {
     const url = new URL(String(value || ''));
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return '';
+    return url.href;
   } catch { return ''; }
 }
 let activeInquiryCompanyId = null;
