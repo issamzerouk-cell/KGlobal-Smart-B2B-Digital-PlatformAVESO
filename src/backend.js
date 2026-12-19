@@ -117,6 +117,43 @@ function setAuthMode(mode) {
     : 'Sign in with the email and password of your existing account.';
   if (signOutBtn) signOutBtn.hidden = !currentUser;
 }
+let notificationRows = [];
+async function loadNotifications() {
+  const panel = $('#notificationPanel');
+  const list = $('#notificationList');
+  const badge = $('#notificationUnreadCount');
+  if (!panel || !list || !badge || !supabase || !currentUser) return;
+  const { data, error } = await supabase.from('kaveso_notifications')
+    .select('id,type,title,message,related_table,related_id,is_read,created_at')
+    .order('created_at', { ascending: false }).limit(50);
+  if (error) {
+    list.innerHTML = '<p class="my-company-empty">Notifications are not available yet. Apply the notifications SQL migration.</p>';
+    badge.textContent = '!';
+    return;
+  }
+  notificationRows = data || [];
+  const unread = notificationRows.filter(row => !row.is_read).length;
+  badge.textContent = String(unread);
+  badge.hidden = unread === 0;
+  list.innerHTML = notificationRows.map(row => '<article class="my-company-item" style="' + (row.is_read ? 'opacity:.72' : 'border-left:4px solid #8174ff') + '"><div class="my-company-top"><strong>' + safe(row.title) + '</strong><span class="my-company-status">' + (row.is_read ? 'Read' : 'New') + '</span></div><p>' + safe(row.message) + '</p><p class="muted">' + safe(new Date(row.created_at).toLocaleString()) + '</p>' + (!row.is_read ? '<button type="button" data-notification-read="' + safe(row.id) + '">Mark as read</button>' : '') + '</article>').join('') || '<p class="my-company-empty">You have no notifications yet.</p>';
+}
+$('#notificationList')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-notification-read]');
+  if (!button || !currentUser || !supabase) return;
+  button.disabled = true;
+  const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
+    .eq('id', button.dataset.notificationRead).eq('recipient_user_id', currentUser.id);
+  if (error) { button.disabled = false; say('Could not mark notification as read: ' + error.message); return; }
+  await loadNotifications();
+});
+$('#notificationMarkAllRead')?.addEventListener('click', async () => {
+  if (!currentUser || !supabase) return;
+  const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
+    .eq('recipient_user_id', currentUser.id).eq('is_read', false);
+  if (error) { say('Could not update notifications: ' + error.message); return; }
+  await loadNotifications();
+});
+
 function showSession(user) {
   currentUser = user || null;
   if (!accountBtn) return;
@@ -135,8 +172,12 @@ function showSession(user) {
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
     say('Signed in as ' + user.email);
-    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); }
+    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); loadNotifications(); }
   } else {
+    const notificationList = $('#notificationList');
+    if (notificationList) notificationList.innerHTML = '<p class="my-company-empty">Sign in to view notifications.</p>';
+    const notificationBadge = $('#notificationUnreadCount');
+    if (notificationBadge) notificationBadge.hidden = true;
     renderMyCompanies([]);
     const productsTarget = $('#myProductsList');
     if (productsTarget) productsTarget.innerHTML = '<p class="my-company-empty">Sign in to view and manage your products.</p>';
