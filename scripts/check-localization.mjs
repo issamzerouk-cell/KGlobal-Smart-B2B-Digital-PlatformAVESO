@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const workflow = readFileSync(new URL('../.github/workflows/build.yml', import.meta.url), 'utf8');
+const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+for (const [name, version] of Object.entries({ '@vitejs/plugin-react': '6.3.1', 'vite': '8.4.4', 'react': '19.3.1', 'react-dom': '19.3.1', 'lucide-react': '1.94.0', '@supabase/supabase-js': '2.120.1' })) {
+  assert.equal(packageJson.dependencies[name], version, `Direct dependency ${name} must remain pinned to the CI-verified version`);
+}
 assert.match(workflow, /actions\/checkout@v5/, 'Checkout action must use a Node.js 24-compatible release');
 assert.match(workflow, /actions\/setup-node@v6/, 'Setup Node action must use a Node.js 24-compatible release');
 const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
