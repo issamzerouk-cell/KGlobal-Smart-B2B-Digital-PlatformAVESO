@@ -21,6 +21,28 @@ const companyForm = $('#companyForm');
 let currentUser = null;
 
 function say(text) { if (message) message.textContent = text; }
+function clearSignInFieldErrors() {
+  ['signInEmail','signInPassword'].forEach(id => {
+    const input = document.getElementById(id);
+    input?.classList.remove('field-invalid');
+    const note = document.getElementById(id + 'Status');
+    if (note) note.remove();
+  });
+}
+function markSignInField(input, text) {
+  if (!input) return;
+  input.classList.add('field-invalid');
+  let note = document.getElementById(input.id + 'Status');
+  if (!note) {
+    note = document.createElement('small');
+    note.id = input.id + 'Status';
+    note.className = 'field-status invalid';
+    note.setAttribute('aria-live','polite');
+    input.insertAdjacentElement('afterend', note);
+  }
+  note.className = 'field-status invalid';
+  note.textContent = text;
+}
 function openAuth() { if (backdrop) backdrop.style.display = 'flex'; }
 function readAuthReturn() {
   const params = new URLSearchParams(window.location.search);
@@ -606,6 +628,7 @@ if (!configured) {
     say(error ? 'Could not resend confirmation: ' + error.message : 'A new confirmation email has been sent. Open the latest message and use its confirmation link.');
   });
 
+  ['signInEmail','signInPassword'].forEach(id => document.getElementById(id)?.addEventListener('input', clearSignInFieldErrors));
   signInForm?.addEventListener('submit', async e => {
     e.preventDefault();
     const emailInput = $('#signInEmail');
@@ -619,13 +642,16 @@ if (!configured) {
       emailInput?.focus();
       return;
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
-      say('The email address format is invalid. Check the spelling and try again.');
+    clearSignInFieldErrors();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      markSignInField(emailInput, '✕ Invalid email format. Example: name@gmail.com');
+      say('Email address format is invalid. The email field is highlighted in red.');
       emailInput?.focus();
       return;
     }
     if (!password) {
-      say('Password is missing. Enter your password.');
+      markSignInField(passwordInput, '✕ Password is required.');
+      say('Password is missing. The password field is highlighted in red.');
       passwordInput?.focus();
       return;
     }
@@ -636,7 +662,9 @@ if (!configured) {
       const code = String(error.code || '').toLowerCase();
       const message = String(error.message || '').toLowerCase();
       if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
-        return say('Email or password is incorrect. Check both fields. If you forgot your password, use password recovery.');
+        markSignInField(emailInput, '✕ Email or password may be incorrect.');
+        markSignInField(passwordInput, '✕ Email or password may be incorrect.');
+        return say('Sign-in failed. Supabase does not reveal which credential is wrong, so both fields are highlighted. Check the email and password.');
       }
       if (code === 'email_not_confirmed' || message.includes('email not confirmed')) {
         return say('Your email address is not confirmed yet. Open the confirmation link sent to your inbox, then sign in again.');
