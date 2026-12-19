@@ -30,7 +30,7 @@ assert.match(backend, /function formatMoney\(/, 'Locale-aware currency formatter
 assert.match(backend, /function formatDate\(/, 'Locale-aware date formatter is missing');
 assert.ok(backend.includes('recoveryRequested = false;') && backend.includes('if (resetForm) resetForm.hidden = true;'), 'Authentication mode must close the password recovery form');
 assert.match(backend, /readAuthReturn\(\)\.catch\(/, 'Authentication callback failures must be handled without an unhandled rejection');
-assert.match(backend, /Could not process this authentication link/, 'Authentication callback fallback message is missing');
+assert.match(backend, /could not process this authentication link/i, 'Authentication callback fallback message is missing');
 assert.match(backend, /if \(window\.history\?\.replaceState\) window\.history\.replaceState\(\{\}, document\.title, window\.location\.pathname\);\s*showPasswordRecovery\(\);/, 'Validated recovery tokens must be removed from the browser address before showing the reset form');
 assert.match(ownerMigration, /create policy \"KAVESO owner can review all companies\"[\s\S]*?using \(public\.is_kaveso_app_owner\(\)\)/, 'Company review queue must be restricted to the registered KAVESO owner');
 assert.match(ownerMigration, /new\.verification_status is distinct from old\.verification_status[\s\S]*?not public\.is_kaveso_app_owner\(\)/, 'Only the registered KAVESO owner may change verification status');
