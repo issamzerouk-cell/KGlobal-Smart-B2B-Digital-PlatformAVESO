@@ -277,7 +277,7 @@ async function loadPricingPlans() {
       <div class="owner-price-row" data-owner-plan="${safe(plan.id)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px;border-bottom:1px solid #e8ebf5">
         <label style="font-weight:700;min-width:130px" for="owner-price-${safe(plan.plan_code)}">${safe(plan.display_name)}</label>
         <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px">
-          <input id="owner-price-${safe(plan.plan_code)}" data-owner-price type="number" min="0" step="0.01" value="${plan.price_usd === null ? '' : safe(plan.price_usd)}" placeholder="USD per year" style="width:100%;max-width:170px;padding:10px;border:1px solid #dfe3ee;border-radius:8px">
+          <input id="owner-price-${safe(plan.plan_code)}" data-owner-price type="number" min="0" step="0.01" value="${plan.price_usd === null ? '' : safe(plan.price_usd)}" placeholder="USD plan price" style="width:100%;max-width:170px;padding:10px;border:1px solid #dfe3ee;border-radius:8px">
           <span>USD · term set by plan</span>
           <button type="button" data-save-plan-price style="border:0;border-radius:8px;padding:10px 13px;background:#6d60e8;color:#fff;font-weight:700;cursor:pointer">Save</button>
         </div>
@@ -559,7 +559,7 @@ $('#ownerPricingList')?.addEventListener('click', async event => {
   const raw = input?.value.trim();
   const price = raw === '' ? null : Number(raw);
   if (!planId || price === null || !Number.isFinite(price) || price < 0) {
-    if (feedback) feedback.textContent = 'Enter a valid annual USD price (zero or greater).';
+    if (feedback) feedback.textContent = 'Enter a valid USD plan price (zero or greater).';
     return;
   }
   button.disabled = true;
