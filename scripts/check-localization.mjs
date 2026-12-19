@@ -174,6 +174,15 @@ assert.ok(ownerSetupMigration.includes('grant update (usd_per_pi,rate_source,rat
 for (const table of ['profiles','companies','products','trade_inquiries','promotion_requests','subscription_plans','subscription_requests','payment_exchange_settings','kaveso_app_owner','kaveso_notifications','kaveso_owner_audit_log','public_directory']) {
   assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
 }
+// Keep user-controlled database content escaped in every major dashboard renderer.
+assert.match(backend, /notificationRows\.map\(row =>[\s\S]*?safe\(row\.title\)[\s\S]*?safe\(row\.message\)[\s\S]*?safe\(row\.id\)/, 'Notification titles, messages and IDs must be HTML-escaped');
+assert.match(backend, /function renderMyCompanies\(rows, errorText\)[\s\S]*?safe\(company\.name\)[\s\S]*?safe\(company\.description\)[\s\S]*?safe\(company\.contact_email\)/, 'Company profile fields must be HTML-escaped before rendering');
+assert.match(backend, /function renderMyProducts\(\)[\s\S]*?safe\(product\.name\)[\s\S]*?safe\(product\.category[\s\S]*?safe\(product\.description\)/, 'Product name, category and description must be HTML-escaped');
+assert.match(backend, /function renderInquiryList\(target, rows, emptyText, companyNames = \{\}\)[\s\S]*?safe\(item\.subject\)[\s\S]*?safe\(company\)[\s\S]*?safe\(item\.message\)[\s\S]*?safe\(item\.id\)/, 'Trade inquiry content and action identifiers must be HTML-escaped');
+assert.match(backend, /function renderMyPromotionRequests\(rows\)[\s\S]*?safe\(row\.company_name\)[\s\S]*?safe\(brief\)[\s\S]*?safe\(market\)[\s\S]*?safe\(goal\)/, 'Promotion request content must be HTML-escaped');
+assert.match(backend, /function renderOwnerPromotionRequests\(\)[\s\S]*?safe\(row\.company_name\)[\s\S]*?safe\(row\.details\)[\s\S]*?safe\(row\.user_id\)/, 'Owner promotion request content must be HTML-escaped');
+assert.match(backend, /function renderOwnerCompanyReviewQueue\(\)[\s\S]*?safe\(company\.name\)[\s\S]*?safe\(company\.description\)[\s\S]*?safe\(website\)/, 'Company review content and external links must be sanitized');
+
 // Verify the RLS boundary and client grants for every sensitive secondary table.
 for (const statement of [
   'alter table public.kaveso_notifications enable row level security;',
