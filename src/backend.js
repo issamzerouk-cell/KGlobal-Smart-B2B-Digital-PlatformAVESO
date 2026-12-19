@@ -893,25 +893,29 @@ function renderInquiryList(target, rows, emptyText, companyNames = {}) {
 }
 $('#receivedTradeInquiries')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-inquiry-action][data-inquiry-id]');
-  if (!button || !currentUser) return;
+  if (!button || !currentUser || !supabase) return;
   const nextStatus = button.dataset.inquiryAction;
   if (!['in_progress', 'closed'].includes(nextStatus)) return;
   button.disabled = true;
-  const { data, error } = await supabase.from('trade_inquiries')
-    .update({ status: nextStatus }).eq('id', button.dataset.inquiryId)
-    .select('id').maybeSingle();
-  if (error) {
+  try {
+    const { data, error } = await supabase.from('trade_inquiries')
+      .update({ status: nextStatus }).eq('id', button.dataset.inquiryId)
+      .select('id').maybeSingle();
+    if (error) {
+      say('Could not update this request: ' + error.message);
+      return;
+    }
+    if (!data) {
+      say('This request could not be updated. Check that your company owns it and the database migration is applied.');
+      return;
+    }
+    say(nextStatus === 'closed' ? 'Request marked as closed.' : 'Request marked as in progress.');
+    await loadTradeInquiries();
+  } catch {
+    say('Connection interrupted. The business request status was not confirmed as updated. Refresh the requests list before retrying.');
+  } finally {
     button.disabled = false;
-    say('Could not update this request: ' + error.message);
-    return;
   }
-  if (!data) {
-    button.disabled = false;
-    say('This request could not be updated. Check that your company owns it and the database migration is applied.');
-    return;
-  }
-  say(nextStatus === 'closed' ? 'Request marked as closed.' : 'Request marked as in progress.');
-  await loadTradeInquiries();
 });
 async function loadTradeInquiries() {
   const sentTarget = $('#sentTradeInquiries');
