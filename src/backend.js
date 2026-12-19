@@ -1276,3 +1276,11 @@ if (!configured) {
     setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
   });
 }
+// Refresh currency-formatted values whenever the visitor changes the interface locale.
+$('#languageSelect')?.addEventListener('change', () => {
+  loadPricingPlans();
+  if (currentUser) {
+    renderMyProducts();
+    loadPromotionDashboard();
+  }
+});
