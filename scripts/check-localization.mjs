@@ -67,3 +67,5 @@ assert.match(backend, /async function loadPromotionDashboard\(\) \{[\s\S]*?try \
 assert.match(backend, /async function loadCompanies\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?\.from\('public_directory'\)[\s\S]*?catch \{[\s\S]*?publicCompanies = PUBLIC_COMPANIES;[\s\S]*?live company listings could not be refreshed/i, 'Public directory loading must fall back safely when database requests reject');
 
 assert.match(backend, /async function loadOwnerAuditLog\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('kaveso_app_owner'\)[\s\S]*?\.from\('kaveso_owner_audit_log'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. Owner activity could not be loaded/i, 'Owner audit-log loading must handle rejected owner-check and audit queries');
+
+assert.match(backend, /async function loadPricingPlans\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('subscription_plans'\)[\s\S]*?\.from\('kaveso_app_owner'\)[\s\S]*?catch \{[\s\S]*?Subscription pricing could not be refreshed/i, 'Pricing loader must handle rejected plan and owner-registry requests');
