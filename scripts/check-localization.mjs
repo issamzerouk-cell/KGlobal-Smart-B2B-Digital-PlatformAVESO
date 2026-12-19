@@ -36,7 +36,7 @@ assert.match(html, /id="signInForm"[^>]*onsubmit="return false;"/, 'Sign-in form
 assert.match(html, /id="signUpForm"[^>]*onsubmit="return false;"/, 'Registration form must not fall back to a GET navigation when its handler is unavailable');
 assert.match(html, /id="passwordResetForm"[^>]*onsubmit="return false;"/, 'Password-reset form must not fall back to a GET navigation when its handler is unavailable');
 assert.match(backend, /kaveso_login_email/, 'Login email callback parameter must be restored');
-assert.match(backend, /searchParams\\.delete\\('kaveso_login_email'\\)/, 'Login email callback parameter must be removed from the address bar');
+assert.match(backend, /searchParams\.delete\('kaveso_login_email'\)/, 'Login email callback parameter must be removed from the address bar');
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
 for (const locale of requiredLocales) {
   const patterns = locale === 'en'
