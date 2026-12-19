@@ -133,6 +133,7 @@ async function loadNotifications() {
   try {
     const { data, error } = await supabase.from('kaveso_notifications')
       .select('id,type,title,message,related_table,related_id,is_read,created_at')
+      .eq('recipient_user_id', currentUser.id)
       .order('created_at', { ascending: false }).limit(50);
     if (error) {
       list.textContent = 'Notifications are temporarily unavailable. Check the connection and try again.';
