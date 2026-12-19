@@ -69,3 +69,6 @@ assert.match(backend, /async function loadCompanies\(\) \{[\s\S]*?try \{[\s\S]*?
 assert.match(backend, /async function loadOwnerAuditLog\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('kaveso_app_owner'\)[\s\S]*?\.from\('kaveso_owner_audit_log'\)[\s\S]*?catch \{[\s\S]*?Connection interrupted\. Owner activity could not be loaded/i, 'Owner audit-log loading must handle rejected owner-check and audit queries');
 
 assert.match(backend, /async function loadPricingPlans\(\) \{[\s\S]*?try \{[\s\S]*?\.from\('subscription_plans'\)[\s\S]*?\.from\('kaveso_app_owner'\)[\s\S]*?catch \{[\s\S]*?Subscription pricing could not be refreshed/i, 'Pricing loader must handle rejected plan and owner-registry requests');
+
+assert.match(backend, /\[data-review-status\][\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?Connection interrupted\. The company review could not be saved[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Company review action must recover from rejected requests and always re-enable its button');
+assert.match(backend, /\[data-save-plan-price\][\s\S]*?try \{[\s\S]*?\.from\('subscription_plans'\)[\s\S]*?Connection interrupted\. The subscription price was not confirmed as saved[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Plan price update must recover from rejected requests and always re-enable its button');
