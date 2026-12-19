@@ -113,3 +113,43 @@ where trigger_schema = 'public'
   )
 order by event_object_table, trigger_name, event_manipulation;
 
+-- Effective table-level grants held by client roles.
+select
+  grantee,
+  table_name,
+  privilege_type
+from information_schema.role_table_grants
+where table_schema = 'public'
+  and grantee in ('anon', 'authenticated')
+  and table_name in (
+    'profiles',
+    'companies',
+    'products',
+    'trade_inquiries',
+    'promotion_requests',
+    'subscription_plans',
+    'subscription_requests',
+    'payment_exchange_settings',
+    'kaveso_app_owner',
+    'public_directory',
+    'kaveso_notifications',
+    'kaveso_owner_audit_log'
+  )
+order by table_name, grantee, privilege_type;
+
+-- Column-level grants are especially important for notification read flags and owner-managed pricing.
+select
+  grantee,
+  table_name,
+  column_name,
+  privilege_type
+from information_schema.column_privileges
+where table_schema = 'public'
+  and grantee in ('anon', 'authenticated')
+  and table_name in (
+    'subscription_plans',
+    'payment_exchange_settings',
+    'kaveso_notifications'
+  )
+order by table_name, grantee, column_name, privilege_type;
+
