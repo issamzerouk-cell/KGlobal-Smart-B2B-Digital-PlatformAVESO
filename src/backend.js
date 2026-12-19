@@ -850,16 +850,17 @@ async function loadTradeInquiries() {
   if (!supabase || !currentUser || (!sentTarget && !receivedTarget)) return;
   if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Loading sent requests…</p>';
   if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Loading received requests…</p>';
-  const [sentResult, ownedResult] = await Promise.all([
+  try {
+    const [sentResult, ownedResult] = await Promise.all([
     supabase.from('trade_inquiries')
       .select('id,company_id,subject,message,status,created_at')
       .eq('sender_id', currentUser.id).order('created_at', { ascending: false }).limit(100),
     supabase.from('companies').select('id,name').eq('owner_id', currentUser.id)
   ]);
-  if (sentResult.error) {
+    if (sentResult.error) {
     if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Could not load sent requests: ' + safe(sentResult.error.message) + '</p>';
   }
-  if (ownedResult.error) {
+    if (ownedResult.error) {
     if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not identify your company profiles: ' + safe(ownedResult.error.message) + '</p>';
     return;
   }
@@ -876,7 +877,7 @@ async function loadTradeInquiries() {
   }
   if (!sentResult.error) renderInquiryList(sentTarget, sentRows, 'You have not sent any business requests yet.', sentCompanyNames);
   if (!ownedIds.length) {
-    if (receivedTarget) renderInquiryList(receivedTarget, [], 'Add a KAVESO company profile to receive business requests.');
+      if (receivedTarget) renderInquiryList(receivedTarget, [], 'Add a KAVESO company profile to receive business requests.');
     return;
   }
   const { data: receivedRows, error: receivedError } = await supabase.from('trade_inquiries')
@@ -887,6 +888,12 @@ async function loadTradeInquiries() {
     return;
   }
   renderInquiryList(receivedTarget, (receivedRows || []).map(row => ({ ...row, received: true })), 'No business requests have been received yet.', ownedNames);
+}
+  } catch {
+    const unavailable = '<p class="my-company-empty">Connection interrupted. Your business requests could not be loaded. Please try again.</p>';
+    if (sentTarget) sentTarget.innerHTML = unavailable;
+    if (receivedTarget) receivedTarget.innerHTML = unavailable;
+  }
 }
 
 let liveCompanies = [];
