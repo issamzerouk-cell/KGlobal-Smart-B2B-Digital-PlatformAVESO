@@ -392,14 +392,14 @@ async function loadOwnerCompanyReviews() {
   try {
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
       .select('owner_user_id').eq('singleton', true).maybeSingle();
-    if (currentUser?.id !== pricingUserId) return;
-    if (ownerError || !ownerRow || ownerRow.owner_user_id !== pricingUserId) return;
+    if (currentUser?.id !== reviewUserId) return;
+    if (ownerError || !ownerRow || ownerRow.owner_user_id !== reviewUserId) return;
     panel.hidden = false;
     list.innerHTML = '<p class="my-company-empty">Loading company verification queue…</p>';
     const { data: rows, error } = await supabase.from('companies')
       .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
       .order('created_at', { ascending: false }).limit(200);
-    if (currentUser?.id !== promotionUserId) return;
+    if (currentUser?.id !== reviewUserId) return;
     if (error) {
       list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Details: ' + safe(error.message) + '</p>';
       return;
