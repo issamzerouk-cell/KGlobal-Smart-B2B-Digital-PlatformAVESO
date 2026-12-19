@@ -572,6 +572,34 @@ function openProductDialog(product = null, companies = []) {
   $('#productMessage').textContent = '';
   productDialog.style.display = 'flex';
 }
+let myProductRows = [];
+let myProductCompanyNames = {};
+function renderMyProducts() {
+  const target = $('#myProductsList');
+  if (!target) return;
+  const query = ($('#myProductsSearch')?.value || '').trim().toLowerCase();
+  const category = $('#myProductsCategory')?.value || 'all';
+  const filtered = myProductRows.filter(product => {
+    const haystack = [product.name, product.category, product.description, myProductCompanyNames[product.company_id]].join(' ').toLowerCase();
+    return (!query || haystack.includes(query)) && (category === 'all' || (product.category || 'Uncategorized') === category);
+  });
+  const summary = $('#myProductsSummary');
+  if (summary) summary.textContent = 'Showing ' + filtered.length + ' of ' + myProductRows.length + ' products and services';
+  if (!myProductRows.length) {
+    target.innerHTML = '<p class="my-company-empty">No products yet. Add your first product or service.</p>';
+    return;
+  }
+  if (!filtered.length) {
+    target.innerHTML = '<p class="my-company-empty">No products match these filters. Try another search or category.</p>';
+    return;
+  }
+  target.innerHTML = filtered.map(product => {
+    const price = product.price === null || product.price === undefined || product.price === ''
+      ? 'Price on request'
+      : safe(product.price) + ' ' + safe(product.currency || 'USD');
+    return '<article class="my-company-item" data-product-id="' + safe(product.id) + '"><div class="my-company-top"><strong>' + safe(product.name) + '</strong><span class="my-company-status">' + safe(product.category || 'Uncategorized') + '</span></div><p>' + safe(myProductCompanyNames[product.company_id] || 'Your company') + ' · ' + price + '</p>' + (product.description ? '<p class="my-company-description">' + safe(product.description) + '</p>' : '') + '<div class="my-company-actions"><button type="button" data-product-action="edit">Edit product</button><button type="button" class="delete" data-product-action="delete">Delete</button></div></article>';
+  }).join('');
+}
 async function loadMyProducts() {
   const target = $('#myProductsList');
   const addButton = $('#addProductBtn');
@@ -587,11 +615,15 @@ async function loadMyProducts() {
   const owned = companies || [];
   if (addButton) addButton.disabled = !owned.length;
   if (!owned.length) {
+    myProductRows = [];
+    myProductCompanyNames = {};
     target.innerHTML = '<p class="my-company-empty">Create a company profile first, then you can add products.</p>';
+    const summary = $('#myProductsSummary');
+    if (summary) summary.textContent = 'No company profiles yet';
     return;
   }
   const ids = owned.map(company => company.id);
-  const names = Object.fromEntries(owned.map(company => [company.id, company.name]));
+  myProductCompanyNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
   const { data: products, error } = await supabase.from('products')
     .select('id,company_id,name,description,category,price,currency,created_at')
     .in('company_id', ids).order('created_at', { ascending: false }).limit(200);
@@ -599,16 +631,15 @@ async function loadMyProducts() {
     target.innerHTML = '<p class="my-company-empty">Could not load products: ' + safe(error.message) + '</p>';
     return;
   }
-  if (!products?.length) {
-    target.innerHTML = '<p class="my-company-empty">No products yet. Add your first product or service.</p>';
-    return;
+  myProductRows = products || [];
+  const categories = [...new Set(myProductRows.map(product => product.category || 'Uncategorized'))].sort();
+  const categorySelect = $('#myProductsCategory');
+  if (categorySelect) {
+    const selected = categorySelect.value || 'all';
+    categorySelect.innerHTML = '<option value="all">All categories</option>' + categories.map(value => '<option value="' + safe(value) + '">' + safe(value) + '</option>').join('');
+    categorySelect.value = categories.includes(selected) ? selected : 'all';
   }
-  target.innerHTML = products.map(product => {
-    const price = product.price === null || product.price === undefined || product.price === ''
-      ? 'Price on request'
-      : safe(product.price) + ' ' + safe(product.currency || 'USD');
-    return '<article class="my-company-item" data-product-id="' + safe(product.id) + '"><div class="my-company-top"><strong>' + safe(product.name) + '</strong><span class="my-company-status">' + safe(product.category || 'Product') + '</span></div><p>' + safe(names[product.company_id] || 'Your company') + ' · ' + price + '</p>' + (product.description ? '<p class="my-company-description">' + safe(product.description) + '</p>' : '') + '<div class="my-company-actions"><button type="button" data-product-action="edit">Edit product</button><button type="button" class="delete" data-product-action="delete">Delete</button></div></article>';
-  }).join('');
+  renderMyProducts();
 }
 
 function renderInquiryList(target, rows, emptyText, companyNames = {}) {
@@ -948,6 +979,8 @@ if (!configured) {
     openCompanyDialog();
   });
 
+  $('#myProductsSearch')?.addEventListener('input', renderMyProducts);
+  $('#myProductsCategory')?.addEventListener('change', renderMyProducts);
   $('#addProductBtn')?.addEventListener('click', async () => {
     if (!currentUser) { openAuth(); return; }
     const { data: companies, error } = await supabase.from('companies')
