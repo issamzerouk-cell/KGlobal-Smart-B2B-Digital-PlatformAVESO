@@ -44,21 +44,54 @@ function markSignInField(input, text) {
   note.textContent = text;
 }
 function openAuth() { if (backdrop) backdrop.style.display = 'flex'; }
-function readAuthReturn() {
+let recoveryRequested = false;
+function showPasswordRecovery() {
+  recoveryRequested = true;
+  openAuth();
+  if (signInForm) signInForm.hidden = true;
+  if (signUpForm) signUpForm.hidden = true;
+  const resetForm = $('#passwordResetForm');
+  if (resetForm) resetForm.hidden = false;
+  say('Secure recovery link accepted. Choose a new password for your KAVESO account.');
+}
+async function readAuthReturn() {
   const params = new URLSearchParams(window.location.search);
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const error = params.get('error_description') || hash.get('error_description');
   const status = params.get('auth');
-  const recovery = status === 'recovery' || hash.get('type') === 'recovery';
+  const recovery = status === 'recovery' || params.get('type') === 'recovery' || hash.get('type') === 'recovery';
+  if (error) {
+    openAuth(); setAuthMode('signin');
+    say('The email link could not be verified: ' + error.replace(/\+/g, ' '));
+    return;
+  }
   if (recovery) {
-    openAuth();
-    if (signInForm) signInForm.hidden = true;
-    if (signUpForm) signUpForm.hidden = true;
-    const resetForm = $('#passwordResetForm');
-    if (resetForm) resetForm.hidden = false;
-    say('Choose a new password for your KAVESO account.');
-  } else if (error) { openAuth(); setAuthMode('signin'); say('Email confirmation could not be completed: ' + error.replace(/\+/g, ' ')); }
-  else if (status === 'confirmed' || hash.get('type') === 'signup' || hash.has('access_token')) {
+    if (params.has('code')) {
+      const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(params.get('code'));
+      if (exchangeError) {
+        openAuth(); setAuthMode('signin');
+        say('This recovery link is invalid or expired. Request a new password-reset email.');
+        return;
+      }
+    } else if (params.has('token_hash')) {
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        token_hash: params.get('token_hash'), type: 'recovery'
+      });
+      if (verifyError) {
+        openAuth(); setAuthMode('signin');
+        say('This recovery link is invalid or expired. Request a new password-reset email.');
+        return;
+      }
+    }
+    const { data } = await supabase.auth.getSession();
+    if (data.session) showPasswordRecovery();
+    else {
+      openAuth(); setAuthMode('signin');
+      say('The recovery link did not create a secure session. Request a new reset email and open its newest link in Chrome.');
+    }
+    return;
+  }
+  if (status === 'confirmed' || hash.get('type') === 'signup' || (hash.has('access_token') && hash.get('type') !== 'recovery')) {
     openAuth(); setAuthMode('signin');
     say('Email confirmation link opened. If confirmation succeeded, sign in with your email and password.');
     if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
@@ -572,7 +605,9 @@ if (!configured) {
   });
   supabase.auth.onAuthStateChange((event, session) => {
     showSession(session?.user);
-    if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at) {
+    if (event === 'PASSWORD_RECOVERY' || (recoveryRequested && session)) {
+      showPasswordRecovery();
+    } else if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at && !recoveryRequested) {
       say('Your email is confirmed. You are signed in successfully.');
     }
   });
@@ -600,12 +635,21 @@ if (!configured) {
     const confirm = $('#confirmResetPassword')?.value || '';
     if (password.length < 8) return say('Use at least 8 characters for your new password.');
     if (password !== confirm) return say('The two passwords do not match.');
-    say('Updating your password…');
+    const submit = $('#passwordResetForm button[type="submit"]');
+    if (submit) submit.disabled = true;
+    say('Updating your password securely…');
     const { error } = await supabase.auth.updateUser({ password });
+    if (submit) submit.disabled = false;
     if (error) return say('Could not update password: ' + error.message);
+    recoveryRequested = false;
     $('#passwordResetForm').hidden = true;
     if (signInForm) signInForm.hidden = false;
-    say('Your password has been updated. You can now sign in with the new password.');
+    $('#newResetPassword').value = '';
+    $('#confirmResetPassword').value = '';
+    await supabase.auth.signOut();
+    showSession(null);
+    openAuth();
+    say('Your password has been changed successfully. Sign in using your new password.');
     if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
   });
   // Live validation feedback for the registration form.
