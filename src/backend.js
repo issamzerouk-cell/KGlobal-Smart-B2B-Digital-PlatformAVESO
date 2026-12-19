@@ -353,6 +353,7 @@ async function loadOwnerAuditLog() {
   try {
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
       .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (currentUser?.id !== promotionUserId) return;
     if (ownerError) {
       target.innerHTML = '<p class="my-company-empty">Owner activity is temporarily unavailable. Please try again.</p>';
       return;
@@ -392,6 +393,7 @@ async function loadOwnerCompanyReviews() {
     const { data: rows, error } = await supabase.from('companies')
       .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
       .order('created_at', { ascending: false }).limit(200);
+    if (currentUser?.id !== promotionUserId) return;
     if (error) {
       list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Details: ' + safe(error.message) + '</p>';
       return;
@@ -467,10 +469,12 @@ async function loadPromotionDashboard() {
     if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
     return;
   }
+  const promotionUserId = currentUser.id;
   try {
     const { data: ownRows, error: ownError } = await supabase.from('promotion_requests')
       .select('id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
-      .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
+      .eq('user_id', promotionUserId).order('created_at', { ascending: false }).limit(30);
+    if (currentUser?.id !== promotionUserId) return;
     if (ownTarget) {
       if (ownError) ownTarget.innerHTML = '<p class="my-company-empty">Could not load your service requests: ' + safe(ownError.message) + '</p>';
       else renderMyPromotionRequests(ownRows || []);
@@ -499,6 +503,7 @@ async function loadPromotionDashboard() {
     if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + formatMoney(revenue, 'USD') + ' · marked paid in KAVESO</span></article><article class="dash-card"><b>Open requests</b><span>' + open + '</span></article><article class="dash-card"><b>Pending review</b><span>' + pending + '</span></article><article class="dash-card"><b>Completed</b><span>' + completed + '</span></article>';
     renderOwnerPromotionRequests();
   } catch {
+    if (currentUser?.id !== promotionUserId) return;
     if (ownTarget) ownTarget.innerHTML = '<p class="my-company-empty">Connection interrupted. Your service requests could not be loaded. Please try again.</p>';
     if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Connection interrupted. The promotion dashboard could not be refreshed. Please try again.</p>';
   }
