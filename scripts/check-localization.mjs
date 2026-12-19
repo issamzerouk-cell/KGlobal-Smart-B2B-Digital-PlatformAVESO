@@ -104,3 +104,4 @@ assert.match(backend, /forgotPasswordBtn['"]\)\?\.addEventListener\('click', asy
 assert.match(ownerSetupMigration, /alter table public\.kaveso_app_owner\s+add column if not exists email text/i, 'Owner registry migration must provide the email column used by owner linking');
 assert.match(ownerLinkScript, /set owner_user_id = target_user_id,\s*email = target_email/i, 'Owner-link operation must update both owner identity fields');
 assert.match(ownerLinkScript, /where singleton = true/i, 'Owner-link operation must target only the singleton owner registry row');
+assert.match(ownerMigration, /drop trigger if exists protect_company_review_fields on public\.companies[\s\S]*?drop trigger if exists protect_company_review_fields_trigger on public\.companies[\s\S]*?create trigger protect_company_review_fields_trigger/i, 'Company review migration must replace legacy trigger names and leave one protection trigger');
