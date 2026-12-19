@@ -198,6 +198,20 @@ function showSession(user) {
 function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
+function formatMoney(amount, currency = 'USD') {
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return '—';
+  const locale = document.documentElement.lang || 'en';
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: String(currency || 'USD').toUpperCase(),
+      currencyDisplay: 'code'
+    }).format(value);
+  } catch {
+    return value.toLocaleString(locale) + ' ' + String(currency || 'USD').toUpperCase();
+  }
+}
 async function loadPricingPlans() {
   if (!supabase) return;
   const { data: plans, error } = await supabase.from('subscription_plans')
@@ -215,9 +229,9 @@ async function loadPricingPlans() {
     } else if (plan.price_usd === null || plan.price_usd === undefined) {
       target.textContent = 'Contact for price';
     } else {
-      const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(plan.price_usd));
+      const amount = formatMoney(plan.price_usd, 'USD');
       const durationLabel = ({ yearly: 'year', two_years: '2 years', three_years: '3 years', monthly: 'month', custom: 'custom term', free: 'free' })[plan.billing_interval] || plan.billing_interval;
-      target.textContent = amount + ' USD / ' + durationLabel;
+      target.textContent = amount + ' / ' + durationLabel;
     }
   });
 
@@ -375,7 +389,7 @@ function renderMyPromotionRequests(rows) {
     const stages = ['pending','approved','completed'];
     const stageIndex = status === 'rejected' ? -1 : stages.indexOf(status);
     const progress = status === 'rejected' ? 0 : status === 'completed' ? 100 : status === 'approved' ? 66 : 33;
-    return '<article class="my-company-item" style="border:1px solid #e7e7f3;border-radius:14px;padding:16px;margin:10px 0"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(String(row.service_code || '').replaceAll('_',' ')) + '</strong><span class="my-company-status" style="color:' + (statusColor[status] || '#555') + '">' + safe(statusLabel[status] || status) + '</span></div><p style="white-space:pre-wrap">' + safe(brief) + '</p>' + (market ? '<p><strong>Target market:</strong> ' + safe(market) + '</p>' : '') + (goal ? '<p><strong>Campaign goal:</strong> ' + safe(goal) + '</p>' : '') + '<div style="height:7px;background:#ececf5;border-radius:9px;overflow:hidden;margin:12px 0"><div style="height:100%;width:' + progress + '%;background:linear-gradient(90deg,#7565e8,#4e42b7);border-radius:9px"></div></div><p><strong>Request #</strong> ' + safe(String(row.id).slice(0,8).toUpperCase()) + ' · <strong>Submitted:</strong> ' + safe(row.created_at ? new Date(row.created_at).toLocaleDateString() : '—') + '</p><p><strong>Quotation:</strong> ' + (row.quoted_amount_usd == null ? 'Awaiting KAVESO review' : safe(row.quoted_amount_usd) + ' USD') + ' · <strong>Payment:</strong> ' + safe(row.payment_status || 'unpaid') + '</p><p class="muted">' + (status === 'pending' ? 'The KAVESO team is reviewing your request.' : status === 'approved' ? 'Your request has been approved. Check the quotation and payment status with the KAVESO team.' : status === 'completed' ? 'This service request has been marked completed.' : 'The team has not approved this request. Contact KAVESO for clarification.') + '</p></article>';
+    return '<article class="my-company-item" style="border:1px solid #e7e7f3;border-radius:14px;padding:16px;margin:10px 0"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(String(row.service_code || '').replaceAll('_',' ')) + '</strong><span class="my-company-status" style="color:' + (statusColor[status] || '#555') + '">' + safe(statusLabel[status] || status) + '</span></div><p style="white-space:pre-wrap">' + safe(brief) + '</p>' + (market ? '<p><strong>Target market:</strong> ' + safe(market) + '</p>' : '') + (goal ? '<p><strong>Campaign goal:</strong> ' + safe(goal) + '</p>' : '') + '<div style="height:7px;background:#ececf5;border-radius:9px;overflow:hidden;margin:12px 0"><div style="height:100%;width:' + progress + '%;background:linear-gradient(90deg,#7565e8,#4e42b7);border-radius:9px"></div></div><p><strong>Request #</strong> ' + safe(String(row.id).slice(0,8).toUpperCase()) + ' · <strong>Submitted:</strong> ' + safe(row.created_at ? new Date(row.created_at).toLocaleDateString() : '—') + '</p><p><strong>Quotation:</strong> ' + (row.quoted_amount_usd == null ? 'Awaiting KAVESO review' : safe(formatMoney(row.quoted_amount_usd, 'USD'))) + ' · <strong>Payment:</strong> ' + safe(row.payment_status || 'unpaid') + '</p><p class="muted">' + (status === 'pending' ? 'The KAVESO team is reviewing your request.' : status === 'approved' ? 'Your request has been approved. Check the quotation and payment status with the KAVESO team.' : status === 'completed' ? 'This service request has been marked completed.' : 'The team has not approved this request. Contact KAVESO for clarification.') + '</p></article>';
   }).join('');
   target.innerHTML = filterBar + (cards || '<p class="my-company-empty">' + ((rows || []).length ? 'No requests match your search or status filter.' : 'No service requests yet. Submit a request from Growth Studio to see it here.') + '</p>');
   const search = $('#myPromotionSearch'), filter = $('#myPromotionFilter');
@@ -415,7 +429,7 @@ async function loadPromotionDashboard() {
   const pending = rows.filter(row => row.request_status === 'pending').length;
   const completed = rows.filter(row => row.request_status === 'completed').length;
   const summary = $('#ownerRevenueSummary');
-  if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(revenue) + ' · marked paid in KAVESO</span></article><article class="dash-card"><b>Open requests</b><span>' + open + '</span></article><article class="dash-card"><b>Pending review</b><span>' + pending + '</span></article><article class="dash-card"><b>Completed</b><span>' + completed + '</span></article>';
+  if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + formatMoney(revenue, 'USD') + ' · marked paid in KAVESO</span></article><article class="dash-card"><b>Open requests</b><span>' + open + '</span></article><article class="dash-card"><b>Pending review</b><span>' + pending + '</span></article><article class="dash-card"><b>Completed</b><span>' + completed + '</span></article>';
   renderOwnerPromotionRequests();
 }
 
@@ -718,7 +732,7 @@ function renderMyProducts() {
   target.innerHTML = filtered.map(product => {
     const price = product.price === null || product.price === undefined || product.price === ''
       ? 'Price on request'
-      : safe(product.price) + ' ' + safe(product.currency || 'USD');
+      : safe(formatMoney(product.price, product.currency || 'USD'));
     return '<article class="my-company-item" data-product-id="' + safe(product.id) + '"><div class="my-company-top"><strong>' + safe(product.name) + '</strong><span class="my-company-status">' + safe(product.category || 'Uncategorized') + '</span></div><p>' + safe(myProductCompanyNames[product.company_id] || 'Your company') + ' · ' + price + '</p>' + (product.description ? '<p class="my-company-description">' + safe(product.description) + '</p>' : '') + '<div class="my-company-actions"><button type="button" data-product-action="edit">Edit product</button><button type="button" class="delete" data-product-action="delete">Delete</button></div></article>';
   }).join('');
 }
