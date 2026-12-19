@@ -16,7 +16,7 @@ begin
     raise exception 'Replace OWNER_EMAIL_HERE with the registered owner email before running this script.';
   end if;
 
-  select count(*), min(id::text)::uuid
+  select count(*), (array_agg(id))[1]
   into matching_users, target_user_id
   from auth.users
   where lower(email) = target_email;
