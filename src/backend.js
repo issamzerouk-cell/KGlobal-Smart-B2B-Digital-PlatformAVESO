@@ -608,11 +608,47 @@ if (!configured) {
 
   signInForm?.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = $('#signInEmail').value.trim();
-    const password = $('#signInPassword').value;
-    say('Signing in…');
+    const emailInput = $('#signInEmail');
+    const passwordInput = $('#signInPassword');
+    const email = emailInput?.value.trim() || '';
+    const password = passwordInput?.value || '';
+
+    // Give clear local feedback before contacting Supabase.
+    if (!email) {
+      say('Email is missing. Enter your email address.');
+      emailInput?.focus();
+      return;
+    }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+      say('The email address format is invalid. Check the spelling and try again.');
+      emailInput?.focus();
+      return;
+    }
+    if (!password) {
+      say('Password is missing. Enter your password.');
+      passwordInput?.focus();
+      return;
+    }
+
+    say('Checking your sign-in details…');
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return say(error.message);
+    if (error) {
+      const code = String(error.code || '').toLowerCase();
+      const message = String(error.message || '').toLowerCase();
+      if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
+        return say('Email or password is incorrect. Check both fields. If you forgot your password, use password recovery.');
+      }
+      if (code === 'email_not_confirmed' || message.includes('email not confirmed')) {
+        return say('Your email address is not confirmed yet. Open the confirmation link sent to your inbox, then sign in again.');
+      }
+      if (message.includes('too many requests') || message.includes('rate limit')) {
+        return say('Too many attempts. Please wait a while before trying again.');
+      }
+      if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) {
+        return say('Connection problem. Check your internet connection and try again.');
+      }
+      return say('Sign-in could not be completed: ' + error.message);
+    }
     showSession(data.user);
     say('Welcome back. You are signed in.');
     closeAuth();
