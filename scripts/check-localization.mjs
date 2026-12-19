@@ -177,14 +177,20 @@ for (const table of ['profiles','companies','products','trade_inquiries','promot
   assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
 }
 // Keep user-controlled database content escaped in every major dashboard renderer.
-assert.match(backend, /notificationRows\.map\(row =>[\s\S]*?safe\(row\.title\)[\s\S]*?safe\(row\.message\)[\s\S]*?safe\(row\.id\)/, 'Notification titles, messages and IDs must be HTML-escaped');
-const companyRenderer = backend.match(/function renderMyCompanies\(rows, errorText = ''\) \{[\s\S]*?\n\}/)?.[0] || '';
-assert.ok(['safe(company.name)', 'safe(company.description)', 'safe(company.contact_email)'].every(fragment => companyRenderer.includes(fragment)), 'Company name, description and contact email must be HTML-escaped before rendering');
-assert.match(backend, /function renderMyProducts\(\)[\s\S]*?safe\(product\.name\)[\s\S]*?safe\(product\.category[\s\S]*?safe\(product\.description\)/, 'Product name, category and description must be HTML-escaped');
-assert.match(backend, /function renderInquiryList\(target, rows, emptyText, companyNames = \{\}\)[\s\S]*?safe\(item\.subject\)[\s\S]*?safe\(company\)[\s\S]*?safe\(item\.message\)[\s\S]*?safe\(item\.id\)/, 'Trade inquiry content and action identifiers must be HTML-escaped');
-assert.match(backend, /function renderMyPromotionRequests\(rows\)[\s\S]*?safe\(row\.company_name\)[\s\S]*?safe\(brief\)[\s\S]*?safe\(market\)[\s\S]*?safe\(goal\)/, 'Promotion request content must be HTML-escaped');
-assert.match(backend, /function renderOwnerPromotionRequests\(\)[\s\S]*?safe\(row\.company_name\)[\s\S]*?safe\(row\.details\)[\s\S]*?safe\(row\.user_id\)/, 'Owner promotion request content must be HTML-escaped');
-assert.match(backend, /function renderOwnerCompanyReviewQueue\(\)[\s\S]*?safe\(company\.name\)[\s\S]*?safe\(company\.description\)[\s\S]*?safe\(website\)/, 'Company review content and external links must be sanitized');
+function assertEscapedRenderer(startMarker, endMarker, fields, label) {
+  const start = backend.indexOf(startMarker);
+  const end = backend.indexOf(endMarker, start);
+  assert.ok(start >= 0 && end > start, `${label} renderer boundaries must exist`);
+  const source = backend.slice(start, end);
+  for (const field of fields) assert.ok(source.includes(`safe(${field})`), `${label} must HTML-escape ${field}`);
+}
+assertEscapedRenderer('notificationRows.map(row =>', 'async function loadNotifications', ['row.title','row.message','row.id'], 'Notifications');
+assertEscapedRenderer('function renderMyCompanies(', 'async function loadMyCompanies', ['company.name','company.description','company.contact_email'], 'Company profiles');
+assertEscapedRenderer('function renderMyProducts()', 'async function loadMyProducts', ['product.name','product.category','product.description'], 'Products');
+assertEscapedRenderer('function renderInquiryList(', "$('#receivedTradeInquiries')", ['item.subject','company','item.message','item.id'], 'Trade inquiries');
+assertEscapedRenderer('function renderMyPromotionRequests(', 'async function loadPromotionDashboard', ['row.company_name','brief','market','goal'], 'Promotion requests');
+assertEscapedRenderer('function renderOwnerPromotionRequests()', 'let myPromotionFilter', ['row.company_name','row.details','row.user_id'], 'Owner promotion requests');
+assertEscapedRenderer('function renderOwnerCompanyReviewQueue()', 'async function loadOwnerAuditLog', ['company.name','company.description','website'], 'Company review queue');
 
 // Verify the RLS boundary and client grants for every sensitive secondary table.
 for (const statement of [
