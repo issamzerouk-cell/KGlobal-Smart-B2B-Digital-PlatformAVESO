@@ -89,8 +89,10 @@ async function readAuthReturn() {
       }
     }
     const { data } = await supabase.auth.getSession();
-    if (data.session) showPasswordRecovery();
-    else {
+    if (data.session) {
+      if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+      showPasswordRecovery();
+    } else {
       openAuth(); setAuthMode('signin');
       say('The recovery link did not create a secure session. Request a new reset email and open its newest link in Chrome.');
     }
