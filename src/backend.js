@@ -1017,7 +1017,7 @@ async function loadTradeInquiries() {
       supabase.from('trade_inquiries')
         .select('id,company_id,subject,message,status,created_at')
         .eq('sender_id', inquiryUserId).order('created_at', { ascending: false }).limit(100),
-      supabase.from('companies').select('id,name').eq('owner_id', currentUser.id)
+      supabase.from('companies').select('id,name').eq('owner_id', inquiryUserId)
     ]);
     if (currentUser?.id !== inquiryUserId) return;
     if (sentResult.error) {
