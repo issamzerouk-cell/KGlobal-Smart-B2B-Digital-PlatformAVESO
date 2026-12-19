@@ -203,6 +203,7 @@ for (const statement of [
 for (const fn of ['kaveso_notify_new_trade_inquiry','kaveso_notify_trade_inquiry_status','kaveso_notify_new_promotion_request','kaveso_notify_promotion_status']) {
   assert.ok(notificationMigration.includes(`revoke all on function public.${fn}() from public;`), `Notification trigger function ${fn} must not be executable by PUBLIC`);
 }
+assert.ok(auditMigration.includes('revoke all on function public.log_kaveso_company_review_change() from public;'), 'Security-definer audit trigger function must not be directly executable by PUBLIC');
 for (const statement of [
   'alter table public.kaveso_owner_audit_log enable row level security;',
   'revoke all on table public.kaveso_owner_audit_log from anon, authenticated;',
