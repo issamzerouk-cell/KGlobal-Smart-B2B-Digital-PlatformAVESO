@@ -71,6 +71,9 @@ create policy "Users create own subscription requests"
     )
   );
 
+-- Start from an explicit least-privilege baseline rather than relying on project defaults.
+revoke all on public.subscription_plans from anon, authenticated;
+revoke all on public.subscription_requests from anon, authenticated;
 grant select on public.subscription_plans to anon, authenticated;
 grant select, insert on public.subscription_requests to authenticated;
 
