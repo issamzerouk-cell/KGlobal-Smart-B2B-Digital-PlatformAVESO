@@ -7,8 +7,8 @@ Use this checklist only after the code branch has passed GitHub Actions. A succe
 1. Open the intended Supabase project.
 2. Run `check_release_readiness.sql` in the SQL Editor as a project administrator.
 3. Compare the returned tables, columns, and RLS flags with the application queries and existing migrations.
-4. If this is a new project, review and apply the base schema and required additive migrations in order.
-5. If this is an existing project, do not rerun schema changes blindly. Resolve any missing or differently shaped objects deliberately.
+4. For a new project, apply the SQL files in the dependency order documented in the repository README: base schema, company management, monetization plans, dual-currency/owner registry, revenue channels, company review, notifications, owner audit log, then public directory seed. Run each file separately and confirm success before continuing.
+5. For an existing project, do not replay migrations blindly. Check current objects and apply only missing compatible changes. The owner-link operation expects the owner registry to contain both `owner_user_id` and `email`.
 6. Verify RLS and policies for company ownership, company review, trade inquiries, promotion requests, notifications, subscriptions, and owner audit records.
 
 ## 2. Configure authentication and the application owner
