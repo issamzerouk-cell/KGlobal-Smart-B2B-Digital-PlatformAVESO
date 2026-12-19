@@ -290,3 +290,5 @@ assert.ok(!backend.includes('Enter a valid annual USD price'), 'Owner pricing va
 
 assert.match(backend, /if \(accountBtn && currentUser\?\.id === user\.id && metadataName\) accountBtn\.textContent = metadataName/, 'Account button must show the signed-in user name from auth metadata while profile loading');
 assert.match(backend, /if \(accountBtn && currentUser\?\.id === user\.id\) accountBtn\.textContent = displayName/, 'Account button must update to the saved profile name when available');
+
+assert.match(auditMigration, /create or replace function public\.log_kaveso_company_review_change\(\)[\s\S]*?return new;\s*\$\$;/, 'Owner audit trigger function must use a correctly closed PostgreSQL dollar-quoted body');
