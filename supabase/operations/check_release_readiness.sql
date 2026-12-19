@@ -49,7 +49,8 @@ order by table_name, ordinal_position;
 
 select
   c.relname as table_name,
-  c.relrowsecurity as row_level_security_enabled
+  c.relrowsecurity as row_level_security_enabled,
+  c.relforcerowsecurity as row_level_security_forced
 from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public'
