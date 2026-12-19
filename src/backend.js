@@ -213,8 +213,10 @@ async function loadProfileIdentity(user) {
   const requestId = ++profileIdentityRequest;
   const identity = $('#dashboardIdentity');
   if (!identity) return;
-  const metadataName = String(user.user_metadata?.full_name || '').trim();
-  identity.textContent = (metadataName || 'KAVESO member') + ' · ' + (user.email || '');
+  const metadataName = String(user.user_metadata?.full_name || '').normalize('NFKC').trim();
+  const initialName = metadataName || 'KAVESO member';
+  identity.textContent = initialName + ' · ' + (user.email || '');
+  if (accountBtn && currentUser?.id === user.id && metadataName) accountBtn.textContent = metadataName;
   try {
     const { data, error } = await supabase
       .from('profiles')
@@ -226,6 +228,7 @@ async function loadProfileIdentity(user) {
     const profileName = String(data?.full_name || '').normalize('NFKC').trim();
     const displayName = profileName || metadataName || 'KAVESO member';
     identity.textContent = displayName + ' · ' + (user.email || '');
+    if (accountBtn && currentUser?.id === user.id) accountBtn.textContent = displayName;
   } catch (error) {
     if (requestId !== profileIdentityRequest || currentUser?.id !== user.id) return;
     // Keep the safe metadata fallback if the profile cannot be loaded.
