@@ -22,6 +22,8 @@ let currentUser = null;
 let kavesoReviewRows = [];
 let kavesoReviewFilter = 'all';
 let kavesoReviewSearch = '';
+let kavesoReviewPage = 0;
+const KAVESO_REVIEW_PAGE_SIZE = 25;
 
 function say(text) { if (message) message.textContent = text; }
 function clearSignInFieldErrors() {
@@ -196,6 +198,7 @@ async function loadPricingPlans() {
 function renderOwnerCompanyReviewQueue() {
   const list = $('#ownerCompanyReviewList');
   const summary = $('#ownerCompanyReviewSummary');
+  const pager = $('#ownerCompanyReviewPager');
   if (!list) return;
   const counts = kavesoReviewRows.reduce((acc, company) => {
     const status = String(company.verification_status || 'pending').toLowerCase();
@@ -209,11 +212,19 @@ function renderOwnerCompanyReviewQueue() {
     const haystack = [company.name, company.industry, company.country, company.city, company.contact_email].join(' ').toLowerCase();
     return matchesStatus && haystack.includes(kavesoReviewSearch);
   });
-  if (!filtered.length) {
+  const pageCount = Math.max(1, Math.ceil(filtered.length / KAVESO_REVIEW_PAGE_SIZE));
+  kavesoReviewPage = Math.min(kavesoReviewPage, pageCount - 1);
+  const start = kavesoReviewPage * KAVESO_REVIEW_PAGE_SIZE;
+  const pageRows = filtered.slice(start, start + KAVESO_REVIEW_PAGE_SIZE);
+  if (pager) {
+    pager.innerHTML = '<span class="muted">Page ' + (kavesoReviewPage + 1) + ' of ' + pageCount + ' · ' + filtered.length + ' matching companies</span>' +
+      '<div class="my-company-actions"><button type="button" data-review-page="prev"' + (kavesoReviewPage === 0 ? ' disabled' : '') + '>Previous</button><button type="button" data-review-page="next"' + (kavesoReviewPage >= pageCount - 1 ? ' disabled' : '') + '>Next</button></div>';
+  }
+  if (!pageRows.length) {
     list.innerHTML = '<p class="my-company-empty">No companies match this filter.</p>';
     return;
   }
-  list.innerHTML = filtered.map(company => {
+  list.innerHTML = pageRows.map(company => {
     const status = String(company.verification_status || 'pending').toLowerCase();
     const location = [company.city, company.country].filter(Boolean).join(', ');
     const isOwnCompany = company.owner_id === currentUser.id;
@@ -311,13 +322,24 @@ $('#ownerCompanyReviewFilters')?.addEventListener('click', event => {
   const button = event.target.closest('[data-review-filter]');
   if (!button) return;
   kavesoReviewFilter = button.dataset.reviewFilter || 'all';
+  kavesoReviewPage = 0;
   $('#ownerCompanyReviewFilters').querySelectorAll('[data-review-filter]').forEach(item => {
     item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
   });
   renderOwnerCompanyReviewQueue();
 });
+$('#ownerCompanyReviewPager')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-review-page]');
+  if (!button || button.disabled) return;
+  const direction = button.dataset.reviewPage;
+  if (direction === 'prev') kavesoReviewPage = Math.max(0, kavesoReviewPage - 1);
+  if (direction === 'next') kavesoReviewPage += 1;
+  renderOwnerCompanyReviewQueue();
+});
+
 $('#ownerCompanyReviewSearch')?.addEventListener('input', event => {
   kavesoReviewSearch = String(event.target.value || '').trim().toLowerCase();
+  kavesoReviewPage = 0;
   renderOwnerCompanyReviewQueue();
 });
 
