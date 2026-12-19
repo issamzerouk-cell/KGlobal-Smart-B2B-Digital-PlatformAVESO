@@ -708,6 +708,7 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
     $('#promotionDetails').value = '';
     await loadPromotionDashboard();
   } catch {
+    if (currentUser?.id !== promotionSubmitUserId) return;
     feedback.textContent = 'Connection interrupted. The service request was not confirmed as received. Check your requests before submitting again.';
   } finally {
     button.disabled = false;
