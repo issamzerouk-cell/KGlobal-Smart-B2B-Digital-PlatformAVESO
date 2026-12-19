@@ -127,19 +127,34 @@ language plpgsql
 security invoker
 set search_path = public
 as $$
+declare
+  is_app_owner boolean := false;
 begin
   if auth.uid() is not null then
     if new.owner_id is distinct from old.owner_id then
       raise exception 'Company ownership cannot be changed by the profile owner';
     end if;
     if new.verification_status is distinct from old.verification_status then
-      raise exception 'Verification status can only be changed by an administrator';
+      -- Keep this migration safe to re-run after the owner-review migration.
+      -- Resolve the owner helper dynamically because it is added by a later migration.
+      if to_regprocedure('public.is_kaveso_app_owner()') is not null then
+        execute 'select public.is_kaveso_app_owner()' into is_app_owner;
+      end if;
+      if not is_app_owner then
+        raise exception 'Verification status can only be changed by the KAVESO application owner';
+      end if;
     end if;
   end if;
   new.updated_at = now();
   return new;
 end;
 $$;
+
+drop trigger if exists protect_company_review_fields on public.companies;
+drop trigger if exists protect_company_review_fields_trigger on public.companies;
+create trigger protect_company_review_fields
+before update on public.companies
+for each row execute function public.protect_company_review_fields();
 
 drop trigger if exists protect_company_review_fields on public.companies;
 create trigger protect_company_review_fields
