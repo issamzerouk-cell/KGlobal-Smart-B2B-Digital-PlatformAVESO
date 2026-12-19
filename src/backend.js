@@ -283,6 +283,25 @@ async function loadOwnerCompanyReviews() {
   await loadOwnerAuditLog();
 }
 
+let ownerPromotionRows = [];
+let ownerPromotionPage = 0;
+const OWNER_PROMOTION_PAGE_SIZE = 20;
+function renderOwnerPromotionRequests() {
+  const target = $('#ownerPromotionRequests');
+  if (!target) return;
+  const status = $('#ownerPromotionFilter')?.value || 'all';
+  const query = ($('#ownerPromotionSearch')?.value || '').trim().toLowerCase();
+  const rows = ownerPromotionRows.filter(row => {
+    const text = [row.company_name, row.service_code, row.details, row.user_id].join(' ').toLowerCase();
+    return (status === 'all' || row.request_status === status) && (!query || text.includes(query));
+  });
+  const pages = Math.max(1, Math.ceil(rows.length / OWNER_PROMOTION_PAGE_SIZE));
+  ownerPromotionPage = Math.min(ownerPromotionPage, pages - 1);
+  const pageRows = rows.slice(ownerPromotionPage * OWNER_PROMOTION_PAGE_SIZE, (ownerPromotionPage + 1) * OWNER_PROMOTION_PAGE_SIZE);
+  const pager = $('#ownerPromotionPager');
+  if (pager) pager.innerHTML = '<span>Page ' + (ownerPromotionPage + 1) + ' of ' + pages + ' · ' + rows.length + ' matching requests</span><button type="button" data-promotion-page="prev" ' + (ownerPromotionPage === 0 ? 'disabled' : '') + '>Previous</button><button type="button" data-promotion-page="next" ' + (ownerPromotionPage >= pages - 1 ? 'disabled' : '') + '>Next</button>';
+  target.innerHTML = pageRows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No requests match this filter.</p>';
+}
 async function loadPromotionDashboard() {
   const ownTarget = $('#myPromotionRequests');
   const ownerTarget = $('#ownerPromotionRequests');
@@ -310,11 +329,14 @@ async function loadPromotionDashboard() {
     return;
   }
   const rows = allRows || [];
+  ownerPromotionRows = rows;
   const revenue = rows.filter(row => row.payment_status === 'paid').reduce((sum,row) => sum + Number(row.quoted_amount_usd || 0), 0);
   const open = rows.filter(row => row.request_status === 'pending' || row.request_status === 'approved').length;
+  const pending = rows.filter(row => row.request_status === 'pending').length;
+  const completed = rows.filter(row => row.request_status === 'completed').length;
   const summary = $('#ownerRevenueSummary');
-  if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(revenue) + ' · owner-confirmed receipts only</span></article><article class="dash-card"><b>Open requests · latest 200</b><span>' + open + '</span></article><article class="dash-card"><b>Requests checked</b><span>' + rows.length + ' (maximum 200)</span></article>';
-  ownerTarget.innerHTML = rows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No commercial service requests have been received.</p>';
+  if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(revenue) + ' · marked paid in KAVESO</span></article><article class="dash-card"><b>Open requests</b><span>' + open + '</span></article><article class="dash-card"><b>Pending review</b><span>' + pending + '</span></article><article class="dash-card"><b>Completed</b><span>' + completed + '</span></article>';
+  renderOwnerPromotionRequests();
 }
 
 
@@ -461,6 +483,14 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
   feedback.textContent = 'Request received. KAVESO will review it and provide a quote. No payment has been taken.';
   $('#promotionDetails').value = '';
   await loadPromotionDashboard();
+});
+$('#ownerPromotionFilter')?.addEventListener('change', () => { ownerPromotionPage = 0; renderOwnerPromotionRequests(); });
+$('#ownerPromotionSearch')?.addEventListener('input', () => { ownerPromotionPage = 0; renderOwnerPromotionRequests(); });
+$('#ownerPromotionPager')?.addEventListener('click', event => {
+  const action = event.target.closest('[data-promotion-page]')?.dataset.promotionPage;
+  if (!action) return;
+  ownerPromotionPage = Math.max(0, ownerPromotionPage + (action === 'next' ? 1 : -1));
+  renderOwnerPromotionRequests();
 });
 $('#ownerPromotionRequests')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-save-promotion]');
