@@ -893,14 +893,41 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 <article class="feature"><strong>Transaction commissions</strong><p>Earn a disclosed fee on eligible deals completed through KAVESO.</p></article>
 <article class="feature"><strong>Profile & language services</strong><p>Offer professional company pages, translation and onboarding.</p></article>
 </div><p class="muted">Indicative launch prices: standard ad $10; premium ad $25; featured listing $15; product promotion $10; professional profile setup $20. Final quotes, taxes and terms are confirmed before purchase.</p></div>
-<div class="workflow-step" style="margin-top:18px;background:#fff;border:1px solid #e4e8fa;color:#26345f"><h3 style="margin-top:0">Request a promotional service</h3><p class="muted">Choose a service and send a request. KAVESO will review it and provide a quote; submitting this form is not a payment.</p>
-<form id="promotionRequestForm" class="company-form" style="width:100%;max-width:100%;padding:0;box-shadow:none">
-<select id="promotionService" required><option value="advertising">Advertising campaign</option><option value="featured_listing">Featured company listing</option><option value="qualified_leads">Qualified business leads</option><option value="product_promotion">Product promotion</option><option value="transaction_commission">Transaction commission arrangement</option><option value="profile_services">Professional profile / translation</option></select>
-<input id="promotionCompany" placeholder="Company name" required maxlength="160">
-<textarea id="promotionDetails" placeholder="Describe your target market, product, campaign or service needs" required maxlength="4000"></textarea>
-<div id="promotionFeedback" class="auth-msg" aria-live="polite"></div>
-<button id="promotionSubmit" type="submit">Send service request</button>
-</form></div><div class="workflow-step" style="margin-top:22px;background:#fff;border:1px solid #e4e8fa;color:#26345f"><h3 style="margin-top:0">Flexible payments · USD or Pi</h3><p style="color:#65718f">KAVESO is being prepared to offer two payment options: a base subscription price in US dollars (USD), or its equivalent in Pi calculated using the approved Pi ecosystem exchange rate available at the time of payment. The applicable rate, source and update time will be shown before confirmation; the Core Team-approved rate and integration requirements will govern the conversion. Prices and fees remain configurable. Pi conversion and payment processing are not active until the approved rate source, Pi integration and payment verification are implemented.</p></div></section>
+<section class="workflow-step promotion-hub" aria-labelledby="promotionHubTitle" style="margin-top:22px;padding:clamp(20px,3vw,32px);background:linear-gradient(135deg,#17143d 0%,#30266f 52%,#4b3da0 100%);border:1px solid rgba(255,255,255,.14);border-radius:22px;color:#fff;box-shadow:0 18px 48px rgba(31,25,91,.18);overflow:hidden;position:relative">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap">
+    <div style="max-width:650px">
+      <span style="display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.09);font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#d9d3ff">KAVESO Growth Studio</span>
+      <h3 id="promotionHubTitle" style="margin:16px 0 9px;font-size:clamp(24px,3vw,34px);line-height:1.12;color:#fff">Put your business in the spotlight.</h3>
+      <p style="margin:0;max-width:610px;color:#e2defd;line-height:1.7">Choose a growth service and tell us what you want to achieve. Our team will review your brief and contact you with the next steps and a tailored quote.</p>
+    </div>
+    <div aria-hidden="true" style="display:grid;place-items:center;width:66px;height:66px;border-radius:20px;background:linear-gradient(145deg,#a99cff,#6b5ce7);box-shadow:0 12px 30px rgba(0,0,0,.2);font-size:30px">✦</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:23px 0">
+    <div style="padding:13px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:rgba(255,255,255,.07)"><strong style="display:block;font-size:13px;color:#fff">01 · Select</strong><span style="font-size:12px;color:#d9d3ff">Choose the service</span></div>
+    <div style="padding:13px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:rgba(255,255,255,.07)"><strong style="display:block;font-size:13px;color:#fff">02 · Brief</strong><span style="font-size:12px;color:#d9d3ff">Share your goals</span></div>
+    <div style="padding:13px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:rgba(255,255,255,.07)"><strong style="display:block;font-size:13px;color:#fff">03 · Connect</strong><span style="font-size:12px;color:#d9d3ff">Receive a tailored reply</span></div>
+  </div>
+  <form id="promotionRequestForm" class="company-form" style="width:100%;max-width:100%;padding:clamp(16px,2.5vw,24px);background:#fff;border:1px solid #e8e7fa;border-radius:18px;box-shadow:0 12px 30px rgba(12,10,45,.12);color:#202344">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px">
+      <label for="promotionService" style="display:block;color:#34345a;font-size:13px;font-weight:750">Growth service
+        <select id="promotionService" required style="display:block;width:100%;margin-top:8px;min-height:48px;padding:12px;border:1px solid #dfe1f0;border-radius:11px;background:#fafaff;color:#252547">
+          <option value="advertising">Advertising campaign</option><option value="featured_listing">Featured company listing</option><option value="qualified_leads">Qualified business leads</option><option value="product_promotion">Product promotion</option><option value="transaction_commission">Transaction commission arrangement</option><option value="profile_services">Professional profile / translation</option>
+        </select>
+      </label>
+      <label for="promotionCompany" style="display:block;color:#34345a;font-size:13px;font-weight:750">Company or brand name
+        <input id="promotionCompany" placeholder="Enter your company name" required maxlength="160" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;min-height:48px;padding:12px;border:1px solid #dfe1f0;border-radius:11px;background:#fafaff;color:#252547">
+      </label>
+    </div>
+    <label for="promotionDetails" style="display:block;margin-top:16px;color:#34345a;font-size:13px;font-weight:750">Your goals and project brief
+      <textarea id="promotionDetails" placeholder="Tell us what you want to promote, your target market, preferred countries and the results you hope to achieve…" required maxlength="4000" rows="4" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:13px;border:1px solid #dfe1f0;border-radius:11px;background:#fafaff;color:#252547;resize:vertical;line-height:1.6"></textarea>
+    </label>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:17px">
+      <p style="margin:0;max-width:440px;color:#73738e;font-size:12px;line-height:1.6">Submitting a request is free and does not charge you. Pricing and any payment details are confirmed with you before work begins.</p>
+      <button id="promotionSubmit" type="submit" style="border:0;border-radius:12px;padding:14px 22px;background:linear-gradient(135deg,#6555dc,#4535a9);color:#fff;font-weight:800;box-shadow:0 8px 18px rgba(79,63,185,.24);cursor:pointer">Send growth request <span aria-hidden="true">→</span></button>
+    </div>
+    <div id="promotionFeedback" class="auth-msg" aria-live="polite" style="margin-top:12px;color:#4b4772"></div>
+  </form>
+</section><div class="workflow-step" style="margin-top:22px;background:#fff;border:1px solid #e4e8fa;color:#26345f"><h3 style="margin-top:0">Flexible payments · USD or Pi</h3><p style="color:#65718f">KAVESO is being prepared to offer two payment options: a base subscription price in US dollars (USD), or its equivalent in Pi calculated using the approved Pi ecosystem exchange rate available at the time of payment. The applicable rate, source and update time will be shown before confirmation; the Core Team-approved rate and integration requirements will govern the conversion. Prices and fees remain configurable. Pi conversion and payment processing are not active until the approved rate source, Pi integration and payment verification are implemented.</p></div></section>
 <section class="join" id="join"><div class="eyebrow">BUILD THE NEXT GLOBAL NETWORK</div><h2>Bring your business into the global digital economy.</h2><p>Discover markets, build partnerships and access new opportunities through one integrated global platform.</p><a href="mailto:hello@kaveso.com">Contact the team ↗</a></section></main>
 
 <section class="member-dashboard" id="userDashboard" aria-live="polite">
