@@ -139,6 +139,10 @@ assert.match(ownerLinkScript, /matching_users <> 1/i, 'Owner-link operation must
 assert.match(ownerLinkScript, /for update[\s\S]*?already linked to another account/i, 'Owner-link operation must prevent accidental replacement of an existing application owner');
 assert.match(ownerMigration, /drop trigger if exists protect_company_review_fields on public\.companies[\s\S]*?drop trigger if exists protect_company_review_fields_trigger on public\.companies[\s\S]*?create trigger protect_company_review_fields_trigger/i, 'Company review migration must replace legacy trigger names and leave one protection trigger');
 
+assert.match(ownerMigration, /create policy "KAVESO owner can update company review status"[\\s\\S]*?for update[\\s\\S]*?using \\(public\\.is_kaveso_app_owner\\(\\)\\)[\\s\\S]*?with check \\(public\\.is_kaveso_app_owner\\(\\)\\)/i, 'Only the registered KAVESO owner may update company review status');
+assert.match(ownerMigration, /new\\.verification_status is distinct from old\\.verification_status[\\s\\S]*?not public\\.is_kaveso_app_owner\\(\\)/i, 'Company review trigger must permit verification changes only for the registered KAVESO owner');
+assert.match(backend, /card\\.dataset\\.reviewOwner === currentUser\\.id[\\s\\S]*?You cannot review or verify your own company profile/i, 'The owner review interface must prevent self-verification');
+
 assert.match(publicDirectorySeed, /grant select on public\.public_directory to anon, authenticated/i, 'Public directory must grant read access to anonymous and authenticated visitors');
 assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger\s+on public\.public_directory from anon, authenticated/i, 'Public directory must remain read-only for client roles');
 
