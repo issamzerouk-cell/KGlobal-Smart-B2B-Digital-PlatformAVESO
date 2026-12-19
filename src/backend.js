@@ -581,7 +581,7 @@ if (!configured) {
   $('#forgotPasswordBtn')?.addEventListener('click', async () => {
     const emailInput = $('#signInEmail');
     const email = (emailInput?.value || '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
-    if (!email || !/^[^\s@]+@[^\s@]+\\.[^\s@]{2,}$/.test(email)) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       say('Enter your valid account email above first.');
       emailInput?.focus();
       return;
