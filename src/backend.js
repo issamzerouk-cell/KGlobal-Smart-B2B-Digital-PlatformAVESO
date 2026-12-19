@@ -210,13 +210,16 @@ async function loadOwnerCompanyReviews() {
   list.innerHTML = (rows || []).map(company => {
     const status = String(company.verification_status || 'pending').toLowerCase();
     const location = [company.city, company.country].filter(Boolean).join(', ');
-    return '<article class="my-company-item" data-review-company="' + safe(company.id) + '">' +
+    const isOwnCompany = company.owner_id === currentUser.id;
+    const ownNotice = isOwnCompany ? '<p class="my-company-empty">Owner's own company profile: self-verification is disabled.</p>' : '';
+    const disabled = isOwnCompany ? ' disabled aria-disabled="true"' : '';
+    return '<article class="my-company-item" data-review-company="' + safe(company.id) + '" data-review-owner="' + safe(company.owner_id) + '">' +
       '<div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + safe(status) + '</span></div>' +
       '<p>' + safe(company.industry || 'Unspecified sector') + (location ? ' · ' + safe(location) : '') + '</p>' +
       '<p>' + safe(company.contact_email || 'No business email supplied') + '</p>' +
       (company.website ? '<p><a href="' + safe(safeHttpUrl(company.website)) + '" target="_blank" rel="noopener noreferrer">Open website ↗</a></p>' : '') +
-      (company.description ? '<p>' + safe(company.description) + '</p>' : '') +
-      '<div class="my-company-actions"><button type="button" data-review-status="verified">Approve / verify</button><button type="button" class="delete" data-review-status="rejected">Reject / request changes</button><button type="button" data-review-status="pending">Return to pending</button></div></article>';
+      (company.description ? '<p>' + safe(company.description) + '</p>' : '') + ownNotice +
+      '<div class="my-company-actions"><button type="button" data-review-status="verified"' + disabled + '>Approve / verify</button><button type="button" class="delete" data-review-status="rejected"' + disabled + '>Reject / request changes</button><button type="button" data-review-status="pending"' + disabled + '>Return to pending</button></div></article>';
   }).join('') || '<p class="my-company-empty">No company profiles have been submitted yet.</p>';
 }
 
@@ -261,6 +264,10 @@ $('#ownerCompanyReviewList')?.addEventListener('click', async event => {
   if (!button || !card || !currentUser || !supabase) return;
   const nextStatus = button.dataset.reviewStatus;
   if (!['pending','verified','rejected'].includes(nextStatus)) return;
+  if (card.dataset.reviewOwner === currentUser.id) {
+    say('You cannot review or verify your own company profile.');
+    return;
+  }
   const companyId = card.dataset.reviewCompany;
   button.disabled = true;
   const { data, error } = await supabase.from('companies')
