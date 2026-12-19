@@ -351,6 +351,38 @@ function renderOwnerPromotionRequests() {
   if (pager) pager.innerHTML = '<span>Page ' + (ownerPromotionPage + 1) + ' of ' + pages + ' · ' + rows.length + ' matching requests</span><button type="button" data-promotion-page="prev" ' + (ownerPromotionPage === 0 ? 'disabled' : '') + '>Previous</button><button type="button" data-promotion-page="next" ' + (ownerPromotionPage >= pages - 1 ? 'disabled' : '') + '>Next</button>';
   target.innerHTML = pageRows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No requests match this filter.</p>';
 }
+let myPromotionFilter = 'all';
+let myPromotionSearch = '';
+
+function renderMyPromotionRequests(rows) {
+  const target = $('#myPromotionRequests');
+  if (!target) return;
+  const filtered = (rows || []).filter(row => {
+    const statusMatch = myPromotionFilter === 'all' || row.request_status === myPromotionFilter;
+    const haystack = [row.company_name, row.service_code, row.details, row.id].join(' ').toLowerCase();
+    return statusMatch && haystack.includes(myPromotionSearch);
+  });
+  const counts = (rows || []).reduce((acc, row) => { acc[row.request_status || 'pending'] = (acc[row.request_status || 'pending'] || 0) + 1; return acc; }, {});
+  const statusLabel = { pending: 'Under review', approved: 'Approved', rejected: 'Not approved', completed: 'Completed' };
+  const statusColor = { pending: '#9a6700', approved: '#176b45', rejected: '#a33b3b', completed: '#3654a5' };
+  const filterBar = '<div class="directory-controls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:0 0 14px"><input id="myPromotionSearch" type="search" aria-label="Search my promotion requests" placeholder="Search company, service or request…" value="' + safe(myPromotionSearch) + '"><select id="myPromotionFilter" aria-label="Filter promotion requests"><option value="all">All statuses (' + (rows || []).length + ')</option><option value="pending">Under review (' + (counts.pending || 0) + ')</option><option value="approved">Approved (' + (counts.approved || 0) + ')</option><option value="rejected">Not approved (' + (counts.rejected || 0) + ')</option><option value="completed">Completed (' + (counts.completed || 0) + ')</option></select></div>';
+  const cards = filtered.map(row => {
+    const status = row.request_status || 'pending';
+    const details = String(row.details || '');
+    const market = (details.match(/(?:^|\\n)Target market: ([^\\n]+)/) || [])[1];
+    const goal = (details.match(/(?:^|\\n)Campaign goal: ([^\\n]+)/) || [])[1];
+    const brief = details.replace(/\\n\\n(?:Target market|Campaign goal): [^\\n]+/g, '').trim();
+    const stages = ['pending','approved','completed'];
+    const stageIndex = status === 'rejected' ? -1 : stages.indexOf(status);
+    const progress = status === 'rejected' ? 0 : status === 'completed' ? 100 : status === 'approved' ? 66 : 33;
+    return '<article class="my-company-item" style="border:1px solid #e7e7f3;border-radius:14px;padding:16px;margin:10px 0"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(String(row.service_code || '').replaceAll('_',' ')) + '</strong><span class="my-company-status" style="color:' + (statusColor[status] || '#555') + '">' + safe(statusLabel[status] || status) + '</span></div><p style="white-space:pre-wrap">' + safe(brief) + '</p>' + (market ? '<p><strong>Target market:</strong> ' + safe(market) + '</p>' : '') + (goal ? '<p><strong>Campaign goal:</strong> ' + safe(goal) + '</p>' : '') + '<div style="height:7px;background:#ececf5;border-radius:9px;overflow:hidden;margin:12px 0"><div style="height:100%;width:' + progress + '%;background:linear-gradient(90deg,#7565e8,#4e42b7);border-radius:9px"></div></div><p><strong>Request #</strong> ' + safe(String(row.id).slice(0,8).toUpperCase()) + ' · <strong>Submitted:</strong> ' + safe(row.created_at ? new Date(row.created_at).toLocaleDateString() : '—') + '</p><p><strong>Quotation:</strong> ' + (row.quoted_amount_usd == null ? 'Awaiting KAVESO review' : safe(row.quoted_amount_usd) + ' USD') + ' · <strong>Payment:</strong> ' + safe(row.payment_status || 'unpaid') + '</p><p class="muted">' + (status === 'pending' ? 'The KAVESO team is reviewing your request.' : status === 'approved' ? 'Your request has been approved. Check the quotation and payment status with the KAVESO team.' : status === 'completed' ? 'This service request has been marked completed.' : 'The team has not approved this request. Contact KAVESO for clarification.') + '</p></article>';
+  }).join('');
+  target.innerHTML = filterBar + (cards || '<p class="my-company-empty">' + ((rows || []).length ? 'No requests match your search or status filter.' : 'No service requests yet. Submit a request from Growth Studio to see it here.') + '</p>');
+  const search = $('#myPromotionSearch'), filter = $('#myPromotionFilter');
+  if (search) search.addEventListener('input', () => { myPromotionSearch = search.value.trim().toLowerCase(); renderMyPromotionRequests(rows); });
+  if (filter) { filter.value = myPromotionFilter; filter.addEventListener('change', () => { myPromotionFilter = filter.value; renderMyPromotionRequests(rows); }); }
+}
+
 async function loadPromotionDashboard() {
   const ownTarget = $('#myPromotionRequests');
   const ownerTarget = $('#ownerPromotionRequests');
@@ -363,9 +395,8 @@ async function loadPromotionDashboard() {
     .select('id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
     .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
   if (ownTarget) {
-    ownTarget.innerHTML = ownError
-      ? '<p class="my-company-empty">Requests are not available yet. Apply the revenue-channels database migration.</p>'
-      : (ownRows || []).map(row => '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p><strong>Request #</strong>' + safe(String(row.id).slice(0,8).toUpperCase()) + ' · <strong>Submitted:</strong> ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><p><strong>Quote:</strong> ' + (row.quoted_amount_usd == null ? 'Awaiting KAVESO review' : safe(row.quoted_amount_usd) + ' USD') + ' · <strong>Payment:</strong> ' + safe(row.payment_status) + '</p><p class="muted">Your request status and quotation will be updated here after review by the KAVESO team.</p></article>').join('') || '<p class="my-company-empty">No service requests yet.</p>';
+    if (ownError) ownTarget.innerHTML = '<p class="my-company-empty">Could not load your service requests: ' + safe(ownError.message) + '</p>';
+    else renderMyPromotionRequests(ownRows || []);
   }
   const { data: ownerRow } = await supabase.from('kaveso_app_owner')
     .select('owner_user_id').eq('singleton', true).maybeSingle();
