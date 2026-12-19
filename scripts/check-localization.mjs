@@ -143,6 +143,14 @@ assert.ok(ownerMigration.includes('create policy "KAVESO owner can update compan
 assert.ok(ownerMigration.includes('new.verification_status is distinct from old.verification_status') && ownerMigration.includes('and not public.is_kaveso_app_owner()'), 'Company review trigger must permit verification changes only for the registered KAVESO owner');
 assert.ok(backend.includes('card.dataset.reviewOwner === currentUser.id') && backend.includes('You cannot review or verify your own company profile'), 'The owner review interface must prevent self-verification');
 
+
+assert.ok(baseSchema.includes('create policy "Profiles view own"') && baseSchema.includes('create policy "Profiles insert own"') && baseSchema.includes('create policy "Profiles update own"'), 'Profile reads, inserts and updates must have dedicated authenticated-user policies');
+assert.ok(baseSchema.includes('using (auth.uid() = id)') && baseSchema.includes('with check (auth.uid() = id)'), 'Profile policies must bind both existing and resulting rows to the authenticated user');
+assert.ok(baseSchema.includes('create policy "Public can view verified companies"') && baseSchema.includes('using (verification_status = \'verified\')'), 'Public company discovery must expose verified companies only');
+assert.ok(baseSchema.includes('create policy "Owners create companies"') && baseSchema.includes('with check (auth.uid() = owner_id)'), 'Company creation must bind ownership to the authenticated user');
+assert.ok(baseSchema.includes('create policy "Owners update companies"') && baseSchema.includes('using (auth.uid() = owner_id) with check (auth.uid() = owner_id)'), 'Company updates must preserve authenticated ownership');
+assert.ok(baseSchema.includes('create policy "Company owners manage products"') && baseSchema.includes('c.owner_id = auth.uid()'), 'Product management must be restricted to the owning company account');
+
 const inquirySecuritySql = baseSchema + companyManagementMigration;
 assert.ok(inquirySecuritySql.includes('create policy "Users view own inquiries"') && inquirySecuritySql.includes('using (auth.uid() = sender_id)'), 'Trade inquiry senders must be restricted to reading their own requests');
 assert.ok(inquirySecuritySql.includes('create policy "Company owners view received inquiries"') && inquirySecuritySql.includes('c.owner_id = auth.uid()'), 'Only the recipient company owner may read received trade inquiries');
