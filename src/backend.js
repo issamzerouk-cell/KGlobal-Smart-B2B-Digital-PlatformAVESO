@@ -486,6 +486,9 @@ async function loadPromotionDashboard() {
     return;
   }
   const promotionUserId = currentUser.id;
+  // Clear privileged owner data immediately; a new non-owner session must not inherit the previous owner's queue.
+  ownerPromotionRows = [];
+  if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
   try {
     const { data: ownRows, error: ownError } = await supabase.from('promotion_requests')
       .select('id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
@@ -502,7 +505,8 @@ async function loadPromotionDashboard() {
       if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner dashboard is temporarily unavailable. Please try again.</p>';
       return;
     }
-    if (!ownerRow || ownerRow.owner_user_id !== currentUser.id || !ownerTarget) return;
+    if (!ownerRow || ownerRow.owner_user_id !== promotionUserId || !ownerTarget) return;
+    ownerTarget.innerHTML = '<p class="my-company-empty">Loading owner requests…</p>';
     const { data: allRows, error } = await supabase.from('promotion_requests')
       .select('id,user_id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
       .order('created_at', { ascending: false }).limit(200);
