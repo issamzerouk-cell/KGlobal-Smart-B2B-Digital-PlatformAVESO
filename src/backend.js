@@ -621,12 +621,15 @@ window.addEventListener('kaveso-open-inquiry', async event => {
   const companyId = String(event.detail?.companyId || '');
   if (!companyId || !supabase) { say('Connect the KAVESO database before sending requests.'); return; }
   if (!currentUser) { say('Sign in to send a business inquiry.'); openAuth(); return; }
+  const inquiryUserId = currentUser.id;
   try {
     const { data: company, error } = await supabase.from('companies')
       .select('id,name,verification_status').eq('id', companyId).eq('verification_status', 'verified').maybeSingle();
+    if (currentUser?.id !== inquiryUserId) return;
     if (error || !company) { say('This company is not currently available as a verified KAVESO member.'); return; }
     const { data: ownCompany, error: ownError } = await supabase.from('companies')
-      .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
+      .select('id').eq('id', companyId).eq('owner_id', inquiryUserId).maybeSingle();
+    if (currentUser?.id !== inquiryUserId) return;
     if (ownError) { say('Could not validate the recipient company: ' + ownError.message); return; }
     if (ownCompany) { say('You cannot send a business inquiry to your own company.'); return; }
     activeInquiryCompanyId = company.id;
@@ -635,12 +638,14 @@ window.addEventListener('kaveso-open-inquiry', async event => {
     inquiryForm?.reset();
     if (inquiryDialog) inquiryDialog.style.display = 'flex';
   } catch {
+    if (currentUser?.id !== inquiryUserId) return;
     say('Connection interrupted. The company could not be validated for a business inquiry. Please try again.');
   }
 });
 inquiryForm?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!currentUser || !activeInquiryCompanyId || !supabase) { say('Sign in and select a verified company first.'); return; }
+  const senderUserId = currentUser.id;
   const submit = $('#tradeInquirySubmit');
   const feedback = $('#tradeInquiryFeedback');
   const subject = $('#tradeInquirySubject').value.trim();
@@ -649,8 +654,9 @@ inquiryForm?.addEventListener('submit', async event => {
   submit.disabled = true;
   feedback.textContent = 'Sending your business request…';
   try {
+    if (currentUser?.id !== senderUserId) { feedback.textContent = 'Your account changed. Sign in again before sending this request.'; return; }
     const { data, error } = await supabase.from('trade_inquiries').insert({
-      sender_id: currentUser.id, company_id: activeInquiryCompanyId,
+      sender_id: senderUserId, company_id: activeInquiryCompanyId,
       subject, message: inquiryMessage, status: 'new'
     }).select('id').single();
     if (error) { feedback.textContent = 'Could not send the request: ' + error.message; return; }
