@@ -71,6 +71,11 @@ async function readAuthReturn() {
     return;
   }
   if (recovery) {
+    if (!supabase) {
+      openAuth(); setAuthMode('signin');
+      say('Password recovery is not available because account services are not configured.');
+      return;
+    }
     if (params.has('code')) {
       const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(params.get('code'));
       if (exchangeError) {
