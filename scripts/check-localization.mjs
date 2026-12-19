@@ -193,7 +193,7 @@ assert.match(monetizationMigration, /alter table public\\.subscription_requests 
 assert.match(ownerSetupMigration, /alter table public\\.kaveso_app_owner enable row level security/i, 'Owner registry must explicitly enable RLS');
 assert.match(ownerSetupMigration, /alter table public\\.kaveso_app_owner force row level security/i, 'Owner registry must force RLS');
 assert.match(publicDirectorySeed, /alter table public\\.public_directory enable row level security/i, 'Public directory must explicitly enable RLS');
-assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger[\\s\\S]*?from public\\.public_directory from anon, authenticated/i, 'Public directory must remain read-only to client roles');
+assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger[\\s\\S]*?on public\\.public_directory from anon, authenticated/i, 'Public directory must remain read-only to client roles');
 
 assert.match(releaseReadinessSql, /relrowsecurity as row_level_security_enabled/i, 'Release readiness check must report RLS status');
 assert.match(releaseReadinessSql, /relforcerowsecurity as row_level_security_forced/i, 'Release readiness check must report forced RLS status');
