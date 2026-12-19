@@ -75,3 +75,6 @@ assert.match(backend, /\[data-save-plan-price\][\s\S]*?try \{[\s\S]*?\.from\('su
 
 assert.match(backend, /kaveso-open-inquiry'[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?Connection interrupted\. The company could not be validated/i, 'Opening a trade inquiry must handle rejected company validation requests');
 assert.match(backend, /tradeInquiryForm|inquiryForm\?\.addEventListener\('submit'[\s\S]*?try \{[\s\S]*?\.from\('trade_inquiries'\)[\s\S]*?Connection interrupted\. The request was not confirmed as sent[\s\S]*?finally \{[\s\S]*?submit\.disabled = false/i, 'Trade inquiry submission must recover from network errors and re-enable its submit button');
+
+assert.match(backend, /promotionRequestForm[\s\S]*?try \{[\s\S]*?\.from\('promotion_requests'\)\.insert[\s\S]*?The service request was not confirmed as received[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Promotion request submission must handle network errors and re-enable the submit button');
+assert.match(backend, /\[data-save-promotion\][\s\S]*?try \{[\s\S]*?\.from\('promotion_requests'\)\.update[\s\S]*?The promotion request update was not confirmed[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Owner promotion updates must handle network errors and re-enable the action button');
