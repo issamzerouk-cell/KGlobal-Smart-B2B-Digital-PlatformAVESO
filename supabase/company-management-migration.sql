@@ -1,6 +1,13 @@
 -- Apply in Supabase SQL Editor to secure company profile management and privacy.
 -- Safe to re-run.
 
+-- Explicitly enable row-level security even on databases created before the
+-- current schema.sql. Policies do not protect rows while RLS is disabled.
+alter table public.profiles enable row level security;
+alter table public.companies enable row level security;
+alter table public.products enable row level security;
+alter table public.trade_inquiries enable row level security;
+
 -- Public visitors can discover verified businesses only.
 drop policy if exists "Public can view companies" on public.companies;
 drop policy if exists "Public can view verified companies" on public.companies;
