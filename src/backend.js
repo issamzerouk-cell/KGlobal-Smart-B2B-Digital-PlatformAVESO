@@ -1070,6 +1070,7 @@ if (!configured) {
   });
   $('#passwordResetForm')?.addEventListener('submit', async event => {
     event.preventDefault();
+    if (!supabase) return say('Password recovery is not configured. Please try again later.');
     const password = $('#newResetPassword')?.value || '';
     const confirm = $('#confirmResetPassword')?.value || '';
     if (password.length < 8) return say('Use at least 8 characters for your new password.');
@@ -1078,19 +1079,27 @@ if (!configured) {
     const submit = $('#passwordResetForm button[type="submit"]');
     if (submit) submit.disabled = true;
     say('Updating your password securely…');
-    const { error } = await supabase.auth.updateUser({ password });
-    if (submit) submit.disabled = false;
-    if (error) return say('Could not update password: ' + error.message);
-    recoveryRequested = false;
-    $('#passwordResetForm').hidden = true;
-    if (signInForm) signInForm.hidden = false;
-    $('#newResetPassword').value = '';
-    $('#confirmResetPassword').value = '';
-    await supabase.auth.signOut();
-    showSession(null);
-    openAuth();
-    say('Your password has been changed successfully. Sign in using your new password.');
-    if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) return say('Could not update password: ' + error.message);
+      recoveryRequested = false;
+      $('#passwordResetForm').hidden = true;
+      if (signInForm) signInForm.hidden = false;
+      $('#newResetPassword').value = '';
+      $('#confirmResetPassword').value = '';
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) say('Your password was changed, but sign-out could not be confirmed. Close this session and sign in again.');
+      else {
+        showSession(null);
+        openAuth();
+        say('Your password has been changed successfully. Sign in using your new password.');
+      }
+      if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+    } catch {
+      say('Connection interrupted. The password change was not confirmed. Try signing in with the new password before submitting another reset.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
   });
   // Live validation feedback for the registration form.
   function paintField(input, status, state, text) {
@@ -1143,11 +1152,20 @@ if (!configured) {
 
   $('#showSignIn')?.addEventListener('click', () => { setAuthMode('signin'); say(''); });
   $('#resendConfirmationBtn')?.addEventListener('click', async () => {
+    if (!supabase) return say('Email confirmation is not configured.');
     const email = $('#signInEmail')?.value.trim();
     if (!email) return say('Enter your email address first, then choose resend confirmation.');
-    say('Sending a new confirmation email…');
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/?auth=confirmed' } });
-    say(error ? 'Could not resend confirmation: ' + error.message : 'A new confirmation email has been sent. Open the latest message and use its confirmation link.');
+    const button = $('#resendConfirmationBtn');
+    if (button) button.disabled = true;
+    try {
+      say('Sending a new confirmation email…');
+      const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/?auth=confirmed' } });
+      say(error ? 'Could not resend confirmation: ' + error.message : 'A new confirmation email has been sent. Open the latest message and use its confirmation link.');
+    } catch {
+      say('Connection interrupted. The confirmation email request was not confirmed. Wait before retrying.');
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
 
   ['signInEmail','signInPassword'].forEach(id => document.getElementById(id)?.addEventListener('input', clearSignInFieldErrors));
