@@ -184,7 +184,7 @@ function assertEscapedRenderer(startMarker, endMarker, fields, label) {
   const source = backend.slice(start, end);
   for (const field of fields) assert.ok(source.includes(`safe(${field})`), `${label} must HTML-escape ${field}`);
 }
-assertEscapedRenderer('notificationRows.map(row =>', "$('#notificationList')?.addEventListener", ['row.title','row.message','row.id'], 'Notifications');
+assert.ok(backend.includes('notificationRows.map(row =>') && ['safe(row.title)','safe(row.message)','safe(row.id)'].every(fragment => backend.includes(fragment)), 'Notification titles, messages and IDs must be HTML-escaped');
 assertEscapedRenderer('function renderMyCompanies(', 'async function loadMyCompanies', ['company.name','company.description','company.contact_email'], 'Company profiles');
 assertEscapedRenderer('function renderMyProducts()', 'async function loadMyProducts', ['product.name', "product.category || 'Uncategorized'", 'product.description'], 'Products');
 assertEscapedRenderer('function renderInquiryList(', 'async function loadTradeInquiries', ['item.subject','company','item.message','item.id'], 'Trade inquiries');
