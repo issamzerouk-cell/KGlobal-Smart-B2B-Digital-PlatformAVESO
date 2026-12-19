@@ -166,7 +166,7 @@ assert.match(ownerMigration, /drop trigger if exists protect_company_review_fiel
 
 assert.ok(ownerMigration.includes('create policy "KAVESO owner can update company review status"') && ownerMigration.includes('for update\nto authenticated\nusing (public.is_kaveso_app_owner())\nwith check (public.is_kaveso_app_owner());'), 'Only the registered KAVESO owner may update company review status');
 assert.ok(ownerMigration.includes('new.verification_status is distinct from old.verification_status') && ownerMigration.includes('and not public.is_kaveso_app_owner()'), 'Company review trigger must permit verification changes only for the registered KAVESO owner');
-assert.ok(backend.includes('card.dataset.reviewOwner === currentUser.id') && backend.includes('You cannot review or verify your own company profile'), 'The owner review interface must prevent self-verification');
+assert.ok(backend.includes('card.dataset.reviewOwner === reviewActorId') && backend.includes('You cannot review or verify your own company profile'), 'The owner review interface must prevent self-verification using the captured owner account');
 
 
 assert.ok(baseSchema.includes('create policy "Profiles view own"') && baseSchema.includes('create policy "Profiles insert own"') && baseSchema.includes('create policy "Profiles update own"'), 'Profile reads, inserts and updates must have dedicated authenticated-user policies');
