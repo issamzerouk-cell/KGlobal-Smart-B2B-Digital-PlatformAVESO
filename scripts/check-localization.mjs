@@ -292,3 +292,27 @@ assert.match(backend, /if \(accountBtn && currentUser\?\.id === user\.id && meta
 assert.match(backend, /if \(accountBtn && currentUser\?\.id === user\.id\) accountBtn\.textContent = displayName/, 'Account button must update to the saved profile name when available');
 
 assert.match(auditMigration, /create or replace function public\.log_kaveso_company_review_change\(\)[\s\S]*?return new;\s*\$\$;/, 'Owner audit trigger function must use a correctly closed PostgreSQL dollar-quoted body');
+
+// Every checked-in SQL file must keep PostgreSQL dollar-quoted function bodies balanced.
+// This catches malformed function terminators before a migration is ever applied.
+const sqlFiles = [
+  '../supabase/schema.sql',
+  '../supabase/company-management-migration.sql',
+  '../supabase/dual-currency-payments-migration.sql',
+  '../supabase/monetization-plans-migration.sql',
+  '../supabase/revenue-channels-migration.sql',
+  '../supabase/public-directory-seed.sql',
+  '../supabase/migrations/20261219_company_review_admin.sql',
+  '../supabase/migrations/20261219_kaveso_notifications.sql',
+  '../supabase/migrations/20261219_owner_audit_log.sql',
+  '../supabase/operations/check_release_readiness.sql',
+  '../supabase/operations/link_kaveso_owner.sql'
+];
+for (const path of sqlFiles) {
+  const sql = readFileSync(new URL(path, import.meta.url), 'utf8');
+  const dollarQuoteCount = (sql.match(/\\$\\$/g) || []).length;
+  assert.equal(dollarQuoteCount % 2, 0, `Unbalanced PostgreSQL dollar-quoted body in ${path}`);
+}
+assert.ok(auditMigration.includes('revoke all on table public.kaveso_owner_audit_log from anon, authenticated;'), 'Clients must not write directly to the owner audit log');
+assert.ok(auditMigration.includes('revoke all on function public.log_kaveso_company_review_change() from public;'), 'Owner audit trigger function must remain trigger-only');
+
