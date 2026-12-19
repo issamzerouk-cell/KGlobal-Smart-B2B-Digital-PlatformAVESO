@@ -135,11 +135,14 @@ async function loadNotifications() {
   const badge = $('#notificationUnreadCount');
   if (!panel || !list || !badge || !supabase || !currentUser) return;
   badge.hidden = false;
+  const recipientUserId = currentUser.id;
   try {
     const { data, error } = await supabase.from('kaveso_notifications')
       .select('id,type,title,message,related_table,related_id,is_read,created_at')
-      .eq('recipient_user_id', currentUser.id)
+      .eq('recipient_user_id', recipientUserId)
       .order('created_at', { ascending: false }).limit(50);
+    // A response for a previous account must never overwrite the current account's panel.
+    if (currentUser?.id !== recipientUserId) return;
     if (error) {
       list.textContent = 'Notifications are temporarily unavailable. Check the connection and try again.';
       badge.textContent = '!';
@@ -151,6 +154,7 @@ async function loadNotifications() {
     badge.style.display = unread ? 'inline-grid' : 'none';
     list.innerHTML = notificationRows.map(row => '<article class="my-company-item" style="' + (row.is_read ? 'opacity:.72' : 'border-left:4px solid #8174ff') + '"><div class="my-company-top"><strong>' + safe(row.title) + '</strong><span class="my-company-status">' + (row.is_read ? 'Read' : 'New') + '</span></div><p>' + safe(row.message) + '</p><p class="muted">' + safe(formatDate(row.created_at, true)) + '</p>' + (!row.is_read ? '<button type="button" data-notification-read="' + safe(row.id) + '">Mark as read</button>' : '') + '</article>').join('') || '<p class="my-company-empty">You have no notifications yet.</p>';
   } catch {
+    if (currentUser?.id !== recipientUserId) return;
     list.textContent = 'Notifications could not be loaded because the connection was interrupted. Please try again.';
     badge.textContent = '!';
   }
