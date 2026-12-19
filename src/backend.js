@@ -1053,6 +1053,7 @@ if (!configured) {
 
   $('#showSignUp')?.addEventListener('click', () => { setAuthMode('signup'); say(''); });
   $('#forgotPasswordBtn')?.addEventListener('click', async () => {
+    if (!supabase) return say('Password recovery is not configured. Please try again later.');
     const emailInput = $('#signInEmail');
     const email = (emailInput?.value || '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -1060,13 +1061,21 @@ if (!configured) {
       emailInput?.focus();
       return;
     }
-    say('Sending a secure password-reset link…');
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/?auth=recovery'
-    });
-    say(error
-      ? 'Could not send the reset email: ' + error.message
-      : 'If an account exists for this address, a password-reset link has been sent. Check your inbox and spam folder.');
+    const button = $('#forgotPasswordBtn');
+    if (button) button.disabled = true;
+    try {
+      say('Sending a secure password-reset link…');
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/?auth=recovery'
+      });
+      say(error
+        ? 'Could not send the reset email: ' + error.message
+        : 'If an account exists for this address, a password-reset link has been sent. Check your inbox and spam folder.');
+    } catch {
+      say('Connection interrupted. The password-reset email request was not confirmed. Wait before retrying.');
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
   $('#passwordResetForm')?.addEventListener('submit', async event => {
     event.preventDefault();
