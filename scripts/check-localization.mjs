@@ -147,3 +147,6 @@ for (const [label, sql] of [['base schema', baseSchema], ['company management mi
   assert.match(sql, /grant insert, update, delete on public\.companies, public\.products to authenticated/i, `${label} must restrict company/product writes to authenticated users`);
   assert.match(sql, /grant select, insert, update on public\.trade_inquiries to authenticated/i, `${label} must grant only required inquiry actions`);
 }
+
+assert.match(backend, /placeholder="USD plan price"/, 'Owner pricing input must not label multi-year plan prices as annual');
+assert.ok(!backend.includes('Enter a valid annual USD price'), 'Owner pricing validation must not describe every plan as annual');
