@@ -369,9 +369,9 @@ function renderMyPromotionRequests(rows) {
   const cards = filtered.map(row => {
     const status = row.request_status || 'pending';
     const details = String(row.details || '');
-    const market = (details.match(/(?:^|\\n)Target market: ([^\\n]+)/) || [])[1];
-    const goal = (details.match(/(?:^|\\n)Campaign goal: ([^\\n]+)/) || [])[1];
-    const brief = details.replace(/\\n\\n(?:Target market|Campaign goal): [^\\n]+/g, '').trim();
+    const market = (details.match(/(?:^|\n)Target market: ([^\n]+)/) || [])[1];
+    const goal = (details.match(/(?:^|\n)Campaign goal: ([^\n]+)/) || [])[1];
+    const brief = details.replace(/\n\n(?:Target market|Campaign goal): [^\n]+/g, '').trim();
     const stages = ['pending','approved','completed'];
     const stageIndex = status === 'rejected' ? -1 : stages.indexOf(status);
     const progress = status === 'rejected' ? 0 : status === 'completed' ? 100 : status === 'approved' ? 66 : 33;
@@ -554,7 +554,7 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
   if (!currentUser) { openAuth(); say('Sign in to request a commercial service.'); return; }
   if (!supabase) { $('#promotionFeedback').textContent = 'The service request database is not connected.'; return; }
   const button = $('#promotionSubmit'), feedback = $('#promotionFeedback');
-  const campaignMarket = $('#promotionTargetMarket')?.value.trim() || '';\n  const campaignGoal = $('#promotionCampaignGoal')?.value || '';\n  const briefParts = [$('#promotionDetails').value.trim(), campaignMarket ? 'Target market: ' + campaignMarket : '', campaignGoal ? 'Campaign goal: ' + campaignGoal : ''].filter(Boolean);\n  const payload = { user_id: currentUser.id, service_code: $('#promotionService').value, company_name: $('#promotionCompany').value.trim(), details: briefParts.join('\\n\\n') };
+  const campaignMarket = $('#promotionTargetMarket')?.value.trim() || '';\n  const campaignGoal = $('#promotionCampaignGoal')?.value || '';\n  const briefParts = [$('#promotionDetails').value.trim(), campaignMarket ? 'Target market: ' + campaignMarket : '', campaignGoal ? 'Campaign goal: ' + campaignGoal : ''].filter(Boolean);\n  const payload = { user_id: currentUser.id, service_code: $('#promotionService').value, company_name: $('#promotionCompany').value.trim(), details: briefParts.join('\n\n') };
   if (payload.company_name.length < 2 || payload.details.length < 5) { feedback.textContent = 'Please provide a company name and service details.'; return; }
   button.disabled = true; feedback.textContent = 'Sending your request…';
   const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
