@@ -1297,15 +1297,14 @@ if (!configured) {
   });
   productForm?.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!currentUser) { openAuth(); return; }
+    if (!currentUser || !supabase) { openAuth(); return; }
+    const submit = $('#productSubmit');
+    const feedback = $('#productMessage');
     const companyId = $('#productCompany').value;
-    const { data: ownedCompany, error: ownerError } = await supabase.from('companies')
-      .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
-    if (ownerError || !ownedCompany) { $('#productMessage').textContent = 'Choose one of your own company profiles.'; return; }
     const rawPrice = $('#productPrice').value.trim();
     const price = rawPrice === '' ? null : Number(rawPrice);
     if (price !== null && (!Number.isFinite(price) || price < 0)) {
-      $('#productMessage').textContent = 'Enter a valid non-negative price, or leave it blank.';
+      feedback.textContent = 'Enter a valid non-negative price, or leave it blank.';
       return;
     }
     const payload = {
@@ -1316,23 +1315,32 @@ if (!configured) {
       price,
       currency: price === null ? null : $('#productCurrency').value
     };
-    const submit = $('#productSubmit');
-    const feedback = $('#productMessage');
     submit.disabled = true;
     feedback.textContent = editingProductId ? 'Saving product changes…' : 'Adding product…';
-    const result = editingProductId
-      ? await supabase.from('products').update(payload).eq('id', editingProductId).select('id').maybeSingle()
-      : await supabase.from('products').insert(payload).select('id').single();
-    submit.disabled = false;
-    if (result.error || !result.data) {
-      feedback.textContent = 'Could not save the product: ' + (result.error?.message || 'No saved record was confirmed.');
-      return;
+    try {
+      const { data: ownedCompany, error: ownerError } = await supabase.from('companies')
+        .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
+      if (ownerError || !ownedCompany) {
+        feedback.textContent = 'Choose one of your own company profiles. ' + (ownerError?.message || '');
+        return;
+      }
+      const result = editingProductId
+        ? await supabase.from('products').update(payload).eq('id', editingProductId).select('id').maybeSingle()
+        : await supabase.from('products').insert(payload).select('id').single();
+      if (result.error || !result.data) {
+        feedback.textContent = 'Could not save the product: ' + (result.error?.message || 'No saved record was confirmed.');
+        return;
+      }
+      feedback.textContent = editingProductId ? 'Product updated successfully.' : 'Product added successfully.';
+      editingProductId = null;
+      productForm.reset();
+      await loadMyProducts();
+      setTimeout(() => { if (productDialog) productDialog.style.display = 'none'; }, 700);
+    } catch {
+      feedback.textContent = 'Connection interrupted. The product change was not confirmed as saved. Please check your product list before retrying.';
+    } finally {
+      submit.disabled = false;
     }
-    feedback.textContent = editingProductId ? 'Product updated successfully.' : 'Product added successfully.';
-    editingProductId = null;
-    productForm.reset();
-    await loadMyProducts();
-    setTimeout(() => { if (productDialog) productDialog.style.display = 'none'; }, 700);
   });
 
   $('#companyCancel')?.addEventListener('click', () => {
