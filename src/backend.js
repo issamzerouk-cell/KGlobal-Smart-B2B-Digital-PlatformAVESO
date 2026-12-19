@@ -551,9 +551,10 @@ $('#ownerCompanyReviewList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-review-status]');
   const card = button?.closest('[data-review-company]');
   if (!button || !card || !currentUser || !supabase) return;
+  const reviewActorId = currentUser.id;
   const nextStatus = button.dataset.reviewStatus;
   if (!['pending','verified','rejected'].includes(nextStatus)) return;
-  if (card.dataset.reviewOwner === currentUser.id) {
+  if (card.dataset.reviewOwner === reviewActorId) {
     say('You cannot review or verify your own company profile.');
     return;
   }
@@ -563,6 +564,7 @@ $('#ownerCompanyReviewList')?.addEventListener('click', async event => {
     const { data, error } = await supabase.from('companies')
       .update({ verification_status: nextStatus }).eq('id', companyId)
       .select('id,verification_status').maybeSingle();
+    if (currentUser?.id !== reviewActorId) return;
     if (error || !data) {
       say('Company review was not saved. Apply the company-review SQL migration first. ' + (error?.message || 'No updated record was returned.'));
       return;
@@ -571,6 +573,7 @@ $('#ownerCompanyReviewList')?.addEventListener('click', async event => {
     await loadOwnerCompanyReviews();
     await loadCompanies();
   } catch {
+    if (currentUser?.id !== reviewActorId) return;
     say('Connection interrupted. The company review could not be saved. Please refresh the review queue and try again.');
   } finally {
     button.disabled = false;
@@ -580,6 +583,7 @@ $('#ownerCompanyReviewList')?.addEventListener('click', async event => {
 $('#ownerPricingList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-save-plan-price]');
   if (!button || !currentUser || !supabase) return;
+  const pricingActorId = currentUser.id;
   const row = button.closest('[data-owner-plan]');
   const input = row?.querySelector('[data-owner-price]');
   const feedback = $('#ownerPricingMessage');
@@ -596,6 +600,7 @@ $('#ownerPricingList')?.addEventListener('click', async event => {
     const { data, error } = await supabase.from('subscription_plans')
       .update({ price_usd: price, billing_interval: ({ business: 'yearly', professional: 'two_years', enterprise: 'three_years' })[row.querySelector('[data-owner-price]')?.id.replace('owner-price-', '')] || 'yearly', updated_at: new Date().toISOString() })
       .eq('id', planId).select('id').maybeSingle();
+    if (currentUser?.id !== pricingActorId) return;
     if (error || !data) {
       if (feedback) feedback.textContent = 'Price was not changed: ' + (error?.message || 'The owner permission or database migration is not active.');
       return;
@@ -603,6 +608,7 @@ $('#ownerPricingList')?.addEventListener('click', async event => {
     if (feedback) feedback.textContent = 'Price updated successfully.';
     await loadPricingPlans();
   } catch {
+    if (currentUser?.id !== pricingActorId) return;
     if (feedback) feedback.textContent = 'Connection interrupted. The subscription price was not confirmed as saved. Please try again.';
   } finally {
     button.disabled = false;
