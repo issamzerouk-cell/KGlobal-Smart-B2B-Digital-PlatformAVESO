@@ -72,3 +72,6 @@ assert.match(backend, /async function loadPricingPlans\(\) \{[\s\S]*?try \{[\s\S
 
 assert.match(backend, /\[data-review-status\][\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?Connection interrupted\. The company review could not be saved[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Company review action must recover from rejected requests and always re-enable its button');
 assert.match(backend, /\[data-save-plan-price\][\s\S]*?try \{[\s\S]*?\.from\('subscription_plans'\)[\s\S]*?Connection interrupted\. The subscription price was not confirmed as saved[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Plan price update must recover from rejected requests and always re-enable its button');
+
+assert.match(backend, /kaveso-open-inquiry'[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?Connection interrupted\. The company could not be validated/i, 'Opening a trade inquiry must handle rejected company validation requests');
+assert.match(backend, /tradeInquiryForm|inquiryForm\?\.addEventListener\('submit'[\s\S]*?try \{[\s\S]*?\.from\('trade_inquiries'\)[\s\S]*?Connection interrupted\. The request was not confirmed as sent[\s\S]*?finally \{[\s\S]*?submit\.disabled = false/i, 'Trade inquiry submission must recover from network errors and re-enable its submit button');
