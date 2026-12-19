@@ -928,37 +928,47 @@ function renderDirectory() {
 }
 async function loadCompanies() {
   if (!supabase) { renderDirectory(); return; }
-  const { data: members, error: memberError } = await supabase.from('companies')
-    .select('id,name,description,industry,country,city,website,verification_status')
-    .order('created_at', { ascending: false }).limit(100);
-  if (memberError) console.warn('KAVESO member directory:', memberError.message);
-  liveCompanies = members || [];
+  try {
+    const { data: members, error: memberError } = await supabase.from('companies')
+      .select('id,name,description,industry,country,city,website,verification_status')
+      .order('created_at', { ascending: false }).limit(100);
+    if (memberError) console.warn('KAVESO member directory:', memberError.message);
+    liveCompanies = members || [];
 
-  // Optional database-backed public directory. If the migration has not been run yet,
-  // the bundled starter directory remains available and search still works.
-  const { data: directoryRows, error: directoryError } = await supabase.from('public_directory')
-    .select('id,name,description,industry,country,city,website,source_url,tags')
-    .eq('is_active', true).order('name').limit(1000);
-  if (!directoryError && directoryRows?.length) {
-    // Merge database listings with the bundled starter directory so curated
-    // shipping and international-trade entries remain searchable too.
-    const byName = new Map(PUBLIC_COMPANIES.map(company => [company.name.toLocaleLowerCase(), company]));
-    directoryRows.forEach(row => {
-      const key = String(row.name || '').toLocaleLowerCase();
-      if (key) byName.set(key, { ...byName.get(key), ...row, website: row.website || row.source_url || byName.get(key)?.website });
-    });
-    publicCompanies = [...byName.values()];
-  } else {
+    // Optional database-backed public directory. If the migration has not been run yet,
+    // the bundled starter directory remains available and search still works.
+    const { data: directoryRows, error: directoryError } = await supabase.from('public_directory')
+      .select('id,name,description,industry,country,city,website,source_url,tags')
+      .eq('is_active', true).order('name').limit(1000);
+    if (!directoryError && directoryRows?.length) {
+      // Merge database listings with the bundled starter directory so curated
+      // shipping and international-trade entries remain searchable too.
+      const byName = new Map(PUBLIC_COMPANIES.map(company => [company.name.toLocaleLowerCase(), company]));
+      directoryRows.forEach(row => {
+        const key = String(row.name || '').toLocaleLowerCase();
+        if (key) byName.set(key, { ...byName.get(key), ...row, website: row.website || row.source_url || byName.get(key)?.website });
+      });
+      publicCompanies = [...byName.values()];
+    } else {
+      publicCompanies = PUBLIC_COMPANIES;
+      if (directoryError) console.info('Using bundled public directory until public_directory migration is installed.');
+    }
+    const verifiedCompanies = liveCompanies.filter(company =>
+      ['verified', 'approved', 'active', 'published'].includes(String(company.verification_status || '').toLowerCase())
+    );
+    window.dispatchEvent(new CustomEvent('kaveso-directory-updated', {
+      detail: { publicCompanies, verifiedCompanies }
+    }));
+    renderDirectory();
+  } catch {
+    liveCompanies = [];
     publicCompanies = PUBLIC_COMPANIES;
-    if (directoryError) console.info('Using bundled public directory until public_directory migration is installed.');
+    window.dispatchEvent(new CustomEvent('kaveso-directory-updated', {
+      detail: { publicCompanies, verifiedCompanies: [] }
+    }));
+    renderDirectory();
+    say('Connection interrupted. Showing the available public directory; live company listings could not be refreshed.');
   }
-  const verifiedCompanies = liveCompanies.filter(company =>
-    ['verified', 'approved', 'active', 'published'].includes(String(company.verification_status || '').toLowerCase())
-  );
-  window.dispatchEvent(new CustomEvent('kaveso-directory-updated', {
-    detail: { publicCompanies, verifiedCompanies }
-  }));
-  renderDirectory();
 }
 // Render the bundled public directory immediately; do not wait for Supabase auth/network.
 renderDirectory();
