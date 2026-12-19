@@ -28,6 +28,7 @@ for (const table of ['profiles', 'companies', 'products', 'trade_inquiries']) {
   assert.ok(companyManagementMigration.includes(`alter table public.${table} enable row level security;`), `Company management migration must explicitly enable RLS on ${table}`);
 }
 assert.ok(companyManagementMigration.includes("to_regprocedure('public.is_kaveso_app_owner()')") && companyManagementMigration.includes("execute 'select public.is_kaveso_app_owner()' into is_app_owner;") && companyManagementMigration.includes('if not is_app_owner then'), 'Re-running company management migration must preserve owner-only verification authority when the owner helper exists');
+assert.equal((companyManagementMigration.match(/create trigger protect_company_review_fields\\n/g) || []).length, 1, 'Company management migration must create the review guard exactly once');
 assert.ok(companyManagementMigration.includes('drop trigger if exists protect_company_review_fields_trigger on public.companies;') && companyManagementMigration.includes('create trigger protect_company_review_fields\n'), 'Company management migration must replace both legacy and owner-review trigger names to avoid duplicate guards');
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
