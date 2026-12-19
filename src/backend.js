@@ -659,6 +659,7 @@ inquiryForm?.addEventListener('submit', async event => {
       sender_id: senderUserId, company_id: activeInquiryCompanyId,
       subject, message: inquiryMessage, status: 'new'
     }).select('id').single();
+    if (currentUser?.id !== senderUserId) return;
     if (error) { feedback.textContent = 'Could not send the request: ' + error.message; return; }
     if (!data?.id) { feedback.textContent = 'The database did not confirm the request. Please try again.'; return; }
     feedback.textContent = 'Your request was sent successfully.';
@@ -666,6 +667,7 @@ inquiryForm?.addEventListener('submit', async event => {
     await loadTradeInquiries();
     setTimeout(() => { if (inquiryDialog) inquiryDialog.style.display = 'none'; }, 1000);
   } catch {
+    if (currentUser?.id !== senderUserId) return;
     feedback.textContent = 'Connection interrupted. The request was not confirmed as sent. Please check your requests before retrying.';
   } finally {
     submit.disabled = false;
