@@ -1099,7 +1099,8 @@ function translateKavesoPage(code){
    rendered[attr]=translated;
   });
  });
- if(languageStatus)languageStatus.textContent=code==='en'?'English selected.':code==='ar'?'تم اختيار العربية.':code==='fr'?'Français sélectionné.':'Español seleccionado.';
+ const languageStatusLabels={en:'English selected.',ar:'تم اختيار العربية.',fr:'Français sélectionné.',es:'Idioma español seleccionado.',de:'Deutsch ausgewählt.',pt:'Português selecionado.',zh:'已选择简体中文。',tr:'Türkçe seçildi.',it:'Italiano selezionato.',ru:'Выбран русский язык.',ja:'日本語が選択されました。'};
+ if(languageStatus)languageStatus.textContent=languageStatusLabels[code]||languageStatusLabels.en;
  if(languageSelect&&languageSelect.value!==code)languageSelect.value=code;
  try{localStorage.setItem('kaveso-language',code);}catch(e){}
 }
