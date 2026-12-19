@@ -661,12 +661,17 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
   };
   if (payload.company_name.length < 2 || payload.details.length < 5) { feedback.textContent = 'Please provide a company name and service details.'; return; }
   button.disabled = true; feedback.textContent = 'Sending your request…';
-  const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
-  button.disabled = false;
-  if (error || !data?.id) { feedback.textContent = 'Could not submit request: ' + (error?.message || 'No saved request was confirmed. Apply the database migration first.'); return; }
-  feedback.textContent = 'Request received. KAVESO will review it and provide a quote. No payment has been taken.';
-  $('#promotionDetails').value = '';
-  await loadPromotionDashboard();
+  try {
+    const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
+    if (error || !data?.id) { feedback.textContent = 'Could not submit request: ' + (error?.message || 'No saved request was confirmed. Apply the database migration first.'); return; }
+    feedback.textContent = 'Request received. KAVESO will review it and provide a quote. No payment has been taken.';
+    $('#promotionDetails').value = '';
+    await loadPromotionDashboard();
+  } catch {
+    feedback.textContent = 'Connection interrupted. The service request was not confirmed as received. Check your requests before submitting again.';
+  } finally {
+    button.disabled = false;
+  }
 });
 $('#ownerPromotionFilter')?.addEventListener('change', () => { ownerPromotionPage = 0; renderOwnerPromotionRequests(); });
 $('#ownerPromotionSearch')?.addEventListener('input', () => { ownerPromotionPage = 0; renderOwnerPromotionRequests(); });
@@ -685,16 +690,21 @@ $('#ownerPromotionRequests')?.addEventListener('click', async event => {
   const quote = quoteRaw === '' ? null : Number(quoteRaw);
   if (!id || (quote !== null && (!Number.isFinite(quote) || quote < 0))) { say('Enter a valid non-negative USD quote.'); return; }
   button.disabled = true;
-  const { data, error } = await supabase.from('promotion_requests').update({
-    quoted_amount_usd: quote,
-    request_status: card.querySelector('[data-request-status]').value,
-    payment_status: card.querySelector('[data-payment-status]').value,
-    updated_at: new Date().toISOString()
-  }).eq('id', id).select('id').maybeSingle();
-  button.disabled = false;
-  if (error || !data) { say('Could not update request: ' + (error?.message || 'Owner permission or migration is missing.')); return; }
-  say('Commercial request updated.');
-  await loadPromotionDashboard();
+  try {
+    const { data, error } = await supabase.from('promotion_requests').update({
+      quoted_amount_usd: quote,
+      request_status: card.querySelector('[data-request-status]').value,
+      payment_status: card.querySelector('[data-payment-status]').value,
+      updated_at: new Date().toISOString()
+    }).eq('id', id).select('id').maybeSingle();
+    if (error || !data) { say('Could not update request: ' + (error?.message || 'Owner permission or migration is missing.')); return; }
+    say('Commercial request updated.');
+    await loadPromotionDashboard();
+  } catch {
+    say('Connection interrupted. The promotion request update was not confirmed. Refresh the dashboard before retrying.');
+  } finally {
+    button.disabled = false;
+  }
 });
 
 let editingCompanyId = null;
