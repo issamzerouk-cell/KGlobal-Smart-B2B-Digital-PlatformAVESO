@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../.github/workflows/build.yml', import.meta.url), 'utf8');
+assert.match(workflow, /actions\/checkout@v5/, 'Checkout action must use a Node.js 24-compatible release');
+assert.match(workflow, /actions\/setup-node@v6/, 'Setup Node action must use a Node.js 24-compatible release');
 const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
 const ownerMigration = readFileSync(new URL('../supabase/migrations/20261219_company_review_admin.sql', import.meta.url), 'utf8');
 const notificationMigration = readFileSync(new URL('../supabase/migrations/20261219_kaveso_notifications.sql', import.meta.url), 'utf8');
