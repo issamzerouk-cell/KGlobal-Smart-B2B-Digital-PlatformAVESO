@@ -280,7 +280,8 @@ async function loadPricingPlans() {
     if (!panel || !list || !currentUser) return;
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
       .select('owner_user_id').eq('singleton', true).maybeSingle();
-    if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
+    if (currentUser?.id !== reviewUserId) return;
+    if (ownerError || !ownerRow || ownerRow.owner_user_id !== reviewUserId) return;
     panel.hidden = false;
     const editable = (plans || []).filter(plan => ['business','professional','enterprise'].includes(plan.plan_code));
     list.innerHTML = editable.map(plan => `
@@ -383,6 +384,7 @@ async function loadOwnerCompanyReviews() {
   const panel = $('#ownerCompanyReviewPanel');
   const list = $('#ownerCompanyReviewList');
   if (!panel || !list || !supabase || !currentUser) return;
+  const reviewUserId = currentUser.id;
   panel.hidden = true;
   try {
     const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
@@ -402,6 +404,7 @@ async function loadOwnerCompanyReviews() {
     renderOwnerCompanyReviewQueue();
     await loadOwnerAuditLog();
   } catch {
+    if (currentUser?.id !== reviewUserId) return;
     if (panel.hidden) {
       say('Connection interrupted. KAVESO owner permissions could not be checked. Please try again.');
       return;
@@ -489,6 +492,7 @@ async function loadPromotionDashboard() {
     const { data: allRows, error } = await supabase.from('promotion_requests')
       .select('id,user_id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
       .order('created_at', { ascending: false }).limit(200);
+    if (currentUser?.id !== reviewUserId) return;
     if (error) {
       ownerTarget.innerHTML = '<p class="my-company-empty">Could not load requests: ' + safe(error.message) + '</p>';
       return;
