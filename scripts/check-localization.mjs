@@ -13,6 +13,8 @@ const releaseReadinessSql = readFileSync(new URL('../supabase/operations/check_r
 const monetizationMigration = readFileSync(new URL('../supabase/monetization-plans-migration.sql', import.meta.url), 'utf8');
 const revenueMigration = readFileSync(new URL('../supabase/revenue-channels-migration.sql', import.meta.url), 'utf8');
 const revenueSetupGuide = readFileSync(new URL('../supabase/REVENUE_SETUP.md', import.meta.url), 'utf8');
+const baseSchema = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
+const companyManagementMigration = readFileSync(new URL('../supabase/company-management-migration.sql', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
@@ -135,3 +137,10 @@ assert.match(revenueMigration, /revoke all on public\.promotion_requests from an
 
 assert.match(revenueSetupGuide, /operations\/link_kaveso_owner\.sql/i, 'Revenue setup guide must use the guarded canonical owner-link operation');
 assert.match(revenueSetupGuide, /refuses to replace a different owner automatically/i, 'Revenue setup guide must explain the existing-owner safety check');
+
+for (const [label, sql] of [['base schema', baseSchema], ['company management migration', companyManagementMigration]]) {
+  assert.match(sql, /revoke all on public\.profiles, public\.companies, public\.products, public\.trade_inquiries from anon, authenticated/i, `${label} must revoke inherited client grants on core tables`);
+  assert.match(sql, /grant select on public\.companies, public\.products to anon, authenticated/i, `${label} must allow public discovery reads only`);
+  assert.match(sql, /grant insert, update, delete on public\.companies, public\.products to authenticated/i, `${label} must restrict company/product writes to authenticated users`);
+  assert.match(sql, /grant select, insert, update on public\.trade_inquiries to authenticated/i, `${label} must grant only required inquiry actions`);
+}
