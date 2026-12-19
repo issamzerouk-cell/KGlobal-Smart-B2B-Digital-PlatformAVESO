@@ -924,6 +924,15 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
       <section class="my-company-section" id="ownerCompanyReviewPanel" hidden aria-labelledby="ownerCompanyReviewHeading">
         <div class="my-company-heading"><h3 id="ownerCompanyReviewHeading">Company verification queue</h3><span>Owner-only · review before public listing</span></div>
         <p class="muted">Review submitted business profiles. Only the designated KAVESO owner can approve or reject a company; owners cannot verify their own listings.</p>
+        <div id="ownerCompanyReviewSummary" class="muted" aria-live="polite">Loading review totals…</div>
+        <div id="ownerCompanyReviewFilters" class="my-company-actions" role="group" aria-label="Filter company verification status">
+          <button type="button" data-review-filter="all" aria-pressed="true">All companies</button>
+          <button type="button" data-review-filter="pending" aria-pressed="false">Pending</button>
+          <button type="button" data-review-filter="verified" aria-pressed="false">Verified</button>
+          <button type="button" data-review-filter="rejected" aria-pressed="false">Rejected</button>
+        </div>
+        <label for="ownerCompanyReviewSearch" class="muted">Search by company, sector, country, city or email</label>
+        <input id="ownerCompanyReviewSearch" type="search" placeholder="Search company records…" autocomplete="off" style="width:100%;max-width:520px;padding:11px 13px;border:1px solid #dfe3ee;border-radius:10px;margin:8px 0 14px">
         <div id="ownerCompanyReviewList" class="my-company-list" aria-live="polite"><p class="my-company-empty">Loading company review queue…</p></div>
       </section>
     </section>
