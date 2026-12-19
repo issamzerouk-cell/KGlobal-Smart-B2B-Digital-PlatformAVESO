@@ -146,6 +146,11 @@ assert.match(backend, /card\\.dataset\\.reviewOwner === currentUser\\.id[\\s\\S]
 assert.match(publicDirectorySeed, /grant select on public\.public_directory to anon, authenticated/i, 'Public directory must grant read access to anonymous and authenticated visitors');
 assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger\s+on public\.public_directory from anon, authenticated/i, 'Public directory must remain read-only for client roles');
 
+assert.match(ownerSetupMigration, /create policy "KAVESO owner updates subscription plans"[\\s\\S]*?for update to authenticated[\\s\\S]*?owner_user_id = auth\\.uid\\(\\)/i, 'Only the registered KAVESO owner may update subscription plans');
+assert.match(ownerSetupMigration, /grant update \\(price_usd,billing_interval,is_active,updated_at\\)\\s+on public\\.subscription_plans to authenticated/i, 'Subscription plan updates must be restricted to approved pricing and availability columns');
+assert.match(ownerSetupMigration, /create policy "KAVESO owner updates Pi exchange setting"[\\s\\S]*?for update to authenticated[\\s\\S]*?owner_user_id = auth\\.uid\\(\\)/i, 'Only the registered KAVESO owner may update the Pi exchange setting');
+assert.match(ownerSetupMigration, /grant update \\(usd_per_pi,rate_source,rate_reference,effective_at,updated_at,is_active\\)\\s+on public\\.payment_exchange_settings to authenticated/i, 'Pi exchange updates must be restricted to the approved rate-setting columns');
+
 for (const table of ['profiles','companies','products','trade_inquiries','promotion_requests','subscription_plans','subscription_requests','payment_exchange_settings','kaveso_app_owner','kaveso_notifications','kaveso_owner_audit_log','public_directory']) {
   assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
 }
