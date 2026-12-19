@@ -357,21 +357,29 @@ async function loadOwnerCompanyReviews() {
   const list = $('#ownerCompanyReviewList');
   if (!panel || !list || !supabase || !currentUser) return;
   panel.hidden = true;
-  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
-    .select('owner_user_id').eq('singleton', true).maybeSingle();
-  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
-  panel.hidden = false;
-  list.innerHTML = '<p class="my-company-empty">Loading company verification queue…</p>';
-  const { data: rows, error } = await supabase.from('companies')
-    .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
-    .order('created_at', { ascending: false }).limit(200);
-  if (error) {
-    list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Details: ' + safe(error.message) + '</p>';
-    return;
+  try {
+    const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+      .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
+    panel.hidden = false;
+    list.innerHTML = '<p class="my-company-empty">Loading company verification queue…</p>';
+    const { data: rows, error } = await supabase.from('companies')
+      .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
+      .order('created_at', { ascending: false }).limit(200);
+    if (error) {
+      list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Details: ' + safe(error.message) + '</p>';
+      return;
+    }
+    kavesoReviewRows = rows || [];
+    renderOwnerCompanyReviewQueue();
+    await loadOwnerAuditLog();
+  } catch {
+    if (panel.hidden) {
+      say('Connection interrupted. KAVESO owner permissions could not be checked. Please try again.');
+      return;
+    }
+    list.innerHTML = '<p class="my-company-empty">Connection interrupted. The company review queue could not be loaded. Please try again.</p>';
   }
-  kavesoReviewRows = rows || [];
-  renderOwnerCompanyReviewQueue();
-  await loadOwnerAuditLog();
 }
 
 let ownerPromotionRows = [];
