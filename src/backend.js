@@ -1260,11 +1260,20 @@ if (!configured) {
   $('#myProductsCategory')?.addEventListener('change', renderMyProducts);
   $('#addProductBtn')?.addEventListener('click', async () => {
     if (!currentUser) { openAuth(); return; }
-    const { data: companies, error } = await supabase.from('companies')
-      .select('id,name').eq('owner_id', currentUser.id).order('name');
-    if (error) { say('Could not load your companies: ' + error.message); return; }
-    if (!companies?.length) { say('Create a company profile before adding products.'); return; }
-    openProductDialog(null, companies);
+    if (!supabase) return say('Product management is not configured.');
+    const button = $('#addProductBtn');
+    if (button) button.disabled = true;
+    try {
+      const { data: companies, error } = await supabase.from('companies')
+        .select('id,name').eq('owner_id', currentUser.id).order('name');
+      if (error) { say('Could not load your companies: ' + error.message); return; }
+      if (!companies?.length) { say('Create a company profile before adding products.'); return; }
+      openProductDialog(null, companies);
+    } catch {
+      say('Connection interrupted. Your company profiles could not be checked, so product creation is unavailable right now.');
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
   $('#productCancel')?.addEventListener('click', () => {
     if (productDialog) productDialog.style.display = 'none';
