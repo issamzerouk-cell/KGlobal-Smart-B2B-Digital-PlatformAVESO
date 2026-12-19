@@ -38,7 +38,7 @@ assert.match(html, /kaveso-language/, 'Language preference persistence is missin
 assert.match(backend, /function formatMoney\(/, 'Locale-aware currency formatter is missing');
 assert.match(backend, /function formatDate\(/, 'Locale-aware date formatter is missing');
 assert.match(backend, /function safe\(value\)[\s\S]*?replace\(\/\[&<>\"'\]\/g/, 'Database and user-provided text must be HTML-escaped before rendering');
-assert.match(backend, /function safeHttpUrl\(value\)[\s\S]*?\['http:', 'https:'\]\.includes\(url\.protocol\) \? url\.href : ''/, 'External links must reject non-HTTP protocols');
+assert.match(backend, /function safeHttpUrl\(value\)[\s\S]*?if \(!\['http:', 'https:'\]\.includes\(url\.protocol\) \|\| url\.username \|\| url\.password\) return '';/, 'External links must reject unsafe protocols and credential-bearing URLs');
 assert.ok(backend.includes("const website = safeHttpUrl(company.website);") && backend.includes("(website ? '<p><a href=\"' + safe(website)"), 'Owner review queue must hide invalid or unsafe company website links');
 assert.ok(backend.includes('recoveryRequested = false;') && backend.includes('if (resetForm) resetForm.hidden = true;'), 'Authentication mode must close the password recovery form');
 assert.match(backend, /await readAuthReturn\(\)[\s\S]*?const \{ data, error \} = await supabase\.auth\.getSession\(\)[\s\S]*?if \(error\) throw error[\s\S]*?We could not restore your sign-in session/i, 'Email callbacks must finish before the initial session read, and session failures must be handled');
