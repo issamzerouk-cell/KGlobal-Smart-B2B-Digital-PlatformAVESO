@@ -1153,18 +1153,13 @@ if (!configured) {
   ['signInEmail','signInPassword'].forEach(id => document.getElementById(id)?.addEventListener('input', clearSignInFieldErrors));
   signInForm?.addEventListener('submit', async e => {
     e.preventDefault();
+    if (!supabase) return say('Authentication is not configured. Please try again later.');
     const emailInput = $('#signInEmail');
     const passwordInput = $('#signInPassword');
     const email = (emailInput?.value || '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
     if (emailInput) emailInput.value = email;
     const password = passwordInput?.value || '';
-
-    // Give clear local feedback before contacting Supabase.
-    if (!email) {
-      say('Email is missing. Enter your email address.');
-      emailInput?.focus();
-      return;
-    }
+    if (!email) { say('Email is missing. Enter your email address.'); emailInput?.focus(); return; }
     clearSignInFieldErrors();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       markSignInField(emailInput, '✕ Invalid email format. Example: name@gmail.com');
@@ -1178,60 +1173,78 @@ if (!configured) {
       passwordInput?.focus();
       return;
     }
-
-    say('Checking your sign-in details…');
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      const code = String(error.code || '').toLowerCase();
-      const message = String(error.message || '').toLowerCase();
-      if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
-        markSignInField(emailInput, '✕ Email or password may be incorrect.');
-        markSignInField(passwordInput, '✕ Email or password may be incorrect.');
-        return say('Sign-in failed. Supabase does not reveal which credential is wrong, so both fields are highlighted. Check the email and password.');
+    const submit = signInForm.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      say('Checking your sign-in details…');
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        const code = String(error.code || '').toLowerCase();
+        const message = String(error.message || '').toLowerCase();
+        if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
+          markSignInField(emailInput, '✕ Email or password may be incorrect.');
+          markSignInField(passwordInput, '✕ Email or password may be incorrect.');
+          return say('Sign-in failed. Supabase does not reveal which credential is wrong, so both fields are highlighted. Check the email and password.');
+        }
+        if (code === 'email_not_confirmed' || message.includes('email not confirmed')) return say('Your email address is not confirmed yet. Open the confirmation link sent to your inbox, then sign in again.');
+        if (message.includes('too many requests') || message.includes('rate limit')) return say('Too many attempts. Please wait a while before trying again.');
+        if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) return say('Connection problem. Check your internet connection and try again.');
+        return say('Sign-in could not be completed: ' + error.message);
       }
-      if (code === 'email_not_confirmed' || message.includes('email not confirmed')) {
-        return say('Your email address is not confirmed yet. Open the confirmation link sent to your inbox, then sign in again.');
-      }
-      if (message.includes('too many requests') || message.includes('rate limit')) {
-        return say('Too many attempts. Please wait a while before trying again.');
-      }
-      if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) {
-        return say('Connection problem. Check your internet connection and try again.');
-      }
-      return say('Sign-in could not be completed: ' + error.message);
+      showSession(data.user);
+      say('Welcome back. You are signed in.');
+      closeAuth();
+    } catch {
+      say('Connection interrupted. Sign-in was not completed. Check your connection and try again.');
+    } finally {
+      if (submit) submit.disabled = false;
     }
-    showSession(data.user);
-    say('Welcome back. You are signed in.');
-    closeAuth();
   });
 
   signUpForm?.addEventListener('submit', async e => {
     e.preventDefault();
+    if (!supabase) return say('Account registration is not configured. Please try again later.');
     const email = $('#signUpEmail').value.trim();
     const password = $('#signUpPassword').value;
     const fullName = $('#signUpName').value.trim();
     const accountType = $('#signUpType').value;
     if (!validateName() || !validateEmail() || !validatePassword()) return say('Please correct the highlighted fields before creating your account.');
-    say('Creating your account…');
-    const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { full_name: fullName, account_type: accountType }, emailRedirectTo: window.location.origin + '/?auth=confirmed' }
-    });
-    if (error) return say(error.message);
-    if (data.user && data.session) {
-      showSession(data.user);
-      say('Account created successfully.');
-      closeAuth();
-    } else {
-      setAuthMode('signin');
-      $('#signInEmail').value = email;
-      say('Account created. Check your email and confirm your address, then sign in here.');
+    const submit = signUpForm.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      say('Creating your account…');
+      const { data, error } = await supabase.auth.signUp({
+        email, password, options: { data: { full_name: fullName, account_type: accountType }, emailRedirectTo: window.location.origin + '/?auth=confirmed' }
+      });
+      if (error) return say(error.message);
+      if (data.user && data.session) {
+        showSession(data.user);
+        say('Account created successfully.');
+        closeAuth();
+      } else {
+        setAuthMode('signin');
+        $('#signInEmail').value = email;
+        say('Account created. Check your email and confirm your address, then sign in here.');
+      }
+    } catch {
+      say('Connection interrupted. Account creation was not confirmed. Check your email before retrying to avoid creating a duplicate account.');
+    } finally {
+      if (submit) submit.disabled = false;
     }
   });
 
   signOutBtn?.addEventListener('click', async () => {
-    const { error } = await supabase.auth.signOut();
-    say(error ? error.message : 'You have signed out.');
-    if (!error) { showSession(null); setAuthMode('signin'); if (signInForm) signInForm.reset(); if (signUpForm) signUpForm.reset(); }
+    if (!supabase) return say('Authentication is not configured.');
+    signOutBtn.disabled = true;
+    try {
+      const { error } = await supabase.auth.signOut();
+      say(error ? error.message : 'You have signed out.');
+      if (!error) { showSession(null); setAuthMode('signin'); if (signInForm) signInForm.reset(); if (signUpForm) signUpForm.reset(); }
+    } catch {
+      say('Connection interrupted. Sign-out could not be confirmed. Check your session before retrying.');
+    } finally {
+      signOutBtn.disabled = false;
+    }
   });
 
   $('#dashboardAddCompany')?.addEventListener('click', () => {
