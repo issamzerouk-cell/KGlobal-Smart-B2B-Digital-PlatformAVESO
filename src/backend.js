@@ -703,15 +703,19 @@ async function loadMyCompanies() {
   const target = $('#myCompanyProfiles');
   if (!target || !supabase || !currentUser) return;
   target.innerHTML = '<p class="my-company-empty">Loading your company profiles…</p>';
-  const { data, error } = await supabase.from('companies')
-    .select('id,name,description,industry,country,city,website,contact_email,verification_status,created_at')
-    .eq('owner_id', currentUser.id)
-    .order('created_at', { ascending: false });
-  if (error) {
-    renderMyCompanies([], 'Could not load your company profiles: ' + error.message);
-    return;
+  try {
+    const { data, error } = await supabase.from('companies')
+      .select('id,name,description,industry,country,city,website,contact_email,verification_status,created_at')
+      .eq('owner_id', currentUser.id)
+      .order('created_at', { ascending: false });
+    if (error) {
+      renderMyCompanies([], 'Could not load your company profiles: ' + error.message);
+      return;
+    }
+    renderMyCompanies(data || []);
+  } catch {
+    renderMyCompanies([], 'Connection interrupted. Your company profiles could not be loaded. Please try again.');
   }
-  renderMyCompanies(data || []);
 }
 
 
@@ -769,41 +773,46 @@ async function loadMyProducts() {
   const addButton = $('#addProductBtn');
   if (!target || !supabase || !currentUser) return;
   target.innerHTML = '<p class="my-company-empty">Loading your products…</p>';
-  const { data: companies, error: companyError } = await supabase.from('companies')
-    .select('id,name').eq('owner_id', currentUser.id).order('name');
-  if (companyError) {
-    target.innerHTML = '<p class="my-company-empty">Could not load your companies: ' + safe(companyError.message) + '</p>';
+  try {
+    const { data: companies, error: companyError } = await supabase.from('companies')
+      .select('id,name').eq('owner_id', currentUser.id).order('name');
+    if (companyError) {
+      target.innerHTML = '<p class="my-company-empty">Could not load your companies: ' + safe(companyError.message) + '</p>';
+      if (addButton) addButton.disabled = true;
+      return;
+    }
+    const owned = companies || [];
+    if (addButton) addButton.disabled = !owned.length;
+    if (!owned.length) {
+      myProductRows = [];
+      myProductCompanyNames = {};
+      target.innerHTML = '<p class="my-company-empty">Create a company profile first, then you can add products.</p>';
+      const summary = $('#myProductsSummary');
+      if (summary) summary.textContent = 'No company profiles yet';
+      return;
+    }
+    const ids = owned.map(company => company.id);
+    myProductCompanyNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
+    const { data: products, error } = await supabase.from('products')
+      .select('id,company_id,name,description,category,price,currency,created_at')
+      .in('company_id', ids).order('created_at', { ascending: false }).limit(200);
+    if (error) {
+      target.innerHTML = '<p class="my-company-empty">Could not load products: ' + safe(error.message) + '</p>';
+      return;
+    }
+    myProductRows = products || [];
+    const categories = [...new Set(myProductRows.map(product => product.category || 'Uncategorized'))].sort();
+    const categorySelect = $('#myProductsCategory');
+    if (categorySelect) {
+      const selected = categorySelect.value || 'all';
+      categorySelect.innerHTML = '<option value="all">All categories</option>' + categories.map(value => '<option value="' + safe(value) + '">' + safe(value) + '</option>').join('');
+      categorySelect.value = categories.includes(selected) ? selected : 'all';
+    }
+    renderMyProducts();
+  } catch {
     if (addButton) addButton.disabled = true;
-    return;
+    target.innerHTML = '<p class="my-company-empty">Connection interrupted. Your products could not be loaded. Please try again.</p>';
   }
-  const owned = companies || [];
-  if (addButton) addButton.disabled = !owned.length;
-  if (!owned.length) {
-    myProductRows = [];
-    myProductCompanyNames = {};
-    target.innerHTML = '<p class="my-company-empty">Create a company profile first, then you can add products.</p>';
-    const summary = $('#myProductsSummary');
-    if (summary) summary.textContent = 'No company profiles yet';
-    return;
-  }
-  const ids = owned.map(company => company.id);
-  myProductCompanyNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
-  const { data: products, error } = await supabase.from('products')
-    .select('id,company_id,name,description,category,price,currency,created_at')
-    .in('company_id', ids).order('created_at', { ascending: false }).limit(200);
-  if (error) {
-    target.innerHTML = '<p class="my-company-empty">Could not load products: ' + safe(error.message) + '</p>';
-    return;
-  }
-  myProductRows = products || [];
-  const categories = [...new Set(myProductRows.map(product => product.category || 'Uncategorized'))].sort();
-  const categorySelect = $('#myProductsCategory');
-  if (categorySelect) {
-    const selected = categorySelect.value || 'all';
-    categorySelect.innerHTML = '<option value="all">All categories</option>' + categories.map(value => '<option value="' + safe(value) + '">' + safe(value) + '</option>').join('');
-    categorySelect.value = categories.includes(selected) ? selected : 'all';
-  }
-  renderMyProducts();
 }
 
 function renderInquiryList(target, rows, emptyText, companyNames = {}) {
