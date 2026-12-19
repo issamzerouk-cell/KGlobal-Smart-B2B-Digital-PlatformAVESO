@@ -8,6 +8,7 @@ const notificationMigration = readFileSync(new URL('../supabase/migrations/20261
 const auditMigration = readFileSync(new URL('../supabase/migrations/20261219_owner_audit_log.sql', import.meta.url), 'utf8');
 const ownerSetupMigration = readFileSync(new URL('../supabase/dual-currency-payments-migration.sql', import.meta.url), 'utf8');
 const ownerLinkScript = readFileSync(new URL('../supabase/operations/link_kaveso_owner.sql', import.meta.url), 'utf8');
+const publicDirectorySeed = readFileSync(new URL('../supabase/public-directory-seed.sql', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
@@ -105,3 +106,6 @@ assert.match(ownerSetupMigration, /alter table public\.kaveso_app_owner\s+add co
 assert.match(ownerLinkScript, /set owner_user_id = target_user_id,\s*email = target_email/i, 'Owner-link operation must update both owner identity fields');
 assert.match(ownerLinkScript, /where singleton = true/i, 'Owner-link operation must target only the singleton owner registry row');
 assert.match(ownerMigration, /drop trigger if exists protect_company_review_fields on public\.companies[\s\S]*?drop trigger if exists protect_company_review_fields_trigger on public\.companies[\s\S]*?create trigger protect_company_review_fields_trigger/i, 'Company review migration must replace legacy trigger names and leave one protection trigger');
+
+assert.match(publicDirectorySeed, /grant select on public\.public_directory to anon, authenticated/i, 'Public directory must grant read access to anonymous and authenticated visitors');
+assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger\s+on public\.public_directory from anon, authenticated/i, 'Public directory must remain read-only for client roles');
