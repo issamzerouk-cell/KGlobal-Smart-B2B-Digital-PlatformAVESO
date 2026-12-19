@@ -1,45 +1,69 @@
-# KAVESO — Global Business Network
+# KAVESO — Global B2B Digital Platform
 
-A responsive first-stage frontend for a global B2B discovery and trade platform.
+KAVESO is an early-stage global B2B discovery and business-connection platform. The current repository contains a responsive web application, Supabase client integration, company/product and trade-inquiry workflows, promotion-request management, and an owner administration layer.
 
-## Implemented
-- Responsive landing page and demonstration business directory
-- Global language selector (language selection and RTL direction support; full translation catalog is still pending)
-- Supabase email/password sign-up, sign-in and sign-out client
-- Database schema for user profiles, companies, products and trade inquiries
-- Row Level Security (RLS) policies for ownership and private user records
+## Current application capabilities
 
-## Important status
-The frontend and database integration scaffold are committed, but live authentication and database operations remain inactive until a Supabase project is created, the SQL schema is run, and the two public client environment variables are configured in Vercel. The current directory still contains demonstration listings. Do not add a Supabase service-role key to the browser or Vercel public environment variables.
+- Responsive landing page and business discovery directory with sector and country filtering.
+- Single KAVESO account flow for individuals, companies, suppliers, buyers, distributors and service providers.
+- Supabase email/password authentication, email confirmation, password recovery and sign-out.
+- Company profiles with owner management and an owner-controlled verification workflow.
+- Product and service listings linked to company profiles.
+- Trade inquiries, including sender and recipient views and status handling.
+- Promotion/service requests, customer tracking and an owner-side request dashboard.
+- In-app notifications and an owner activity audit log.
+- Locale-aware currency and date formatting.
+- Language selector for 11 languages: English, Arabic, French, Spanish, German, Portuguese, Simplified Chinese, Turkish, Italian, Russian and Japanese. Translation coverage is expanded across the main interface and common workflows, but is not yet exhaustive. User-generated company and product descriptions remain in the language supplied by their authors.
 
-## Supabase setup
-1. Create a project at https://supabase.com/dashboard.
-2. Open **SQL Editor** in that project and run the complete file `supabase/schema.sql`.
-3. Open **Project Settings → API** (or the API keys section) and copy the Project URL and the publishable/anon public key.
-4. In Vercel, open the KAVESO project → **Settings → Environment Variables**.
-5. Add:
-   - `VITE_SUPABASE_URL` = your Supabase Project URL
-   - `VITE_SUPABASE_ANON_KEY` = your Supabase publishable/anon public key
-6. Apply the variables to Production (and Preview if desired), save, then redeploy the latest deployment.
-7. In Supabase **Authentication → URL Configuration**, set the Site URL to the deployed KAVESO domain and add the Vercel domain (and later the Pi domain) to Redirect URLs.
+## Features that are not yet live
 
-## Local development
+The current AI matching experience is a transparent keyword/sector discovery prototype. A dedicated AI model, live market intelligence, blockchain credentials, smart contracts, decentralized settlement and Pi payments are future integrations and must not be represented as operational payment or blockchain features until they are implemented and tested.
+
+The current business directory also includes demonstration/public directory entries. Those entries are not verified KAVESO members.
+
+## Supabase configuration
+
+The browser client reads only these public environment variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Never expose a Supabase `service_role` key in frontend code or any `VITE_*` variable.
+
+The base schema is in `supabase/schema.sql`. The repository also contains additive migrations for:
+
+- Company verification and owner-only review controls: `20261219_company_review_admin.sql`
+- In-app notifications and database triggers: `20261219_kaveso_notifications.sql`
+- Owner activity audit log: `20261219_owner_audit_log.sql`
+
+The application additionally references `promotion_requests`, `subscription_plans`, `kaveso_app_owner` and `public_directory`. Confirm their structure and policies in the connected Supabase project before applying any new schema changes. The owner registry must contain the authenticated application owner's user ID before owner-only dashboard actions can work. Do not assign owner access to an unverified account.
+
+For a new Supabase project, review the base schema and all required migrations before applying them. For an existing project, do not rerun schema changes blindly; compare the current database structure first.
+
+## Build and automated checks
+
+- `npm run build` builds the production site into `dist`.
+- `npm run check:localization` checks language catalog presence, dynamic translation hooks, currency/date formatting, HTML ID uniqueness, internal navigation targets and password-recovery regression rules.
+- GitHub Actions runs the production build and localization/structure checks for pushes and pull requests.
+
+## Vercel
+
+Vercel is configured through `vercel.json` to use Vite, run `npm run build`, and publish `dist`. Set the two public Supabase environment variables in the Vercel project and configure Supabase Authentication Site URL and Redirect URLs to match the final deployed domain. Add the Pi domain only after the production domain and redirect configuration are confirmed.
+
+## Development
+
 ```bash
 npm install
 npm run dev
-``
+```
 
-## Production build
+Production build:
+
 ```bash
 npm run build
-``
+npm run check:localization
+```
 
-Vercel is configured through `vercel.json` to build with `npm run build` and publish the `dist` directory.
+## Release status
 
-## Database tables
-- `profiles`: user profile and account type
-- `companies`: company pages, ownership and verification status
-- `products`: company products and service catalog entries
-- `trade_inquiries`: buyer/supplier inquiry messages
-
-The schema enables RLS. Company and product records are publicly readable for discovery; writes are restricted to authenticated owners. Inquiries are private to their sender by default. Admin verification and recipient-side inquiry workflows require a later trusted server/admin role.
+A successful GitHub Actions build verifies compilation, not a live production deployment or a full browser/database end-to-end test. Final release still requires a current Vercel deployment, verification of Supabase environment variables and owner linkage, and real sign-up/sign-in, company, product, inquiry, promotion and notification tests.
