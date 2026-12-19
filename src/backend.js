@@ -596,19 +596,22 @@ window.addEventListener('kaveso-open-inquiry', async event => {
   const companyId = String(event.detail?.companyId || '');
   if (!companyId || !supabase) { say('Connect the KAVESO database before sending requests.'); return; }
   if (!currentUser) { say('Sign in to send a business inquiry.'); openAuth(); return; }
-  const { data: company, error } = await supabase.from('companies')
-    .select('id,name,verification_status').eq('id', companyId).eq('verification_status', 'verified').maybeSingle();
-  if (error || !company) { say('This company is not currently available as a verified KAVESO member.'); return; }
-  const { data: ownCompany, error: ownError } = await supabase.from('companies')
-    .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
-  if (ownError) { say('Could not validate the recipient company: ' + ownError.message); return; }
-  if (ownCompany) { say('You cannot send a business inquiry to your own company.'); return; }
-  activeInquiryCompanyId = company.id;
-  $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
-  $('#tradeInquiryFeedback').textContent = '';
-  inquiryForm?.reset();
-  $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
-  if (inquiryDialog) inquiryDialog.style.display = 'flex';
+  try {
+    const { data: company, error } = await supabase.from('companies')
+      .select('id,name,verification_status').eq('id', companyId).eq('verification_status', 'verified').maybeSingle();
+    if (error || !company) { say('This company is not currently available as a verified KAVESO member.'); return; }
+    const { data: ownCompany, error: ownError } = await supabase.from('companies')
+      .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
+    if (ownError) { say('Could not validate the recipient company: ' + ownError.message); return; }
+    if (ownCompany) { say('You cannot send a business inquiry to your own company.'); return; }
+    activeInquiryCompanyId = company.id;
+    $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
+    $('#tradeInquiryFeedback').textContent = '';
+    inquiryForm?.reset();
+    if (inquiryDialog) inquiryDialog.style.display = 'flex';
+  } catch {
+    say('Connection interrupted. The company could not be validated for a business inquiry. Please try again.');
+  }
 });
 inquiryForm?.addEventListener('submit', async event => {
   event.preventDefault();
@@ -620,17 +623,22 @@ inquiryForm?.addEventListener('submit', async event => {
   if (!subject || !inquiryMessage) { feedback.textContent = 'Enter both a subject and a message.'; return; }
   submit.disabled = true;
   feedback.textContent = 'Sending your business request…';
-  const { data, error } = await supabase.from('trade_inquiries').insert({
-    sender_id: currentUser.id, company_id: activeInquiryCompanyId,
-    subject, message: inquiryMessage, status: 'new'
-  }).select('id').single();
-  submit.disabled = false;
-  if (error) { feedback.textContent = 'Could not send the request: ' + error.message; return; }
-  if (!data?.id) { feedback.textContent = 'The database did not confirm the request. Please try again.'; return; }
-  feedback.textContent = 'Your request was sent successfully.';
-  activeInquiryCompanyId = null;
-  await loadTradeInquiries();
-  setTimeout(() => { if (inquiryDialog) inquiryDialog.style.display = 'none'; }, 1000);
+  try {
+    const { data, error } = await supabase.from('trade_inquiries').insert({
+      sender_id: currentUser.id, company_id: activeInquiryCompanyId,
+      subject, message: inquiryMessage, status: 'new'
+    }).select('id').single();
+    if (error) { feedback.textContent = 'Could not send the request: ' + error.message; return; }
+    if (!data?.id) { feedback.textContent = 'The database did not confirm the request. Please try again.'; return; }
+    feedback.textContent = 'Your request was sent successfully.';
+    activeInquiryCompanyId = null;
+    await loadTradeInquiries();
+    setTimeout(() => { if (inquiryDialog) inquiryDialog.style.display = 'none'; }, 1000);
+  } catch {
+    feedback.textContent = 'Connection interrupted. The request was not confirmed as sent. Please check your requests before retrying.';
+  } finally {
+    submit.disabled = false;
+  }
 });
 
 $('#promotionRequestForm')?.addEventListener('submit', async event => {
