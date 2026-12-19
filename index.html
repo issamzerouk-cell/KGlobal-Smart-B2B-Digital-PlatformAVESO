@@ -1038,8 +1038,20 @@ const languageCatalog = {
 };
 const languageSelect=document.querySelector('#languageSelect');
 const languageStatus=document.querySelector('#languageStatus');
-const originalTextNodes=new Map();
-const originalAttributes=new Map();
+const originalTextNodes=new WeakMap();
+const lastTranslatedText=new WeakMap();
+const originalAttributes=new WeakMap();
+const lastTranslatedAttributes=new WeakMap();
+function translateKavesoText(source,strings){
+ let result=String(source??'');
+ const exact=result.trim();
+ if(Object.prototype.hasOwnProperty.call(strings,exact))return result.replace(exact,strings[exact]);
+ const entries=Object.entries(strings).filter(([key])=>key.length>3).sort((a,b)=>b[0].length-a[0].length);
+ for(const [key,value] of entries){
+  if(result.includes(key))result=result.split(key).join(value);
+ }
+ return result;
+}
 function translateKavesoPage(code){
  const lang=languageCatalog[code]||languageCatalog.en;
  document.documentElement.lang=code;
@@ -1047,40 +1059,53 @@ function translateKavesoPage(code){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  let node;
  while((node=walker.nextNode())){
-  if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
-  const original=originalTextNodes.get(node),key=original.trim();
-  if(!key)continue;
-  const translated=lang.strings[key];
-  node.nodeValue=translated!==undefined?original.replace(key,translated):original;
+  const current=node.nodeValue??'';
+  const last=lastTranslatedText.get(node);
+  if(!originalTextNodes.has(node)|| (last!==undefined && current!==last))originalTextNodes.set(node,current);
+  const original=originalTextNodes.get(node);
+  const translated=translateKavesoText(original,lang.strings);
+  if(current!==translated)node.nodeValue=translated;
+  lastTranslatedText.set(node,translated);
  }
  document.querySelectorAll('input,textarea,button,select,[aria-label],[title]').forEach(el=>{
   ['placeholder','aria-label','title','value'].forEach(attr=>{
    if(!el.hasAttribute(attr))return;
-   if(!originalAttributes.has(el))originalAttributes.set(el,{});
-   const saved=originalAttributes.get(el);
-   if(saved[attr]===undefined)saved[attr]=el.getAttribute(attr);
-   const original=saved[attr],translated=lang.strings[original];
-   el.setAttribute(attr,translated!==undefined?translated:original);
+   const current=el.getAttribute(attr)??'';
+   let originals=originalAttributes.get(el);
+   if(!originals){originals={};originalAttributes.set(el,originals);}
+   let rendered=lastTranslatedAttributes.get(el);
+   if(!rendered){rendered={};lastTranslatedAttributes.set(el,rendered);}
+   if(originals[attr]===undefined||(rendered[attr]!==undefined&&current!==rendered[attr]))originals[attr]=current;
+   const translated=translateKavesoText(originals[attr],lang.strings);
+   if(current!==translated)el.setAttribute(attr,translated);
+   rendered[attr]=translated;
   });
  });
  if(languageStatus)languageStatus.textContent=code==='en'?'English selected.':code==='ar'?'تم اختيار العربية.':code==='fr'?'Français sélectionné.':'Español seleccionado.';
- if(languageSelect)languageSelect.value=code;
+ if(languageSelect&&languageSelect.value!==code)languageSelect.value=code;
  try{localStorage.setItem('kaveso-language',code);}catch(e){}
 }
 Object.entries(languageCatalog).forEach(([code,lang])=>{
- const option=document.createElement('option');option.value=code;option.textContent=lang.name;languageSelect?.appendChild(option);
+ if(!languageSelect||languageSelect.querySelector('option[value="'+code+'"]'))return;
+ const option=document.createElement('option');option.value=code;option.textContent=lang.name;languageSelect.appendChild(option);
 });
 const savedLanguage=(()=>{try{return localStorage.getItem('kaveso-language')||'en';}catch(e){return 'en';}})();
 if(languageSelect){
  languageSelect.addEventListener('change',()=>translateKavesoPage(languageSelect.value||'en'));
  translateKavesoPage(languageCatalog[savedLanguage]?savedLanguage:'en');
 }
+let kavesoTranslationScheduled=false;
 const kavesoLanguageObserver=new MutationObserver(()=>{
- kavesoLanguageObserver.disconnect();
- translateKavesoPage(languageSelect?.value||savedLanguage||'en');
- kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true});
+ if(kavesoTranslationScheduled)return;
+ kavesoTranslationScheduled=true;
+ queueMicrotask(()=>{
+  kavesoTranslationScheduled=false;
+  kavesoLanguageObserver.disconnect();
+  translateKavesoPage(languageSelect?.value||savedLanguage||'en');
+  kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','value']});
+ });
 });
-kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true});
+kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','value']});
 
 </script>
 <style>
