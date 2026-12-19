@@ -25,6 +25,15 @@ for select using (
 );
 
 -- Buyers can read their own sent inquiries and submit new requests.
+
+-- Explicit least-privilege table grants; RLS policies below remain the row-level authority.
+revoke all on public.profiles, public.companies, public.products, public.trade_inquiries from anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.companies, public.products to anon, authenticated;
+grant insert, update, delete on public.companies, public.products to authenticated;
+grant select, insert, update on public.trade_inquiries to authenticated;
+
+
 drop policy if exists "Users view own inquiries" on public.trade_inquiries;
 create policy "Users view own inquiries" on public.trade_inquiries
 for select to authenticated using (auth.uid() = sender_id);
