@@ -1023,30 +1023,111 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 <div class="company-dialog" id="companyDialog"><form class="company-form" id="companyForm"><h2 id="companyDialogTitle" style="font:800 23px Manrope;margin:0 0 8px">Create company profile</h2><p class="muted">Add your business to the KAVESO discovery directory.</p><input id="companyName" placeholder="Company name" required maxlength="120"><input id="companyIndustry" placeholder="Industry / sector" required maxlength="100"><input id="companyCountry" placeholder="Country" required maxlength="80"><input id="companyCity" placeholder="City" maxlength="80"><input id="companyWebsite" type="url" placeholder="Website (https://...)"><input id="companyEmail" type="email" placeholder="Business contact email"><textarea id="companyDescription" placeholder="Describe your company, products and services" maxlength="1500"></textarea><div id="companyMessage" class="auth-msg" aria-live="polite"></div><button id="companySubmit" type="submit">Publish company profile</button><button type="button" class="cancel" id="companyCancel">Cancel</button></form></div>
 <footer id="about"><span class="brand">KAVESO</span><span>© 2026 KAVESO · Global Digital Economy</span><span>Knowledge · Access · Value · Ecosystem · Services · Opportunities</span></footer>
 <script>
-// Directory data and search are managed by the KAVESO backend module.
-const languageCodes='aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu'.split(' ');
+// KAVESO multilingual foundation: English, Arabic, French and Spanish.
+const languageCatalog = {
+  en: {name:'English',dir:'ltr',strings:{}},
+  ar: {name:'العربية',dir:'rtl',strings:{
+    'Home':'الرئيسية','Economy':'الاقتصاد','Markets':'الأسواق','Sectors':'القطاعات','Ecosystem':'المنظومة','About':'من نحن',
+    'Sign in / Register':'تسجيل الدخول / إنشاء حساب','Join KAVESO':'انضم إلى KAVESO','POWERING A CONNECTED WORLD':'نقود عالماً مترابطاً',
+    'A new era of':'عصر جديد من','global digital economy':'الاقتصاد الرقمي العالمي',
+    'One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.':'منظومة رقمية مترابطة للتجارة العالمية واكتشاف الأعمال والابتكار والفرص. نربط الشركات والأسواق والأفراد عبر الحدود.',
+    'Discover the KAVESO Network':'اكتشف شبكة KAVESO','Global Digital Economy':'الاقتصاد الرقمي العالمي',
+    'Explore the global business directory':'استكشف دليل الأعمال العالمي','Search companies, products and services':'ابحث عن الشركات والمنتجات والخدمات',
+    'Search':'بحث','All countries':'كل البلدان','All sectors':'كل القطاعات','Companies':'الشركات','Products':'المنتجات','Services':'الخدمات',
+    'Create a separate KAVESO account with your details.':'أنشئ حساب KAVESO ببياناتك.','Sign in with the email and password of your existing account.':'سجّل الدخول بالبريد الإلكتروني وكلمة مرور حسابك.',
+    'Email':'البريد الإلكتروني','Password':'كلمة المرور','Full name':'الاسم الكامل','Sign in':'دخول','Create account':'إنشاء حساب',
+    'Forgot password?':'هل نسيت كلمة المرور؟','Publish company profile':'نشر ملف الشركة','Cancel':'إلغاء',
+    'You have no notifications yet.':'لا توجد إشعارات حالياً.','Sign in to view notifications.':'سجّل الدخول لعرض الإشعارات.',
+    'Mark as read':'تحديد كمقروء','Read':'مقروء','New':'جديد','Notifications':'الإشعارات',
+    'Put your business in the spotlight.':'سلّط الضوء على أعمالك.','Request a promotional service':'اطلب خدمة ترويجية',
+    'Choose a service and send a request. KAVESO will':'اختر خدمة وأرسل طلبك. سيقوم KAVESO بـ',
+    'Describe your company, products and services':'صف شركتك ومنتجاتك وخدماتك',
+    'Knowledge · Access · Value · Ecosystem · Services · Opportunities':'المعرفة · الوصول · القيمة · المنظومة · الخدمات · الفرص',
+    'Language selected. Full page translation will be added in the multilingual release.':'تم اختيار اللغة العربية.',
+    'Choose language':'اختر اللغة','Select':'اختيار','Brief':'التفاصيل','Connect':'تواصل'
+  }},
+  fr: {name:'Français',dir:'ltr',strings:{
+    'Home':'Accueil','Economy':'Économie','Markets':'Marchés','Sectors':'Secteurs','Ecosystem':'Écosystème','About':'À propos',
+    'Sign in / Register':'Connexion / Inscription','Join KAVESO':'Rejoindre KAVESO','POWERING A CONNECTED WORLD':'Pour un monde connecté',
+    'A new era of':'Une nouvelle ère de','global digital economy':'économie numérique mondiale',
+    'One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.':'Un écosystème numérique connecté pour le commerce mondial, la découverte d’entreprises, l’innovation et les opportunités. Reliez entreprises, marchés et personnes au-delà des frontières.',
+    'Discover the KAVESO Network':'Découvrir le réseau KAVESO','Global Digital Economy':'Économie numérique mondiale',
+    'Search':'Rechercher','All countries':'Tous les pays','All sectors':'Tous les secteurs','Companies':'Entreprises','Products':'Produits','Services':'Services',
+    'Create a separate KAVESO account with your details.':'Créez un compte KAVESO avec vos informations.','Sign in with the email and password of your existing account.':'Connectez-vous avec votre adresse e-mail et votre mot de passe.',
+    'Email':'E-mail','Password':'Mot de passe','Full name':'Nom complet','Sign in':'Se connecter','Create account':'Créer un compte',
+    'Forgot password?':'Mot de passe oublié ?','Publish company profile':'Publier le profil de l’entreprise','Cancel':'Annuler',
+    'You have no notifications yet.':'Vous n’avez aucune notification.','Sign in to view notifications.':'Connectez-vous pour voir les notifications.',
+    'Mark as read':'Marquer comme lu','Read':'Lu','New':'Nouveau','Notifications':'Notifications',
+    'Put your business in the spotlight.':'Mettez votre entreprise en avant.','Request a promotional service':'Demander un service promotionnel',
+    'Describe your company, products and services':'Décrivez votre entreprise, vos produits et services',
+    'Language selected. Full page translation will be added in the multilingual release.':'Langue française sélectionnée.',
+    'Choose language':'Choisir la langue','Select':'Sélectionner','Brief':'Détails','Connect':'Contacter'
+  }},
+  es: {name:'Español',dir:'ltr',strings:{
+    'Home':'Inicio','Economy':'Economía','Markets':'Mercados','Sectors':'Sectores','Ecosystem':'Ecosistema','About':'Acerca de',
+    'Sign in / Register':'Iniciar sesión / Registrarse','Join KAVESO':'Únete a KAVESO','POWERING A CONNECTED WORLD':'Impulsando un mundo conectado',
+    'A new era of':'Una nueva era de','global digital economy':'economía digital global',
+    'One connected digital ecosystem for global trade, business discovery, innovation and opportunity. Connect companies, markets and people across borders.':'Un ecosistema digital conectado para el comercio global, el descubrimiento empresarial, la innovación y las oportunidades. Conecta empresas, mercados y personas sin fronteras.',
+    'Discover the KAVESO Network':'Descubre la red KAVESO','Global Digital Economy':'Economía digital global',
+    'Search':'Buscar','All countries':'Todos los países','All sectors':'Todos los sectores','Companies':'Empresas','Products':'Productos','Services':'Servicios',
+    'Create a separate KAVESO account with your details.':'Crea una cuenta KAVESO con tus datos.','Sign in with the email and password of your existing account.':'Inicia sesión con el correo y la contraseña de tu cuenta.',
+    'Email':'Correo electrónico','Password':'Contraseña','Full name':'Nombre completo','Sign in':'Iniciar sesión','Create account':'Crear cuenta',
+    'Forgot password?':'¿Olvidaste tu contraseña?','Publish company profile':'Publicar perfil de empresa','Cancel':'Cancelar',
+    'You have no notifications yet.':'Aún no tienes notificaciones.','Sign in to view notifications.':'Inicia sesión para ver las notificaciones.',
+    'Mark as read':'Marcar como leído','Read':'Leído','New':'Nuevo','Notifications':'Notificaciones',
+    'Put your business in the spotlight.':'Destaca tu negocio.','Request a promotional service':'Solicitar un servicio promocional',
+    'Describe your company, products and services':'Describe tu empresa, productos y servicios',
+    'Language selected. Full page translation will be added in the multilingual release.':'Idioma español seleccionado.',
+    'Choose language':'Elegir idioma','Select':'Seleccionar','Brief':'Detalles','Connect':'Conectar'
+  }}
+};
 const languageSelect=document.querySelector('#languageSelect');
-const hasDisplayNames=typeof Intl!=='undefined' && typeof Intl.DisplayNames==='function';
-const englishNames=hasDisplayNames?new Intl.DisplayNames(['en'],{type:'language'}):null;
-const fallbackNames={ar:'Arabic',en:'English',fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',ru:'Russian',zh:'Chinese',ja:'Japanese',ko:'Korean',hi:'Hindi',ur:'Urdu',tr:'Turkish',nl:'Dutch',sv:'Swedish',da:'Danish',no:'Norwegian',fi:'Finnish',pl:'Polish',uk:'Ukrainian',el:'Greek',he:'Hebrew',fa:'Persian',id:'Indonesian',ms:'Malay',th:'Thai',vi:'Vietnamese'};
-languageCodes.forEach(code=>{
-  let englishName=fallbackNames[code]||code.toUpperCase();
-  let nativeName=englishName;
-  try{if(englishNames)englishName=englishNames.of(code)||englishName;}catch(e){}
-  try{if(hasDisplayNames){const display=new Intl.DisplayNames([code],{type:'language'});nativeName=display.of(code)||englishName;}}catch(e){}
+const languageStatus=document.querySelector('#languageStatus');
+const supportedLanguageCodes=Object.keys(languageCatalog);
+const originalTextNodes=new Map();
+const originalAttributes=new Map();
+function translateKavesoPage(code){
+  const lang=languageCatalog[code]||languageCatalog.en;
+  document.documentElement.lang=code;
+  document.documentElement.dir=lang.dir;
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+    if(!originalTextNodes.has(node)) originalTextNodes.set(node,node.nodeValue);
+    const original=originalTextNodes.get(node);
+    const key=original.trim();
+    if(!key) continue;
+    const translated=lang.strings[key];
+    if(translated!==undefined) node.nodeValue=original.replace(key,translated);
+    else if(code==='en') node.nodeValue=original;
+  }
+  document.querySelectorAll('input,textarea,button,select,[aria-label],[title]').forEach(el=>{
+    ['placeholder','aria-label','title'].forEach(attr=>{
+      if(!el.hasAttribute(attr))return;
+      const id=el.tagName+'|'+attr+'|'+Array.from(el.attributes).map(a=>a.name+'='+a.value).join(';');
+      if(!originalAttributes.has(el))originalAttributes.set(el,{});
+      const saved=originalAttributes.get(el);
+      if(saved[attr]===undefined)saved[attr]=el.getAttribute(attr);
+      const original=saved[attr];
+      if(lang.strings[original]!==undefined)el.setAttribute(attr,lang.strings[original]);
+      else if(code==='en')el.setAttribute(attr,original);
+    });
+  });
+  if(languageStatus)languageStatus.textContent=code==='en'?'English selected.':(code==='ar'?'تم اختيار العربية.':(code==='fr'?'Français sélectionné.':'Español seleccionado.'));
+  if(languageSelect)languageSelect.value=code;
+  try{localStorage.setItem('kaveso-language',code);}catch(e){}
+}
+supportedLanguageCodes.forEach(code=>{
   const option=document.createElement('option');
   option.value=code;
-  option.textContent=nativeName+' — '+englishName;
-  languageSelect.appendChild(option);
+  option.textContent=languageCatalog[code].name;
+  languageSelect?.appendChild(option);
 });
-languageSelect.addEventListener('change',()=>{
-  const code=languageSelect.value;
-  if(!code)return;
-  document.documentElement.lang=code;
-  document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(code)?'rtl':'ltr';
-  const status=document.querySelector('#languageStatus');
-  if(status)status.textContent='Language selected. Full page translation will be added in the multilingual release.';
-});
+const savedLanguage=(()=>{try{return localStorage.getItem('kaveso-language')||'en';}catch(e){return 'en';}})();
+if(languageSelect){
+  languageSelect.addEventListener('change',()=>translateKavesoPage(languageSelect.value||'en'));
+  translateKavesoPage(languageCatalog[savedLanguage]?savedLanguage:'en');
+}
 
 </script>
 <style>
