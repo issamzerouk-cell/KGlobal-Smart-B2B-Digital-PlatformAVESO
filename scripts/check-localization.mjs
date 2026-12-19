@@ -80,3 +80,5 @@ assert.match(backend, /promotionRequestForm[\s\S]*?try \{[\s\S]*?\.from\('promot
 assert.match(backend, /\[data-save-promotion\][\s\S]*?try \{[\s\S]*?\.from\('promotion_requests'\)\.update[\s\S]*?The promotion request update was not confirmed[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Owner promotion updates must handle network errors and re-enable the action button');
 
 assert.match(backend, /\[data-inquiry-action\]\[data-inquiry-id\][\s\S]*?try \{[\s\S]*?\.from\('trade_inquiries'\)\.update[\s\S]*?business request status was not confirmed as updated[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Received trade inquiry status updates must handle network errors and restore the action button');
+
+assert.match(backend, /productForm\?\.addEventListener\('submit'[\s\S]*?try \{[\s\S]*?\.from\('companies'\)[\s\S]*?\.from\('products'\)[\s\S]*?product change was not confirmed as saved[\s\S]*?finally \{[\s\S]*?submit\.disabled = false/i, 'Product create/update must handle rejected ownership and save requests and restore the submit button');
