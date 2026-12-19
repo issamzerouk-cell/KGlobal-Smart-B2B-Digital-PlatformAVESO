@@ -153,17 +153,27 @@ $('#notificationList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-notification-read]');
   if (!button || !currentUser || !supabase) return;
   button.disabled = true;
-  const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
-    .eq('id', button.dataset.notificationRead).eq('recipient_user_id', currentUser.id);
-  if (error) { button.disabled = false; say('Could not mark notification as read: ' + error.message); return; }
-  await loadNotifications();
+  try {
+    const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
+      .eq('id', button.dataset.notificationRead).eq('recipient_user_id', currentUser.id);
+    if (error) { say('Could not mark notification as read: ' + error.message); return; }
+    await loadNotifications();
+  } catch {
+    say('Connection interrupted. The notification could not be marked as read. Please try again.');
+  } finally {
+    button.disabled = false;
+  }
 });
 $('#notificationMarkAllRead')?.addEventListener('click', async () => {
   if (!currentUser || !supabase) return;
-  const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
-    .eq('recipient_user_id', currentUser.id).eq('is_read', false);
-  if (error) { say('Could not update notifications: ' + error.message); return; }
-  await loadNotifications();
+  try {
+    const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
+      .eq('recipient_user_id', currentUser.id).eq('is_read', false);
+    if (error) { say('Could not update notifications: ' + error.message); return; }
+    await loadNotifications();
+  } catch {
+    say('Connection interrupted. Notifications could not be updated. Please try again.');
+  }
 });
 
 function showSession(user) {
