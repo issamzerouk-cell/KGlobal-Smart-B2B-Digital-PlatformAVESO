@@ -9,27 +9,40 @@ do $
 declare
   target_email text := lower(trim('OWNER_EMAIL_HERE'));
   target_user_id uuid;
+  existing_owner_user_id uuid;
+  matching_users integer;
 begin
   if target_email = 'owner_email_here' or target_email = '' then
     raise exception 'Replace OWNER_EMAIL_HERE with the registered owner email before running this script.';
   end if;
 
-  select id into target_user_id
+  select count(*), min(id::text)::uuid
+  into matching_users, target_user_id
   from auth.users
   where lower(email) = target_email;
 
-  if target_user_id is null then
-    raise exception 'No registered Supabase user was found for the supplied owner email. Register first, then rerun this script.';
+  if matching_users <> 1 or target_user_id is null then
+    raise exception 'Exactly one registered Supabase user must match the supplied owner email. Register first and verify the email.';
   end if;
 
-  update public.kaveso_app_owner
-  set owner_user_id = target_user_id,
-      email = target_email
-  where singleton = true;
+  select owner_user_id into existing_owner_user_id
+  from public.kaveso_app_owner
+  where singleton = true
+  for update;
 
   if not found then
     raise exception 'The singleton KAVESO owner registry row was not found.';
   end if;
+
+  if existing_owner_user_id is not null and existing_owner_user_id <> target_user_id then
+    raise exception 'The KAVESO owner registry is already linked to another account. Review the existing owner manually before changing it.';
+  end if;
+
+  update public.kaveso_app_owner
+  set owner_user_id = target_user_id,
+      email = target_email,
+      updated_at = now()
+  where singleton = true;
 end
 $$;
 
