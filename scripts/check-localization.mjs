@@ -130,6 +130,8 @@ assert.match(releaseReadinessSql, /with_check/i, 'Release readiness check must d
 assert.match(releaseReadinessSql, /from information_schema\.triggers/i, 'Release readiness check must query supporting database triggers');
 assert.match(releaseReadinessSql, /trigger_name/i, 'Release readiness check must display trigger names');
 assert.match(releaseReadinessSql, /action_timing/i, 'Release readiness check must display trigger timing');
+assert.match(releaseReadinessSql, /information_schema\.role_table_grants/i, 'Release readiness check must list effective client table grants');
+assert.match(releaseReadinessSql, /information_schema\.column_privileges/i, 'Release readiness check must list sensitive column-level grants');
 
 assert.match(monetizationMigration, /revoke all on public\.subscription_plans from anon, authenticated/i, 'Subscription plans must use explicit least-privilege client grants');
 assert.match(monetizationMigration, /revoke all on public\.subscription_requests from anon, authenticated/i, 'Subscription requests must use explicit least-privilege client grants');
