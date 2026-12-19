@@ -774,18 +774,21 @@ function renderMyCompanies(rows, errorText = '') {
 async function loadMyCompanies() {
   const target = $('#myCompanyProfiles');
   if (!target || !supabase || !currentUser) return;
+  const ownerUserId = currentUser.id;
   target.innerHTML = '<p class="my-company-empty">Loading your company profiles…</p>';
   try {
     const { data, error } = await supabase.from('companies')
       .select('id,name,description,industry,country,city,website,contact_email,verification_status,created_at')
-      .eq('owner_id', currentUser.id)
+      .eq('owner_id', ownerUserId)
       .order('created_at', { ascending: false });
+    if (currentUser?.id !== ownerUserId) return;
     if (error) {
       renderMyCompanies([], 'Could not load your company profiles: ' + error.message);
       return;
     }
     renderMyCompanies(data || []);
   } catch {
+    if (currentUser?.id !== ownerUserId) return;
     renderMyCompanies([], 'Connection interrupted. Your company profiles could not be loaded. Please try again.');
   }
 }
@@ -844,10 +847,12 @@ async function loadMyProducts() {
   const target = $('#myProductsList');
   const addButton = $('#addProductBtn');
   if (!target || !supabase || !currentUser) return;
+  const ownerUserId = currentUser.id;
   target.innerHTML = '<p class="my-company-empty">Loading your products…</p>';
   try {
     const { data: companies, error: companyError } = await supabase.from('companies')
-      .select('id,name').eq('owner_id', currentUser.id).order('name');
+      .select('id,name').eq('owner_id', ownerUserId).order('name');
+    if (currentUser?.id !== ownerUserId) return;
     if (companyError) {
       target.innerHTML = '<p class="my-company-empty">Could not load your companies: ' + safe(companyError.message) + '</p>';
       if (addButton) addButton.disabled = true;
@@ -868,6 +873,7 @@ async function loadMyProducts() {
     const { data: products, error } = await supabase.from('products')
       .select('id,company_id,name,description,category,price,currency,created_at')
       .in('company_id', ids).order('created_at', { ascending: false }).limit(200);
+    if (currentUser?.id !== ownerUserId) return;
     if (error) {
       target.innerHTML = '<p class="my-company-empty">Could not load products: ' + safe(error.message) + '</p>';
       return;
@@ -882,6 +888,7 @@ async function loadMyProducts() {
     }
     renderMyProducts();
   } catch {
+    if (currentUser?.id !== ownerUserId) return;
     if (addButton) addButton.disabled = true;
     target.innerHTML = '<p class="my-company-empty">Connection interrupted. Your products could not be loaded. Please try again.</p>';
   }
