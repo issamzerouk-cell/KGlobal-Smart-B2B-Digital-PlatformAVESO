@@ -38,7 +38,7 @@ The base schema is in `supabase/schema.sql`. The repository also contains additi
 
 The application additionally references `promotion_requests`, `subscription_plans`, `kaveso_app_owner` and `public_directory`. Confirm their structure and policies in the connected Supabase project before applying any new schema changes. The owner registry must contain the authenticated application owner's user ID before owner-only dashboard actions can work. After the intended owner has registered, use `supabase/operations/link_kaveso_owner.sql`: replace its placeholder email, run it once in the Supabase SQL Editor as project administrator, and verify the returned owner row. The script intentionally fails if the account is not registered or the singleton registry row is missing. Do not assign owner access to an unverified account.
 
-For a new Supabase project, review the base schema and all required migrations before applying them. For an existing project, do not rerun schema changes blindly; compare the current database structure first.
+For a read-only inventory of the tables, columns and RLS flags used by the app, run `supabase/operations/check_release_readiness.sql`. For a new Supabase project, review the base schema and all required migrations before applying them. For an existing project, do not rerun schema changes blindly; compare the current database structure first.
 
 ## Build and automated checks
 
