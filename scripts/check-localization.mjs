@@ -60,10 +60,10 @@ assert.match(auditMigration, /using \(public\.is_kaveso_app_owner\(\)\)/, 'Owner
 assert.ok(backend.includes('!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)'), 'Password recovery must enforce letter and number requirements');
 
 const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(match => match[1]);
-const labelForIds = new Set([...html.matchAll(/<label\\b[^>]*\\bfor=[\\"']([^\\"']+)[\\"']/gi)].map(match => match[1]));
-const unnamedInputs = [...html.matchAll(/<input\\b[^>]*>/gi)].map(match => match[0]).filter(tag => {
-  const id = tag.match(/\\bid=[\\"']([^\\"']+)[\\"']/i)?.[1];
-  return id && !labelForIds.has(id) && !/\\baria-label\\s*=/.test(tag);
+const labelForIds = new Set([...html.matchAll(/<label\b[^>]*\bfor=["']([^"']+)["']/gi)].map(match => match[1]));
+const unnamedInputs = [...html.matchAll(/<input\b[^>]*>/gi)].map(match => match[0]).filter(tag => {
+  const id = tag.match(/\bid=["']([^"']+)["']/i)?.[1];
+  return id && !labelForIds.has(id) && !/\baria-label\s*=/.test(tag);
 });
 assert.deepEqual(unnamedInputs, [], 'Every static input must have an associated label or accessible name');
 assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML id attributes found');
