@@ -335,21 +335,32 @@ async function loadOwnerAuditLog() {
   const target = $('#ownerAuditLogList');
   if (!target || !supabase || !currentUser) return;
   target.innerHTML = '<p class="my-company-empty">Loading owner activity…</p>';
-  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
-    .select('owner_user_id').eq('singleton', true).maybeSingle();
-  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
-  const { data: rows, error } = await supabase.from('kaveso_owner_audit_log')
-    .select('company_name,old_status,new_status,actor_user_id,changed_at')
-    .order('changed_at', { ascending: false }).limit(100);
-  if (error) {
-    target.innerHTML = '<p class="my-company-empty">Activity log is not available yet. Apply the owner audit-log SQL migration. ' + safe(error.message) + '</p>';
-    return;
+  try {
+    const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+      .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (ownerError) {
+      target.innerHTML = '<p class="my-company-empty">Owner activity is temporarily unavailable. Please try again.</p>';
+      return;
+    }
+    if (!ownerRow || ownerRow.owner_user_id !== currentUser.id) {
+      target.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
+      return;
+    }
+    const { data: rows, error } = await supabase.from('kaveso_owner_audit_log')
+      .select('company_name,old_status,new_status,actor_user_id,changed_at')
+      .order('changed_at', { ascending: false }).limit(100);
+    if (error) {
+      target.innerHTML = '<p class="my-company-empty">Activity log is not available yet. Apply the owner audit-log SQL migration. ' + safe(error.message) + '</p>';
+      return;
+    }
+    target.innerHTML = (rows || []).map(row => {
+      const when = row.changed_at ? formatDate(row.changed_at, true) : 'Time unavailable';
+      const previous = row.old_status || 'unset';
+      return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + '</strong><span class="my-company-status">' + safe(row.new_status) + '</span></div><p>Status changed: ' + safe(previous) + ' → ' + safe(row.new_status) + '</p><p>' + safe(when) + '</p></article>';
+    }).join('') || '<p class="my-company-empty">No company review activity has been recorded yet.</p>';
+  } catch {
+    target.innerHTML = '<p class="my-company-empty">Connection interrupted. Owner activity could not be loaded. Please try again.</p>';
   }
-  target.innerHTML = (rows || []).map(row => {
-    const when = row.changed_at ? formatDate(row.changed_at, true) : 'Time unavailable';
-    const previous = row.old_status || 'unset';
-    return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + '</strong><span class="my-company-status">' + safe(row.new_status) + '</span></div><p>Status changed: ' + safe(previous) + ' → ' + safe(row.new_status) + '</p><p>' + safe(when) + '</p></article>';
-  }).join('') || '<p class="my-company-empty">No company review activity has been recorded yet.</p>';
 }
 
 async function loadOwnerCompanyReviews() {
