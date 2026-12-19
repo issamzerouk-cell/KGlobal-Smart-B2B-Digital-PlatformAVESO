@@ -117,6 +117,8 @@ for (const table of ['profiles','companies','products','trade_inquiries','promot
   assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
 }
 assert.match(releaseReadinessSql, /relrowsecurity as row_level_security_enabled/i, 'Release readiness check must report RLS status');
+assert.match(releaseReadinessSql, /from pg_policies[\s\S]*?policyname[\s\S]*?with_check/i, 'Release readiness check must list installed RLS policies');
+assert.match(releaseReadinessSql, /information_schema\.triggers[\s\S]*?trigger_name[\s\S]*?action_timing/i, 'Release readiness check must list supporting database triggers');
 
 assert.match(monetizationMigration, /revoke all on public\.subscription_plans from anon, authenticated/i, 'Subscription plans must use explicit least-privilege client grants');
 assert.match(monetizationMigration, /revoke all on public\.subscription_requests from anon, authenticated/i, 'Subscription requests must use explicit least-privilege client grants');
