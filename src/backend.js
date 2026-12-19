@@ -239,6 +239,15 @@ function showSession(user) {
     if (ownerPromotionTarget) ownerPromotionTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
     const ownerPricingPanel = $('#ownerPricingPanel');
     if (ownerPricingPanel) ownerPricingPanel.hidden = true;
+    if (companyDialog) companyDialog.style.display = 'none';
+    companyForm?.reset();
+    editingCompanyId = null;
+    if (productDialog) productDialog.style.display = 'none';
+    productForm?.reset();
+    editingProductId = null;
+    if (inquiryDialog) inquiryDialog.style.display = 'none';
+    inquiryForm?.reset();
+    activeInquiryCompanyId = null;
     setAuthMode('signin');
   }
   if (configured) { loadPricingPlans(); if (!signedIn) loadPromotionDashboard(); }
