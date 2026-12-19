@@ -16,6 +16,7 @@ for (const locale of requiredLocales) {
     if (match) break;
   }
   assert.ok(match, `Missing language catalog: ${locale}`);
+  if (locale !== 'en') assert.ok(html.includes(`Object.assign(languageCatalog.${locale}.strings,`), `Missing extended translations: ${locale}`);
 }
 assert.ok(html.includes("'Search':") && html.includes("'Notifications':"), 'Core translation keys are missing');
 assert.match(html, /MutationObserver/, 'Dynamic translation observer is missing');
