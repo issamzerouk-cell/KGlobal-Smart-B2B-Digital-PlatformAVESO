@@ -731,6 +731,7 @@ $('#ownerPromotionPager')?.addEventListener('click', event => {
 $('#ownerPromotionRequests')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-save-promotion]');
   if (!button || !currentUser || !supabase) return;
+  const promotionActorId = currentUser.id;
   const card = button.closest('[data-promotion-id]');
   const id = card?.dataset.promotionId;
   const quoteRaw = card?.querySelector('[data-quote]')?.value.trim();
@@ -744,10 +745,12 @@ $('#ownerPromotionRequests')?.addEventListener('click', async event => {
       payment_status: card.querySelector('[data-payment-status]').value,
       updated_at: new Date().toISOString()
     }).eq('id', id).select('id').maybeSingle();
+    if (currentUser?.id !== promotionActorId) return;
     if (error || !data) { say('Could not update request: ' + (error?.message || 'Owner permission or migration is missing.')); return; }
     say('Commercial request updated.');
     await loadPromotionDashboard();
   } catch {
+    if (currentUser?.id !== promotionActorId) return;
     say('Connection interrupted. The promotion request update was not confirmed. Refresh the dashboard before retrying.');
   } finally {
     button.disabled = false;
