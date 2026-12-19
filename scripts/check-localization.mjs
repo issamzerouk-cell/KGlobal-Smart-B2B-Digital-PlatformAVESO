@@ -174,6 +174,27 @@ assert.ok(ownerSetupMigration.includes('grant update (usd_per_pi,rate_source,rat
 for (const table of ['profiles','companies','products','trade_inquiries','promotion_requests','subscription_plans','subscription_requests','payment_exchange_settings','kaveso_app_owner','kaveso_notifications','kaveso_owner_audit_log','public_directory']) {
   assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
 }
+// Verify the RLS boundary and client grants for every sensitive secondary table.
+assert.match(notificationMigration, /alter table public\\.kaveso_notifications enable row level security/i, 'Notifications must explicitly enable RLS');
+assert.match(notificationMigration, /using \\(recipient_user_id = auth\\.uid\\(\\)\\)/i, 'Notification reads and updates must be restricted to the recipient');
+assert.match(notificationMigration, /grant update \\(is_read\\) on public\\.kaveso_notifications to authenticated/i, 'Users may update only the notification read flag');
+assert.match(notificationMigration, /revoke all on public\\.kaveso_notifications from anon, authenticated/i, 'Notifications must revoke inherited client grants');
+for (const fn of ['kaveso_notify_new_trade_inquiry','kaveso_notify_trade_inquiry_status','kaveso_notify_new_promotion_request','kaveso_notify_promotion_status']) {
+  assert.ok(notificationMigration.includes(`revoke all on function public.${fn}() from public;`), `Notification trigger function ${fn} must not be executable by PUBLIC`);
+}
+assert.match(auditMigration, /alter table public\\.kaveso_owner_audit_log enable row level security/i, 'Owner audit log must explicitly enable RLS');
+assert.match(auditMigration, /revoke all on table public\\.kaveso_owner_audit_log from anon, authenticated/i, 'Owner audit log must revoke inherited client grants');
+assert.match(auditMigration, /using \\(public\\.is_kaveso_app_owner\\(\\)\\)/i, 'Only the designated KAVESO owner may read the audit log');
+assert.match(revenueMigration, /alter table public\\.promotion_requests enable row level security/i, 'Promotion requests must explicitly enable RLS');
+assert.match(revenueMigration, /using \\(auth\\.uid\\(\\) = user_id\\)/i, 'Customers may read only their own promotion requests');
+assert.match(revenueMigration, /owner_user_id = auth\\.uid\\(\\)/i, 'Promotion administration must be limited to the designated owner');
+assert.match(monetizationMigration, /alter table public\\.subscription_plans enable row level security/i, 'Subscription plans must explicitly enable RLS');
+assert.match(monetizationMigration, /alter table public\\.subscription_requests enable row level security/i, 'Subscription requests must explicitly enable RLS');
+assert.match(ownerSetupMigration, /alter table public\\.kaveso_app_owner enable row level security/i, 'Owner registry must explicitly enable RLS');
+assert.match(ownerSetupMigration, /alter table public\\.kaveso_app_owner force row level security/i, 'Owner registry must force RLS');
+assert.match(publicDirectorySeed, /alter table public\\.public_directory enable row level security/i, 'Public directory must explicitly enable RLS');
+assert.match(publicDirectorySeed, /revoke insert, update, delete, truncate, references, trigger[\\s\\S]*?from public\\.public_directory from anon, authenticated/i, 'Public directory must remain read-only to client roles');
+
 assert.match(releaseReadinessSql, /relrowsecurity as row_level_security_enabled/i, 'Release readiness check must report RLS status');
 assert.match(releaseReadinessSql, /relforcerowsecurity as row_level_security_forced/i, 'Release readiness check must report forced RLS status');
 assert.match(releaseReadinessSql, /from pg_policies/i, 'Release readiness check must query installed RLS policies');
