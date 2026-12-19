@@ -118,6 +118,7 @@ function setAuthMode(mode) {
   if (signOutBtn) signOutBtn.hidden = !currentUser;
 }
 let notificationRows = [];
+let notificationRefreshTimer = null;
 async function loadNotifications() {
   const panel = $('#notificationPanel');
   const list = $('#notificationList');
@@ -134,7 +135,7 @@ async function loadNotifications() {
   notificationRows = data || [];
   const unread = notificationRows.filter(row => !row.is_read).length;
   badge.textContent = String(unread);
-  badge.hidden = unread === 0;
+  badge.style.display = unread ? 'inline-grid' : 'none';
   list.innerHTML = notificationRows.map(row => '<article class="my-company-item" style="' + (row.is_read ? 'opacity:.72' : 'border-left:4px solid #8174ff') + '"><div class="my-company-top"><strong>' + safe(row.title) + '</strong><span class="my-company-status">' + (row.is_read ? 'Read' : 'New') + '</span></div><p>' + safe(row.message) + '</p><p class="muted">' + safe(new Date(row.created_at).toLocaleString()) + '</p>' + (!row.is_read ? '<button type="button" data-notification-read="' + safe(row.id) + '">Mark as read</button>' : '') + '</article>').join('') || '<p class="my-company-empty">You have no notifications yet.</p>';
 }
 $('#notificationList')?.addEventListener('click', async event => {
@@ -171,9 +172,13 @@ function showSession(user) {
   }
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
+    if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
+    notificationRefreshTimer = setInterval(loadNotifications, 45000);
     say('Signed in as ' + user.email);
     if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); loadNotifications(); }
   } else {
+    if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
+    notificationRefreshTimer = null;
     const notificationList = $('#notificationList');
     if (notificationList) notificationList.innerHTML = '<p class="my-company-empty">Sign in to view notifications.</p>';
     const notificationBadge = $('#notificationUnreadCount');
