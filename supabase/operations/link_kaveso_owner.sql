@@ -5,7 +5,7 @@
 alter table public.kaveso_app_owner
   add column if not exists email text;
 
-do $
+do $kaveso$
 declare
   target_email text := lower(trim('OWNER_EMAIL_HERE'));
   target_user_id uuid;
@@ -44,7 +44,7 @@ begin
       updated_at = now()
   where singleton = true;
 end
-$$;
+$kaveso$;
 
 -- Verify that exactly the intended account is linked.
 select owner_user_id, email
