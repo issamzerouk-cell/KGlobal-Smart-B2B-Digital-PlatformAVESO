@@ -1112,8 +1112,14 @@ if (!configured) {
       if (signInForm) signInForm.hidden = false;
       $('#newResetPassword').value = '';
       $('#confirmResetPassword').value = '';
-      const { error: signOutError } = await supabase.auth.signOut();
-      if (signOutError) say('Your password was changed, but sign-out could not be confirmed. Close this session and sign in again.');
+      let signOutError = null;
+      try {
+        const result = await supabase.auth.signOut();
+        signOutError = result.error;
+      } catch {
+        signOutError = new Error('Sign-out request was interrupted');
+      }
+      if (signOutError) say('Your password was changed successfully, but sign-out could not be confirmed. Close this session and sign in again.');
       else {
         showSession(null);
         openAuth();
