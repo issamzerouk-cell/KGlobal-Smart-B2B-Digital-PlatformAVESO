@@ -130,19 +130,24 @@ async function loadNotifications() {
   const badge = $('#notificationUnreadCount');
   if (!panel || !list || !badge || !supabase || !currentUser) return;
   badge.hidden = false;
-  const { data, error } = await supabase.from('kaveso_notifications')
-    .select('id,type,title,message,related_table,related_id,is_read,created_at')
-    .order('created_at', { ascending: false }).limit(50);
-  if (error) {
-    list.innerHTML = '<p class="my-company-empty">Notifications are not available yet. Apply the notifications SQL migration.</p>';
+  try {
+    const { data, error } = await supabase.from('kaveso_notifications')
+      .select('id,type,title,message,related_table,related_id,is_read,created_at')
+      .order('created_at', { ascending: false }).limit(50);
+    if (error) {
+      list.textContent = 'Notifications are temporarily unavailable. Check the connection and try again.';
+      badge.textContent = '!';
+      return;
+    }
+    notificationRows = data || [];
+    const unread = notificationRows.filter(row => !row.is_read).length;
+    badge.textContent = String(unread);
+    badge.style.display = unread ? 'inline-grid' : 'none';
+    list.innerHTML = notificationRows.map(row => '<article class="my-company-item" style="' + (row.is_read ? 'opacity:.72' : 'border-left:4px solid #8174ff') + '"><div class="my-company-top"><strong>' + safe(row.title) + '</strong><span class="my-company-status">' + (row.is_read ? 'Read' : 'New') + '</span></div><p>' + safe(row.message) + '</p><p class="muted">' + safe(formatDate(row.created_at, true)) + '</p>' + (!row.is_read ? '<button type="button" data-notification-read="' + safe(row.id) + '">Mark as read</button>' : '') + '</article>').join('') || '<p class="my-company-empty">You have no notifications yet.</p>';
+  } catch {
+    list.textContent = 'Notifications could not be loaded because the connection was interrupted. Please try again.';
     badge.textContent = '!';
-    return;
   }
-  notificationRows = data || [];
-  const unread = notificationRows.filter(row => !row.is_read).length;
-  badge.textContent = String(unread);
-  badge.style.display = unread ? 'inline-grid' : 'none';
-  list.innerHTML = notificationRows.map(row => '<article class="my-company-item" style="' + (row.is_read ? 'opacity:.72' : 'border-left:4px solid #8174ff') + '"><div class="my-company-top"><strong>' + safe(row.title) + '</strong><span class="my-company-status">' + (row.is_read ? 'Read' : 'New') + '</span></div><p>' + safe(row.message) + '</p><p class="muted">' + safe(formatDate(row.created_at, true)) + '</p>' + (!row.is_read ? '<button type="button" data-notification-read="' + safe(row.id) + '">Mark as read</button>' : '') + '</article>').join('') || '<p class="my-company-empty">You have no notifications yet.</p>';
 }
 $('#notificationList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-notification-read]');
