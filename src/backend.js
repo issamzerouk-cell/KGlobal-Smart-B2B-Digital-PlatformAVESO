@@ -675,6 +675,7 @@ inquiryForm?.addEventListener('submit', async event => {
 $('#promotionRequestForm')?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!currentUser) { openAuth(); say('Sign in to request a commercial service.'); return; }
+  const promotionSubmitUserId = currentUser.id;
   if (!supabase) { $('#promotionFeedback').textContent = 'The service request database is not connected.'; return; }
   const button = $('#promotionSubmit'), feedback = $('#promotionFeedback');
   const campaignMarket = $('#promotionTargetMarket')?.value.trim() || '';
@@ -685,7 +686,7 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
     campaignGoal ? 'Campaign goal: ' + campaignGoal : ''
   ].filter(Boolean);
   const payload = {
-    user_id: currentUser.id,
+    user_id: promotionSubmitUserId,
     service_code: $('#promotionService').value,
     company_name: $('#promotionCompany').value.trim(),
     details: briefParts.join('\n\n')
@@ -693,7 +694,9 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
   if (payload.company_name.length < 2 || payload.details.length < 5) { feedback.textContent = 'Please provide a company name and service details.'; return; }
   button.disabled = true; feedback.textContent = 'Sending your request…';
   try {
+    if (currentUser?.id !== promotionSubmitUserId) { feedback.textContent = 'Your account changed. Sign in again before submitting this request.'; return; }
     const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
+    if (currentUser?.id !== promotionSubmitUserId) return;
     if (error || !data?.id) { feedback.textContent = 'Could not submit request: ' + (error?.message || 'No saved request was confirmed. Apply the database migration first.'); return; }
     feedback.textContent = 'Request received. KAVESO will review it and provide a quote. No payment has been taken.';
     $('#promotionDetails').value = '';
