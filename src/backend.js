@@ -109,6 +109,9 @@ backdrop?.addEventListener('click', e => { if (e.target === backdrop) closeAuth(
 
 function setAuthMode(mode) {
   authMode = mode;
+  recoveryRequested = false;
+  const resetForm = $('#passwordResetForm');
+  if (resetForm) resetForm.hidden = true;
   const registering = mode === 'signup';
   if (signInForm) signInForm.hidden = registering || Boolean(currentUser);
   if (signUpForm) signUpForm.hidden = !registering || Boolean(currentUser);
