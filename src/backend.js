@@ -19,6 +19,9 @@ let authMode = 'signin';
 const companyDialog = $('#companyDialog');
 const companyForm = $('#companyForm');
 let currentUser = null;
+let kavesoReviewRows = [];
+let kavesoReviewFilter = 'all';
+let kavesoReviewSearch = '';
 
 function say(text) { if (message) message.textContent = text; }
 function clearSignInFieldErrors() {
@@ -190,6 +193,42 @@ async function loadPricingPlans() {
 
 
 
+function renderOwnerCompanyReviewQueue() {
+  const list = $('#ownerCompanyReviewList');
+  const summary = $('#ownerCompanyReviewSummary');
+  if (!list) return;
+  const counts = kavesoReviewRows.reduce((acc, company) => {
+    const status = String(company.verification_status || 'pending').toLowerCase();
+    acc[status] = (acc[status] || 0) + 1;
+    return acc;
+  }, { pending: 0, verified: 0, rejected: 0 });
+  if (summary) summary.textContent = 'Total: ' + kavesoReviewRows.length + ' · Pending: ' + counts.pending + ' · Verified: ' + counts.verified + ' · Rejected: ' + counts.rejected;
+  const filtered = kavesoReviewRows.filter(company => {
+    const status = String(company.verification_status || 'pending').toLowerCase();
+    const matchesStatus = kavesoReviewFilter === 'all' || status === kavesoReviewFilter;
+    const haystack = [company.name, company.industry, company.country, company.city, company.contact_email].join(' ').toLowerCase();
+    return matchesStatus && haystack.includes(kavesoReviewSearch);
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<p class="my-company-empty">No companies match this filter.</p>';
+    return;
+  }
+  list.innerHTML = filtered.map(company => {
+    const status = String(company.verification_status || 'pending').toLowerCase();
+    const location = [company.city, company.country].filter(Boolean).join(', ');
+    const isOwnCompany = company.owner_id === currentUser.id;
+    const ownNotice = isOwnCompany ? '<p class="my-company-empty">Owner\'s own company profile: self-verification is disabled.</p>' : '';
+    const disabled = isOwnCompany ? ' disabled aria-disabled="true"' : '';
+    return '<article class="my-company-item" data-review-company="' + safe(company.id) + '" data-review-owner="' + safe(company.owner_id) + '">' +
+      '<div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + safe(status) + '</span></div>' +
+      '<p>' + safe(company.industry || 'Unspecified sector') + (location ? ' · ' + safe(location) : '') + '</p>' +
+      '<p>' + safe(company.contact_email || 'No business email supplied') + '</p>' +
+      (company.website ? '<p><a href="' + safe(safeHttpUrl(company.website)) + '" target="_blank" rel="noopener noreferrer">Open website ↗</a></p>' : '') +
+      (company.description ? '<p>' + safe(company.description) + '</p>' : '') + ownNotice +
+      '<div class="my-company-actions"><button type="button" data-review-status="verified"' + disabled + '>Approve / verify</button><button type="button" class="delete" data-review-status="rejected"' + disabled + '>Reject / request changes</button><button type="button" data-review-status="pending"' + disabled + '>Return to pending</button></div></article>';
+  }).join('');
+}
+
 async function loadOwnerCompanyReviews() {
   const panel = $('#ownerCompanyReviewPanel');
   const list = $('#ownerCompanyReviewList');
@@ -204,23 +243,11 @@ async function loadOwnerCompanyReviews() {
     .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
     .order('created_at', { ascending: false }).limit(200);
   if (error) {
-    list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Apply the company-review SQL migration in Supabase. Details: ' + safe(error.message) + '</p>';
+    list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Details: ' + safe(error.message) + '</p>';
     return;
   }
-  list.innerHTML = (rows || []).map(company => {
-    const status = String(company.verification_status || 'pending').toLowerCase();
-    const location = [company.city, company.country].filter(Boolean).join(', ');
-    const isOwnCompany = company.owner_id === currentUser.id;
-    const ownNotice = isOwnCompany ? '<p class="my-company-empty">Owner's own company profile: self-verification is disabled.</p>' : '';
-    const disabled = isOwnCompany ? ' disabled aria-disabled="true"' : '';
-    return '<article class="my-company-item" data-review-company="' + safe(company.id) + '" data-review-owner="' + safe(company.owner_id) + '">' +
-      '<div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + safe(status) + '</span></div>' +
-      '<p>' + safe(company.industry || 'Unspecified sector') + (location ? ' · ' + safe(location) : '') + '</p>' +
-      '<p>' + safe(company.contact_email || 'No business email supplied') + '</p>' +
-      (company.website ? '<p><a href="' + safe(safeHttpUrl(company.website)) + '" target="_blank" rel="noopener noreferrer">Open website ↗</a></p>' : '') +
-      (company.description ? '<p>' + safe(company.description) + '</p>' : '') + ownNotice +
-      '<div class="my-company-actions"><button type="button" data-review-status="verified"' + disabled + '>Approve / verify</button><button type="button" class="delete" data-review-status="rejected"' + disabled + '>Reject / request changes</button><button type="button" data-review-status="pending"' + disabled + '>Return to pending</button></div></article>';
-  }).join('') || '<p class="my-company-empty">No company profiles have been submitted yet.</p>';
+  kavesoReviewRows = rows || [];
+  renderOwnerCompanyReviewQueue();
 }
 
 async function loadPromotionDashboard() {
@@ -257,6 +284,20 @@ async function loadPromotionDashboard() {
   ownerTarget.innerHTML = rows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No commercial service requests have been received.</p>';
 }
 
+
+$('#ownerCompanyReviewFilters')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-review-filter]');
+  if (!button) return;
+  kavesoReviewFilter = button.dataset.reviewFilter || 'all';
+  $('#ownerCompanyReviewFilters').querySelectorAll('[data-review-filter]').forEach(item => {
+    item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+  });
+  renderOwnerCompanyReviewQueue();
+});
+$('#ownerCompanyReviewSearch')?.addEventListener('input', event => {
+  kavesoReviewSearch = String(event.target.value || '').trim().toLowerCase();
+  renderOwnerCompanyReviewQueue();
+});
 
 $('#ownerCompanyReviewList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-review-status]');
