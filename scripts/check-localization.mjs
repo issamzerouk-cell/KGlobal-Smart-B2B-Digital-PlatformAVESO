@@ -10,6 +10,8 @@ const ownerSetupMigration = readFileSync(new URL('../supabase/dual-currency-paym
 const ownerLinkScript = readFileSync(new URL('../supabase/operations/link_kaveso_owner.sql', import.meta.url), 'utf8');
 const publicDirectorySeed = readFileSync(new URL('../supabase/public-directory-seed.sql', import.meta.url), 'utf8');
 const releaseReadinessSql = readFileSync(new URL('../supabase/operations/check_release_readiness.sql', import.meta.url), 'utf8');
+const monetizationMigration = readFileSync(new URL('../supabase/monetization-plans-migration.sql', import.meta.url), 'utf8');
+const revenueMigration = readFileSync(new URL('../supabase/revenue-channels-migration.sql', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
@@ -115,3 +117,7 @@ for (const table of ['profiles','companies','products','trade_inquiries','promot
   assert.ok(releaseReadinessSql.includes(`('${table}')`) || releaseReadinessSql.includes(`'${table}'`), `Release readiness check is missing ${table}`);
 }
 assert.match(releaseReadinessSql, /relrowsecurity as row_level_security_enabled/i, 'Release readiness check must report RLS status');
+
+assert.match(monetizationMigration, /revoke all on public\.subscription_plans from anon, authenticated/i, 'Subscription plans must use explicit least-privilege client grants');
+assert.match(monetizationMigration, /revoke all on public\.subscription_requests from anon, authenticated/i, 'Subscription requests must use explicit least-privilege client grants');
+assert.match(revenueMigration, /revoke all on public\.promotion_requests from anon, authenticated/i, 'Promotion requests must use explicit least-privilege client grants');
