@@ -39,7 +39,10 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
+
+-- This SECURITY DEFINER routine is trigger-only; clients must not execute it directly.
+revoke all on function public.log_kaveso_company_review_change() from public;
 
 drop trigger if exists kaveso_company_review_audit_trigger on public.companies;
 create trigger kaveso_company_review_audit_trigger
