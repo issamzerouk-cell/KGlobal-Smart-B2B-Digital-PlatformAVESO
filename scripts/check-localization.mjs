@@ -6,6 +6,8 @@ const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf
 const ownerMigration = readFileSync(new URL('../supabase/migrations/20261219_company_review_admin.sql', import.meta.url), 'utf8');
 const notificationMigration = readFileSync(new URL('../supabase/migrations/20261219_kaveso_notifications.sql', import.meta.url), 'utf8');
 const auditMigration = readFileSync(new URL('../supabase/migrations/20261219_owner_audit_log.sql', import.meta.url), 'utf8');
+const ownerSetupMigration = readFileSync(new URL('../supabase/dual-currency-payments-migration.sql', import.meta.url), 'utf8');
+const ownerLinkScript = readFileSync(new URL('../supabase/operations/link_kaveso_owner.sql', import.meta.url), 'utf8');
 const requiredLocales = ['en', 'ar', 'fr', 'es', 'de', 'pt', 'zh', 'tr', 'it', 'ru', 'ja'];
 
 assert.match(html, /const languageCatalog\s*=\s*\{/, 'Language catalog is missing');
@@ -98,3 +100,7 @@ assert.match(backend, /passwordResetForm['"]\)\?\.addEventListener\('submit'[\s\
 assert.match(backend, /resendConfirmationBtn['"]\)\?\.addEventListener\('click', async \(\) => \{[\s\S]*?try \{[\s\S]*?auth\.resend[\s\S]*?Connection interrupted\. The confirmation email request was not confirmed[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Resending confirmation email must handle rejected requests and restore its button');
 
 assert.match(backend, /forgotPasswordBtn['"]\)\?\.addEventListener\('click', async \(\) => \{[\s\S]*?try \{[\s\S]*?resetPasswordForEmail[\s\S]*?Connection interrupted\. The password-reset email request was not confirmed[\s\S]*?finally \{[\s\S]*?button\.disabled = false/i, 'Password-reset email requests must handle network failures and restore their button');
+
+assert.match(ownerSetupMigration, /alter table public\.kaveso_app_owner\s+add column if not exists email text/i, 'Owner registry migration must provide the email column used by owner linking');
+assert.match(ownerLinkScript, /set owner_user_id = target_user_id,\s*email = target_email/i, 'Owner-link operation must update both owner identity fields');
+assert.match(ownerLinkScript, /where singleton = true/i, 'Owner-link operation must target only the singleton owner registry row');
