@@ -49,7 +49,15 @@ function readAuthReturn() {
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const error = params.get('error_description') || hash.get('error_description');
   const status = params.get('auth');
-  if (error) { openAuth(); setAuthMode('signin'); say('Email confirmation could not be completed: ' + error.replace(/\+/g, ' ')); }
+  const recovery = status === 'recovery' || hash.get('type') === 'recovery';
+  if (recovery) {
+    openAuth();
+    if (signInForm) signInForm.hidden = true;
+    if (signUpForm) signUpForm.hidden = true;
+    const resetForm = $('#passwordResetForm');
+    if (resetForm) resetForm.hidden = false;
+    say('Choose a new password for your KAVESO account.');
+  } else if (error) { openAuth(); setAuthMode('signin'); say('Email confirmation could not be completed: ' + error.replace(/\+/g, ' ')); }
   else if (status === 'confirmed' || hash.get('type') === 'signup' || hash.has('access_token')) {
     openAuth(); setAuthMode('signin');
     say('Email confirmation link opened. If confirmation succeeded, sign in with your email and password.');
@@ -570,6 +578,36 @@ if (!configured) {
   });
 
   $('#showSignUp')?.addEventListener('click', () => { setAuthMode('signup'); say(''); });
+  $('#forgotPasswordBtn')?.addEventListener('click', async () => {
+    const emailInput = $('#signInEmail');
+    const email = (emailInput?.value || '').normalize('NFKC').replace(/[\\u200B-\\u200D\\uFEFF]/g, '').trim().toLowerCase();
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+      say('Enter your valid account email above first.');
+      emailInput?.focus();
+      return;
+    }
+    say('Sending a secure password-reset link…');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/?auth=recovery'
+    });
+    say(error
+      ? 'Could not send the reset email: ' + error.message
+      : 'If an account exists for this address, a password-reset link has been sent. Check your inbox and spam folder.');
+  });
+  $('#passwordResetForm')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const password = $('#newResetPassword')?.value || '';
+    const confirm = $('#confirmResetPassword')?.value || '';
+    if (password.length < 8) return say('Use at least 8 characters for your new password.');
+    if (password !== confirm) return say('The two passwords do not match.');
+    say('Updating your password…');
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return say('Could not update password: ' + error.message);
+    $('#passwordResetForm').hidden = true;
+    if (signInForm) signInForm.hidden = false;
+    say('Your password has been updated. You can now sign in with the new password.');
+    if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+  });
   // Live validation feedback for the registration form.
   function paintField(input, status, state, text) {
     if (!input || !status) return;
