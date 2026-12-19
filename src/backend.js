@@ -22,7 +22,7 @@ const loginEmailParam = new URLSearchParams(window.location.search).get('kaveso_
 if (loginEmailParam) {
   const loginEmailField = $('#signInEmail');
   if (loginEmailField && !loginEmailField.value) {
-    loginEmailField.value = loginEmailParam.normalize('NFKC').replace(/[\\u200B-\\u200D\\uFEFF]/g, '').trim().toLowerCase();
+    loginEmailField.value = loginEmailParam.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
   }
   const cleanLoginUrl = new URL(window.location.href);
   cleanLoginUrl.searchParams.delete('kaveso_login_email');
