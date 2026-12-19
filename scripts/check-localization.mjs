@@ -28,6 +28,8 @@ assert.match(html, /attributeFilter:\s*\[['"]placeholder['"]/, 'Dynamic form-att
 assert.match(html, /kaveso-language/, 'Language preference persistence is missing');
 assert.match(backend, /function formatMoney\(/, 'Locale-aware currency formatter is missing');
 assert.match(backend, /function formatDate\(/, 'Locale-aware date formatter is missing');
+assert.match(backend, /function safe\(value\)[\s\S]*?replace\(\/\[&<>\"'\]\/g/, 'Database and user-provided text must be HTML-escaped before rendering');
+assert.match(backend, /function safeHttpUrl\(value\)[\s\S]*?\['http:', 'https:'\]\.includes\(url\.protocol\) \? url\.href : ''/, 'External links must reject non-HTTP protocols');
 assert.ok(backend.includes('recoveryRequested = false;') && backend.includes('if (resetForm) resetForm.hidden = true;'), 'Authentication mode must close the password recovery form');
 assert.match(backend, /readAuthReturn\(\)\.catch\(/, 'Authentication callback failures must be handled without an unhandled rejection');
 assert.match(backend, /could not process this authentication link/i, 'Authentication callback fallback message is missing');
