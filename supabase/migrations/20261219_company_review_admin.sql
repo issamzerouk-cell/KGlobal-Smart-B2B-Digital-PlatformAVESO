@@ -56,7 +56,8 @@ begin
 end;
 $$;
 
--- Attach the protection function to the companies table.
+-- Replace either legacy/base-schema trigger name so only one guard runs per update.
+drop trigger if exists protect_company_review_fields on public.companies;
 drop trigger if exists protect_company_review_fields_trigger on public.companies;
 create trigger protect_company_review_fields_trigger
 before update on public.companies

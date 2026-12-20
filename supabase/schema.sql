@@ -61,6 +61,15 @@ alter table public.companies enable row level security;
 alter table public.products enable row level security;
 alter table public.trade_inquiries enable row level security;
 
+-- Explicit least-privilege table grants; RLS policies below remain the row-level authority.
+revoke all on public.profiles, public.companies, public.products, public.trade_inquiries from anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.companies, public.products to anon, authenticated;
+grant insert, update, delete on public.companies, public.products to authenticated;
+grant select, insert, update on public.trade_inquiries to authenticated;
+
+
+
 drop policy if exists "Profiles view own" on public.profiles;
 create policy "Profiles view own" on public.profiles for select to authenticated using (auth.uid() = id);
 drop policy if exists "Profiles insert own" on public.profiles;
@@ -152,7 +161,8 @@ set search_path = public
 as $$
 begin
   if auth.uid() is not null then
-    if new.sender_id is distinct from old.sender_id
+    if new.id is distinct from old.id
+      or new.sender_id is distinct from old.sender_id
       or new.company_id is distinct from old.company_id
       or new.subject is distinct from old.subject
       or new.message is distinct from old.message
@@ -167,6 +177,9 @@ begin
     end if;
     if new.status not in ('in_progress', 'closed') then
       raise exception 'Invalid inquiry status transition';
+    end if;
+    if old.status = 'closed' and new.status <> 'closed' then
+      raise exception 'Closed inquiries cannot be reopened';
     end if;
   end if;
   return new;
