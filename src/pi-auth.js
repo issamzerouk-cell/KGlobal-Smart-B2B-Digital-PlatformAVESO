@@ -6,33 +6,43 @@ function setStatus(message) {
 }
 
 function incompletePaymentFound(payment) {
-  // Payment recovery will be implemented with the server-side payment workflow.
   console.info('Pi reported an incomplete payment:', payment?.identifier || 'unknown');
 }
 
-if (window.Pi && !window.__KAVESO_PI_INITIALIZED__) {
-  try {
-    window.Pi.init({ version: '2.0', sandbox: true });
-    window.__KAVESO_PI_INITIALIZED__ = true;
-  } catch (error) {
-    console.error('Pi SDK initialization failed:', error);
+// Pi.init is asynchronous. Authentication must wait until it has completed.
+const piInitialization = (async () => {
+  if (!window.Pi) {
+    setStatus('Pi SDK did not load. Please reopen KAVESO in Pi Browser and try again.');
+    return false;
   }
-}
+
+  try {
+    await window.Pi.init({ version: '2.0', sandbox: true });
+    window.__KAVESO_PI_INITIALIZED__ = true;
+    setStatus('Pi SDK ready. You can now continue with Pi.');
+    return true;
+  } catch (error) {
+    console.error('KAVESO Pi SDK initialization failed:', error);
+    setStatus('Pi SDK could not initialize: ' + (error?.message || 'Unknown error'));
+    return false;
+  }
+})();
 
 button?.addEventListener('click', async () => {
-  if (!window.Pi) {
-    setStatus('Open KAVESO inside Pi Browser to use Pi sign-in.');
-    return;
-  }
-
   button.disabled = true;
-  setStatus('Connecting securely to Pi…');
+  setStatus('Preparing secure Pi connection…');
 
   try {
+    const ready = await piInitialization;
+    if (!ready || !window.Pi) {
+      throw new Error('Pi SDK is not ready. Reopen this app in Pi Browser and try again.');
+    }
+
+    setStatus('Waiting for Pi sign-in approval…');
     const auth = await window.Pi.authenticate(['username'], incompletePaymentFound);
     if (!auth?.accessToken) throw new Error('Pi did not return an access token.');
 
-    setStatus('Verifying your Pi identity…');
+    setStatus('Verifying your Pi identity securely…');
     const response = await fetch('/api/auth/verify', {
       method: 'POST',
       headers: {
