@@ -32,9 +32,10 @@ The repository has a base schema plus separate feature migrations. Apply them in
 5. Run supabase/dual-currency-payments-migration.sql. This creates the app-owner registry and exchange-rate settings; it prepares database structure only and does not process payments.
 6. Run supabase/revenue-channels-migration.sql.
 7. Run supabase/migrations/20261219_company_review_admin.sql.
-8. Run supabase/migrations/20261219_kaveso_notifications.sql.
-9. Run supabase/migrations/20261219_owner_audit_log.sql.
-10. Run supabase/migrations/20261220_pi_identity_links.sql.
+8. Run supabase/migrations/20261220_subscription_request_owner.sql.
+9. Run supabase/migrations/20261219_kaveso_notifications.sql.
+10. Run supabase/migrations/20261219_owner_audit_log.sql.
+11. Run supabase/migrations/20261220_pi_identity_links.sql.
 
 The Pi identity migration must be applied before Pi sign-in can provision or look up a KAVESO account. It is designed to be re-runnable; if it reports duplicate or null identity rows, investigate those rows rather than deleting data blindly.
 
