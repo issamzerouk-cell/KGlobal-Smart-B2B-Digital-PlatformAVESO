@@ -890,6 +890,38 @@ async function loadCompanies() {
 // Render the bundled public directory immediately; do not wait for Supabase auth/network.
 renderDirectory();
 
+// Accept only a short-lived session returned by the same-origin server-side Pi verification endpoint.
+window.addEventListener('kaveso-pi-session', async (event) => {
+  const session = event.detail || {};
+  if (!configured) {
+    const detail = { ok: false, message: 'KAVESO Supabase public configuration is missing. Add SUPABASE_URL and SUPABASE_ANON_KEY to Vercel and redeploy.' };
+    say(detail.message);
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', { detail }));
+    return;
+  }
+  if (!session.access_token || !session.refresh_token) {
+    const detail = { ok: false, message: 'Pi sign-in did not return a complete KAVESO session.' };
+    say(detail.message);
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', { detail }));
+    return;
+  }
+  const { data, error } = await supabase.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token
+  });
+  if (error || !data.session) {
+    console.error('KAVESO could not store the Pi session:', error?.message || 'No session returned');
+    const detail = { ok: false, message: 'Pi identity was verified, but KAVESO could not start your account session. Please try again.' };
+    say(detail.message);
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', { detail }));
+    return;
+  }
+  closeAuth();
+  window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', {
+    detail: { ok: true, username: session.username || '' }
+  }));
+});
+
 if (!configured) {
   renderDirectory();
   const connectionMessage = 'KAVESO account connection is not configured. In Vercel Production, set SUPABASE_URL and SUPABASE_ANON_KEY (the public anon/publishable key), then redeploy. Never use or expose SUPABASE_SERVICE_ROLE_KEY in the browser.';
