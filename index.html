@@ -1044,17 +1044,31 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
   if(!toggle||!panel||!search||!options||!selected)return;
   const hasNames=typeof Intl!=='undefined'&&typeof Intl.DisplayNames==='function';
   const names=codes.map(code=>{let name=code;try{if(hasNames)name=new Intl.DisplayNames([code],{type:'language'}).of(code)||code;}catch(e){}return {code,name};}).sort((a,b)=>a.name.localeCompare(b.name));
+  const rtlCodes=['ar','fa','he','ur','ps','sd','ug','yi'];
   let active='';
+  try{active=localStorage.getItem('kaveso-language')||'';}catch(e){}
+  function apply(code,announce=false){
+    const item=names.find(x=>x.code===code);
+    if(!item)return;
+    active=item.code;
+    selected.textContent=item.name;
+    document.documentElement.lang=item.code;
+    document.documentElement.dir=rtlCodes.includes(item.code)?'rtl':'ltr';
+    try{localStorage.setItem('kaveso-language',item.code);}catch(e){}
+    if(status&&announce)status.textContent='Selected: '+item.name+'. Page translation is not enabled yet.';
+  }
   function render(query=''){
     const q=query.trim().toLocaleLowerCase();
     const found=names.filter(x=>!q||x.name.toLocaleLowerCase().includes(q));
     options.innerHTML=found.length?found.map(x=>'<button type="button" class="language-option" role="option" data-code="'+x.code+'" aria-selected="'+(x.code===active)+'"><span>'+x.name+'</span>'+(x.code===active?'<span aria-hidden="true">✓</span>':'')+'</button>').join(''):'<div class="language-empty">No matching language found.</div>';
   }
   function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}
+  if(active)apply(active);
   toggle.addEventListener('click',()=>{const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));if(opening){search.value='';render();search.focus();}});
   search.addEventListener('input',()=>render(search.value));
-  options.addEventListener('click',event=>{const button=event.target.closest('[data-code]');if(!button)return;const item=names.find(x=>x.code===button.dataset.code);if(!item)return;active=item.code;selected.textContent=item.name;document.documentElement.lang=item.code;document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(item.code)?'rtl':'ltr';if(status)status.textContent='Selected: '+item.name+'. Full page translation is not enabled yet.';render(search.value);close();});
+  options.addEventListener('click',event=>{const button=event.target.closest('[data-code]');if(!button)return;apply(button.dataset.code,true);render(search.value);close();});
   document.addEventListener('click',event=>{if(!event.target.closest('.language-picker'))close();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){close();toggle.focus();}});
   render();
 })();
 </script>
