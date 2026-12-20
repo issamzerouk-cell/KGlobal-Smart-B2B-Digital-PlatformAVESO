@@ -47,8 +47,9 @@ create policy "KAVESO owner manages promotion requests"
     select 1 from public.kaveso_app_owner o
     where o.singleton = true and o.owner_user_id = auth.uid()
   ));
-grant select, insert on public.promotion_requests to authenticated;
-grant update on public.promotion_requests to authenticated;
+-- Explicitly grant only the operations used by the customer and owner dashboards.
+revoke all on public.promotion_requests from anon, authenticated;
+grant select, insert, update on public.promotion_requests to authenticated;
 
 comment on table public.promotion_requests is
   'Commercial service requests. Revenue totals include only requests manually marked paid by the designated KAVESO owner; no payment gateway is connected.';
