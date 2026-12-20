@@ -979,6 +979,10 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
     <section class="my-company-section" id="ownerPricingPanel" hidden aria-labelledby="ownerPricingHeading">
       <div class="my-company-heading"><h3 id="ownerPricingHeading">Owner pricing control</h3><span>Visible only to the KAVESO application owner</span></div>
       <p class="muted">Set USD prices and plan durations. Only the designated app owner can save changes. Pi conversion remains unset until an approved ecosystem rate is configured.</p>
+      <section class="my-company-section" id="ownerSubscriptionRequestPanel" hidden aria-labelledby="ownerSubscriptionRequestHeading">
+        <div class="my-company-heading"><h3 id="ownerSubscriptionRequestHeading">Subscription requests</h3><span>Owner-only · review requests, not payments</span></div>
+        <div id="ownerSubscriptionRequests" class="my-company-list" aria-live="polite"><p class="my-company-empty">Subscription requests will appear here.</p></div>
+      </section>
       <div id="ownerPricingList" class="my-company-list"><p class="my-company-empty">Loading secure pricing controls…</p></div>
       <div class="my-company-heading" style="margin-top:22px"><h3>Commercial revenue dashboard</h3><span>Owner-only · confirmed receipts</span></div>
       <div id="ownerRevenueSummary" class="dash-grid"><article class="dash-card"><b>Confirmed revenue</b><span>Loading…</span></article><article class="dash-card"><b>Open requests</b><span>Loading…</span></article></div>
@@ -1006,6 +1010,10 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
           <div id="ownerAuditLogList" class="my-company-list" aria-live="polite"><p class="my-company-empty">Activity history will appear here after the SQL migration is applied.</p></div>
         </section>
       </section>
+    </section>
+    <section class="my-company-section" id="mySubscriptionRequestsPanel" aria-labelledby="mySubscriptionRequestsHeading">
+      <div class="my-company-heading"><h3 id="mySubscriptionRequestsHeading">My subscription requests</h3><span>Track your plan request status</span></div>
+      <div id="mySubscriptionRequests" class="my-company-list" aria-live="polite"><p class="my-company-empty">Your plan requests will appear here.</p></div>
     </section>
     <section class="my-company-section" aria-labelledby="myPromotionHeading"><div class="my-company-heading"><h3 id="myPromotionHeading">My promotion & service requests</h3><span>Track your commercial service requests</span></div><div id="myPromotionRequests" class="my-company-list" aria-live="polite"><p class="my-company-empty">Your requests will appear here.</p></div></section><section class="my-company-section" aria-labelledby="myCompanyHeading">
       <div class="my-company-heading"><h3 id="myCompanyHeading">My company profiles</h3><span>Manage your published business presence</span></div>
