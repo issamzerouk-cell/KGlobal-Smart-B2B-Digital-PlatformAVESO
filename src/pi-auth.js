@@ -24,7 +24,7 @@ window.addEventListener('kaveso-pi-session-result', (event) => {
   }
 });
 
-const piSandbox = import.meta.env.VITE_PI_SANDBOX === 'true';
+const piSandbox = import.meta.env.VITE_PI_SANDBOX !== 'false';
 const piInitialization = (async () => {
   for (let attempt = 0; attempt < 40 && !window.Pi; attempt += 1) {
     await new Promise(resolve => setTimeout(resolve, 250));
