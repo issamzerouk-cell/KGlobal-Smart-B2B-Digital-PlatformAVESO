@@ -23,14 +23,19 @@ export default async function handler(req, res) {
     }
 
     const identity = await piResponse.json();
-    if (!identity?.uid || !identity?.username) {
+    // Pi's documented UserDTO may wrap identity fields in `user`.
+    // Accept the documented nested shape and the flat shape for compatibility.
+    const verifiedUser = identity?.user || identity;
+    const uid = verifiedUser?.uid;
+    const username = verifiedUser?.username;
+    if (typeof uid !== 'string' || !uid || typeof username !== 'string' || !username) {
       return res.status(502).json({ error: 'Pi returned an incomplete identity response.' });
     }
 
     return res.status(200).json({
       verified: true,
-      uid: identity.uid,
-      username: identity.username
+      uid,
+      username
     });
   } catch {
     return res.status(502).json({ error: 'Could not reach Pi identity verification service.' });
