@@ -1643,4 +1643,92 @@ languageSelect.addEventListener('change',()=>{
   #directory .company-title-row h3 { font-size:14px; }
 }
 </style>
+<style>
+/* KAVESO mobile company-card readability and touch targets */
+@media (max-width: 680px) {
+  #directory .card {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:9px;
+    padding:16px;
+    border-radius:15px;
+    background:linear-gradient(160deg,#fff 0%,#fbfaff 100%);
+    box-shadow:0 7px 20px #24336b0b;
+  }
+  #directory .card .type {
+    align-self:flex-start;
+    margin:0;
+    padding:6px 9px;
+    border-radius:20px;
+    background:#f0eeff;
+    color:#6558c9;
+    font-size:10px;
+    line-height:1.4;
+  }
+  #directory .company-title-row {
+    align-items:center;
+    gap:12px;
+    margin:2px 0;
+  }
+  #directory .company-logo,
+  #directory .company-logo-fallback {
+    width:50px;
+    height:50px;
+    flex-basis:50px;
+    border-radius:13px;
+  }
+  #directory .company-title-row h3 {
+    min-width:0;
+    font-size:17px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  #directory .card p {
+    min-height:0;
+    margin:0;
+    color:#64708c;
+    font-size:13px;
+    line-height:1.65;
+  }
+  #directory .card .place {
+    padding-top:8px;
+    border-top:1px solid #edf0f8;
+    color:#596786;
+    font-size:12px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+  }
+  #directory .card .tag {
+    align-self:flex-start;
+    max-width:100%;
+    margin:0;
+    padding:7px 9px;
+    white-space:normal;
+    line-height:1.45;
+    font-size:10px;
+  }
+  #directory .card .company-website-link,
+  #directory .card .shortlist-toggle {
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:46px;
+    margin:0;
+    padding:11px 13px;
+    border-radius:10px;
+    text-align:center;
+    font-size:12px;
+    line-height:1.4;
+  }
+  #directory .card .company-website-link { margin-top:3px; }
+  #directory .card .shortlist-toggle + .shortlist-toggle { margin-top:0; }
+}
+@media (max-width: 380px) {
+  #directory .card { padding:13px; }
+  #directory .company-title-row h3 { font-size:15px; }
+}
+</style>
 \n<script>\n// Route the homepage search into the full public directory without requiring sign-in.\ndocument.getElementById("heroQuickSearch")?.addEventListener("submit", function(event) {\n  event.preventDefault();\n  const query = document.getElementById("heroSearchInput")?.value?.trim() || "";\n  const directoryInput = document.getElementById("search");\n  if (directoryInput) { directoryInput.value = query; }\n  document.getElementById("directory")?.scrollIntoView({ behavior: "smooth", block: "start" });\n  if (directoryInput && query) {\n    window.setTimeout(() => document.getElementById("directorySearchBtn")?.click(), 250);\n  } else { directoryInput?.focus(); }\n});\n</script>\n</body></html>
