@@ -15,6 +15,7 @@ const viteConfig = readFileSync(new URL('../vite.config.js', import.meta.url), '
 const piAuth = readFileSync(new URL('../src/pi-auth.js', import.meta.url), 'utf8');
 const piSession = readFileSync(new URL('../api/auth/pi-session.js', import.meta.url), 'utf8');
 const piIdentityMigration = readFileSync(new URL('../supabase/migrations/20261220_pi_identity_links.sql', import.meta.url), 'utf8');
+const subscriptionOwnerMigration = readFileSync(new URL('../supabase/migrations/20261220_subscription_request_owner.sql', import.meta.url), 'utf8');
 assert.match(html, /id="languageToggle"/, 'Searchable language picker toggle is missing');
 assert.match(html, /id="languagePanel"/, 'Searchable language picker panel is missing');
 assert.match(html, /id="piLoginBtn"/, 'Pi sign-in button is missing from the account dialog');
@@ -26,6 +27,8 @@ assert.match(piSession, /https:\/\/api\.minepi\.com\/v2\/me/, 'Server must verif
 assert.match(viteConfig, /process\.env\.SUPABASE_URL/, 'Vite must read Vercel-injected Supabase URL variables');
 assert.match(viteConfig, /process\.env\.SUPABASE_ANON_KEY/, 'Vite must read Vercel-injected public anon-key variables');
 assert.match(piIdentityMigration, /enable row level security/i, 'Pi identity mapping must have RLS enabled');
+assert.match(subscriptionOwnerMigration, /public\.is_kaveso_app_owner\(\)/, 'Subscription request review must be restricted to the registered KAVESO owner');
+assert.match(subscriptionOwnerMigration, /grant select, update \(status\) on public\.subscription_requests to authenticated/i, 'Authenticated users must only receive the intended subscription status update grant');
 
 const ownerMigration = readFileSync(new URL('../supabase/migrations/20261219_company_review_admin.sql', import.meta.url), 'utf8');
 const notificationMigration = readFileSync(new URL('../supabase/migrations/20261219_kaveso_notifications.sql', import.meta.url), 'utf8');
