@@ -114,7 +114,7 @@ export default async function handler(req, res) {
     } else {
       const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
         app_metadata: { provider: 'pi', providers: ['pi'], pi_uid: uid },
-        user_metadata: { full_name: `Pi user @${username}`, account_type: 'individual' }
+        user_metadata: { full_name: `Pi user @${username}`, pi_username: username, auth_provider: 'pi', account_type: 'individual' }
       });
       if (updateError) {
         console.error('KAVESO Pi profile sync failed:', updateError.message);
