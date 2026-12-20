@@ -87,7 +87,10 @@ body{background:#f4f6ff}
 @media(max-width:620px){.industry-band,.workflow{padding:52px 22px}.industry-head{display:block}.industry-grid{grid-template-columns:repeat(2,1fr)}.workflow-grid{grid-template-columns:1fr}}
 
 /* Restore the original simple language dropdown */
-.language-picker,.language-toggle,.language-panel,.language-options,.language-option,.language-empty{display:none!important}
+/* Keep the searchable language picker visible; hide only its closed panel. */
+.language-picker{display:block!important;position:relative}
+.language-toggle{display:flex!important}
+.language-panel[hidden]{display:none!important}
 .language-wrap select{display:block;max-width:190px;min-width:150px;border:1px solid #59658b;border-radius:8px;padding:10px 12px;background:#202b50;color:white;font:600 12px 'DM Sans';outline:none}
 .language-wrap option{background:white;color:#192342}
 .language-wrap select#languageSelect{display:block!important;visibility:visible!important;opacity:1!important;flex:0 1 190px;min-width:145px;min-height:40px}
