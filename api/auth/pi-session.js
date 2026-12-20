@@ -4,7 +4,8 @@ import { createHash, createHmac } from 'node:crypto';
 const PI_ME_URL = 'https://api.minepi.com/v2/me';
 
 function json(res, status, body) {
-  return res.status(status).setHeader('Cache-Control', 'no-store').json(body);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(status).json(body);
 }
 
 function piAccountEmail(uid) {
