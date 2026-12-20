@@ -18,6 +18,8 @@ const piIdentityMigration = readFileSync(new URL('../supabase/migrations/2026122
 const subscriptionOwnerMigration = readFileSync(new URL('../supabase/migrations/20261220_subscription_request_owner.sql', import.meta.url), 'utf8');
 assert.match(html, /id="languageToggle"/, 'Searchable language picker toggle is missing');
 assert.match(html, /id="languagePanel"/, 'Searchable language picker panel is missing');
+assert.doesNotMatch(html, /\.language-picker\s*,\s*\.language-toggle\s*,\s*\.language-panel\s*,\s*\.language-options\s*,\s*\.language-option\s*,\s*\.language-empty\s*\{\s*display\s*:\s*none\s*!important/i, 'Language picker controls must not be globally hidden');
+assert.match(html, /\.language-picker\s*\{\s*display\s*:\s*block\s*!important/i, 'Searchable language picker must remain visible');
 assert.match(html, /id="piLoginBtn"/, 'Pi sign-in button is missing from the account dialog');
 assert.match(html, /src="\/src\/pi-auth.js"/, 'Pi authentication module is not loaded');
 assert.match(backend, /kaveso-language-changed/, 'Locale-sensitive dashboards must refresh after a language change');
