@@ -14,7 +14,22 @@ const signInForm = $('#signInForm');
 const signUpForm = $('#signUpForm');
 const accountBtn = $('#accountBtn');
 const signOutBtn = $('#signOutBtn');
+
 const authDescription = $('#authDescription');
+// Restore an email passed back by an interrupted browser form submission, then
+// remove it from the address bar so the address is not retained in browser history.
+const loginEmailParam = new URLSearchParams(window.location.search).get('kaveso_login_email');
+if (loginEmailParam) {
+  const loginEmailField = $('#signInEmail');
+  if (loginEmailField && !loginEmailField.value) {
+    loginEmailField.value = loginEmailParam.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
+  }
+  const cleanLoginUrl = new URL(window.location.href);
+  cleanLoginUrl.searchParams.delete('kaveso_login_email');
+  if (window.history?.replaceState) {
+    window.history.replaceState({}, document.title, cleanLoginUrl.pathname + cleanLoginUrl.search + cleanLoginUrl.hash);
+  }
+}
 let authMode = 'signin';
 const companyDialog = $('#companyDialog');
 const companyForm = $('#companyForm');
@@ -71,6 +86,11 @@ async function readAuthReturn() {
     return;
   }
   if (recovery) {
+    if (!supabase) {
+      openAuth(); setAuthMode('signin');
+      say('Password recovery is not available because account services are not configured.');
+      return;
+    }
     if (params.has('code')) {
       const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(params.get('code'));
       if (exchangeError) {
@@ -89,8 +109,10 @@ async function readAuthReturn() {
       }
     }
     const { data } = await supabase.auth.getSession();
-    if (data.session) showPasswordRecovery();
-    else {
+    if (data.session) {
+      if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+      showPasswordRecovery();
+    } else {
       openAuth(); setAuthMode('signin');
       say('The recovery link did not create a secure session. Request a new reset email and open its newest link in Chrome.');
     }
@@ -109,6 +131,9 @@ backdrop?.addEventListener('click', e => { if (e.target === backdrop) closeAuth(
 
 function setAuthMode(mode) {
   authMode = mode;
+  recoveryRequested = false;
+  const resetForm = $('#passwordResetForm');
+  if (resetForm) resetForm.hidden = true;
   const registering = mode === 'signup';
   if (signInForm) signInForm.hidden = registering || Boolean(currentUser);
   if (signUpForm) signUpForm.hidden = !registering || Boolean(currentUser);
@@ -125,36 +150,91 @@ async function loadNotifications() {
   const badge = $('#notificationUnreadCount');
   if (!panel || !list || !badge || !supabase || !currentUser) return;
   badge.hidden = false;
-  const { data, error } = await supabase.from('kaveso_notifications')
-    .select('id,type,title,message,related_table,related_id,is_read,created_at')
-    .order('created_at', { ascending: false }).limit(50);
-  if (error) {
-    list.innerHTML = '<p class="my-company-empty">Notifications are not available yet. Apply the notifications SQL migration.</p>';
+  const recipientUserId = currentUser.id;
+  try {
+    const { data, error } = await supabase.from('kaveso_notifications')
+      .select('id,type,title,message,related_table,related_id,is_read,created_at')
+      .eq('recipient_user_id', recipientUserId)
+      .order('created_at', { ascending: false }).limit(50);
+    // A response for a previous account must never overwrite the current account's panel.
+    if (currentUser?.id !== recipientUserId) return;
+    if (error) {
+      list.textContent = 'Notifications are temporarily unavailable. Check the connection and try again.';
+      badge.textContent = '!';
+      return;
+    }
+    notificationRows = data || [];
+    const unread = notificationRows.filter(row => !row.is_read).length;
+    badge.textContent = String(unread);
+    badge.style.display = unread ? 'inline-grid' : 'none';
+    list.innerHTML = notificationRows.map(row => '<article class="my-company-item" style="' + (row.is_read ? 'opacity:.72' : 'border-left:4px solid #8174ff') + '"><div class="my-company-top"><strong>' + safe(row.title) + '</strong><span class="my-company-status">' + (row.is_read ? 'Read' : 'New') + '</span></div><p>' + safe(row.message) + '</p><p class="muted">' + safe(formatDate(row.created_at, true)) + '</p>' + (!row.is_read ? '<button type="button" data-notification-read="' + safe(row.id) + '">Mark as read</button>' : '') + '</article>').join('') || '<p class="my-company-empty">You have no notifications yet.</p>';
+  } catch {
+    if (currentUser?.id !== recipientUserId) return;
+    list.textContent = 'Notifications could not be loaded because the connection was interrupted. Please try again.';
     badge.textContent = '!';
-    return;
   }
-  notificationRows = data || [];
-  const unread = notificationRows.filter(row => !row.is_read).length;
-  badge.textContent = String(unread);
-  badge.style.display = unread ? 'inline-grid' : 'none';
-  list.innerHTML = notificationRows.map(row => '<article class="my-company-item" style="' + (row.is_read ? 'opacity:.72' : 'border-left:4px solid #8174ff') + '"><div class="my-company-top"><strong>' + safe(row.title) + '</strong><span class="my-company-status">' + (row.is_read ? 'Read' : 'New') + '</span></div><p>' + safe(row.message) + '</p><p class="muted">' + safe(new Date(row.created_at).toLocaleString()) + '</p>' + (!row.is_read ? '<button type="button" data-notification-read="' + safe(row.id) + '">Mark as read</button>' : '') + '</article>').join('') || '<p class="my-company-empty">You have no notifications yet.</p>';
 }
 $('#notificationList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-notification-read]');
   if (!button || !currentUser || !supabase) return;
+  const notificationUserId = currentUser.id;
   button.disabled = true;
-  const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
-    .eq('id', button.dataset.notificationRead).eq('recipient_user_id', currentUser.id);
-  if (error) { button.disabled = false; say('Could not mark notification as read: ' + error.message); return; }
-  await loadNotifications();
+  try {
+    const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
+      .eq('id', button.dataset.notificationRead).eq('recipient_user_id', notificationUserId);
+    if (currentUser?.id !== notificationUserId) return;
+    if (error) { say('Could not mark notification as read: ' + error.message); return; }
+    await loadNotifications();
+  } catch {
+    if (currentUser?.id !== notificationUserId) return;
+    say('Connection interrupted. The notification could not be marked as read. Please try again.');
+  } finally {
+    button.disabled = false;
+  }
 });
 $('#notificationMarkAllRead')?.addEventListener('click', async () => {
   if (!currentUser || !supabase) return;
-  const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
-    .eq('recipient_user_id', currentUser.id).eq('is_read', false);
-  if (error) { say('Could not update notifications: ' + error.message); return; }
-  await loadNotifications();
+  const notificationUserId = currentUser.id;
+  try {
+    const { error } = await supabase.from('kaveso_notifications').update({ is_read: true })
+      .eq('recipient_user_id', notificationUserId).eq('is_read', false);
+    if (currentUser?.id !== notificationUserId) return;
+    if (error) { say('Could not update notifications: ' + error.message); return; }
+    await loadNotifications();
+  } catch {
+    if (currentUser?.id !== notificationUserId) return;
+    say('Connection interrupted. Notifications could not be updated. Please try again.');
+  }
 });
+
+let profileIdentityRequest = 0;
+async function loadProfileIdentity(user) {
+  if (!user?.id || !supabase) return;
+  const requestId = ++profileIdentityRequest;
+  const identity = $('#dashboardIdentity');
+  if (!identity) return;
+  const metadataName = String(user.user_metadata?.full_name || '').normalize('NFKC').trim();
+  const initialName = metadataName || 'KAVESO member';
+  identity.textContent = initialName + ' · ' + (user.email || '');
+  if (accountBtn && currentUser?.id === user.id && metadataName) accountBtn.textContent = metadataName;
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (requestId !== profileIdentityRequest || currentUser?.id !== user.id) return;
+    const profileName = String(data?.full_name || '').normalize('NFKC').trim();
+    const displayName = profileName || metadataName || 'KAVESO member';
+    identity.textContent = displayName + ' · ' + (user.email || '');
+    if (accountBtn && currentUser?.id === user.id) accountBtn.textContent = displayName;
+  } catch (error) {
+    if (requestId !== profileIdentityRequest || currentUser?.id !== user.id) return;
+    // Keep the safe metadata fallback if the profile cannot be loaded.
+    console.warn('KAVESO profile name could not be loaded:', error?.message || error);
+  }
+}
 
 function showSession(user) {
   currentUser = user || null;
@@ -168,8 +248,10 @@ function showSession(user) {
   if (dashboard) dashboard.style.display = signedIn ? 'block' : 'none';
   const identity = $('#dashboardIdentity');
   if (identity && signedIn) {
-    const fullName = user.user_metadata?.full_name || 'KAVESO member';
-    identity.textContent = fullName + ' · ' + (user.email || '');
+    void loadProfileIdentity(user);
+  } else if (identity) {
+    profileIdentityRequest += 1;
+    identity.textContent = '';
   }
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
@@ -191,6 +273,27 @@ function showSession(user) {
     if (productsTarget) productsTarget.innerHTML = '<p class="my-company-empty">Sign in to view and manage your products.</p>';
     renderInquiryList($('#sentTradeInquiries'), [], 'Sign in to view your sent requests.');
     renderInquiryList($('#receivedTradeInquiries'), [], 'Sign in to view requests sent to your companies.');
+    const ownerReviewPanel = $('#ownerCompanyReviewPanel');
+    if (ownerReviewPanel) ownerReviewPanel.hidden = true;
+    kavesoReviewRows = [];
+    const ownerReviewList = $('#ownerCompanyReviewList');
+    if (ownerReviewList) ownerReviewList.textContent = 'Owner access required.';
+    const ownerAuditList = $('#ownerAuditLogList');
+    if (ownerAuditList) ownerAuditList.textContent = 'Owner access required.';
+    ownerPromotionRows = [];
+    const ownerPromotionTarget = $('#ownerPromotionRequests');
+    if (ownerPromotionTarget) ownerPromotionTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
+    const ownerPricingPanel = $('#ownerPricingPanel');
+    if (ownerPricingPanel) ownerPricingPanel.hidden = true;
+    if (companyDialog) companyDialog.style.display = 'none';
+    companyForm?.reset();
+    editingCompanyId = null;
+    if (productDialog) productDialog.style.display = 'none';
+    productForm?.reset();
+    editingProductId = null;
+    if (inquiryDialog) inquiryDialog.style.display = 'none';
+    inquiryForm?.reset();
+    activeInquiryCompanyId = null;
     setAuthMode('signin');
   }
   if (configured) { loadPricingPlans(); if (!signedIn) loadPromotionDashboard(); }
@@ -198,48 +301,78 @@ function showSession(user) {
 function safe(value) {
   return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
+function formatDate(value, withTime = false) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  const locale = document.documentElement.lang || 'en';
+  try { return withTime ? date.toLocaleString(locale) : date.toLocaleDateString(locale); }
+  catch { return withTime ? date.toLocaleString() : date.toLocaleDateString(); }
+}
+function formatMoney(amount, currency = 'USD') {
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return '—';
+  const locale = document.documentElement.lang || 'en';
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: String(currency || 'USD').toUpperCase(),
+      currencyDisplay: 'code'
+    }).format(value);
+  } catch {
+    return value.toLocaleString(locale) + ' ' + String(currency || 'USD').toUpperCase();
+  }
+}
 async function loadPricingPlans() {
   if (!supabase) return;
-  const { data: plans, error } = await supabase.from('subscription_plans')
-    .select('id,plan_code,display_name,price_usd,billing_interval,is_active')
-    .eq('is_active', true).order('sort_order');
-  if (error) {
-    console.info('KAVESO subscription plans are not available yet:', error.message);
-    return;
-  }
-  (plans || []).forEach(plan => {
-    const target = document.querySelector('[data-plan-price="' + plan.plan_code + '"]');
-    if (!target) return;
-    if (plan.plan_code === 'free' || Number(plan.price_usd) === 0) {
-      target.textContent = 'Free access';
-    } else if (plan.price_usd === null || plan.price_usd === undefined) {
-      target.textContent = 'Contact for price';
-    } else {
-      const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(plan.price_usd));
-      const durationLabel = ({ yearly: 'year', two_years: '2 years', three_years: '3 years', monthly: 'month', custom: 'custom term', free: 'free' })[plan.billing_interval] || plan.billing_interval;
-      target.textContent = amount + ' USD / ' + durationLabel;
-    }
-  });
-
   const panel = $('#ownerPricingPanel');
   const list = $('#ownerPricingList');
-  if (!panel || !list) return;
-  panel.hidden = true;
-  if (!currentUser) return;
-  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
-    .select('owner_user_id').eq('singleton', true).maybeSingle();
-  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
-  panel.hidden = false;
-  const editable = (plans || []).filter(plan => ['business','professional','enterprise'].includes(plan.plan_code));
-  list.innerHTML = editable.map(plan => `
-    <div class="owner-price-row" data-owner-plan="${safe(plan.id)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px;border-bottom:1px solid #e8ebf5">
-      <label style="font-weight:700;min-width:130px" for="owner-price-${safe(plan.plan_code)}">${safe(plan.display_name)}</label>
-      <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px">
-        <input id="owner-price-${safe(plan.plan_code)}" data-owner-price type="number" min="0" step="0.01" value="${plan.price_usd === null ? '' : safe(plan.price_usd)}" placeholder="USD per year" style="width:100%;max-width:170px;padding:10px;border:1px solid #dfe3ee;border-radius:8px">
-        <span>USD · term set by plan</span>
-        <button type="button" data-save-plan-price style="border:0;border-radius:8px;padding:10px 13px;background:#6d60e8;color:#fff;font-weight:700;cursor:pointer">Save</button>
-      </div>
-    </div>`).join('') || '<p class="my-company-empty">No paid plans are available.</p>';
+  if (panel) panel.hidden = true;
+  let pricingUserId = null;
+  try {
+    const { data: plans, error } = await supabase.from('subscription_plans')
+      .select('id,plan_code,display_name,price_usd,billing_interval,is_active')
+      .eq('is_active', true).order('sort_order');
+    if (error) {
+      console.info('KAVESO subscription plans are not available yet:', error.message);
+      return;
+    }
+    (plans || []).forEach(plan => {
+      const target = document.querySelector('[data-plan-price="' + plan.plan_code + '"]');
+      if (!target) return;
+      if (plan.plan_code === 'free' || Number(plan.price_usd) === 0) {
+        target.textContent = 'Free access';
+      } else if (plan.price_usd === null || plan.price_usd === undefined) {
+        target.textContent = 'Contact for price';
+      } else {
+        const amount = formatMoney(plan.price_usd, 'USD');
+        const durationLabel = ({ yearly: 'year', two_years: '2 years', three_years: '3 years', monthly: 'month', custom: 'custom term', free: 'free' })[plan.billing_interval] || plan.billing_interval;
+        target.textContent = amount + ' / ' + durationLabel;
+      }
+    });
+
+    if (!panel || !list || !currentUser) return;
+    pricingUserId = currentUser.id;
+    const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+      .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (currentUser?.id !== pricingUserId) return;
+    if (ownerError || !ownerRow || ownerRow.owner_user_id !== pricingUserId) return;
+    panel.hidden = false;
+    const editable = (plans || []).filter(plan => ['business','professional','enterprise'].includes(plan.plan_code));
+    list.innerHTML = editable.map(plan => `
+      <div class="owner-price-row" data-owner-plan="${safe(plan.id)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px;border-bottom:1px solid #e8ebf5">
+        <label style="font-weight:700;min-width:130px" for="owner-price-${safe(plan.plan_code)}">${safe(plan.display_name)}</label>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:190px">
+          <input id="owner-price-${safe(plan.plan_code)}" data-owner-price type="number" min="0" step="0.01" value="${plan.price_usd === null ? '' : safe(plan.price_usd)}" placeholder="USD plan price" style="width:100%;max-width:170px;padding:10px;border:1px solid #dfe3ee;border-radius:8px">
+          <span>USD · term set by plan</span>
+          <button type="button" data-save-plan-price style="border:0;border-radius:8px;padding:10px 13px;background:#6d60e8;color:#fff;font-weight:700;cursor:pointer">Save</button>
+        </div>
+      </div>`).join('') || '<p class="my-company-empty">No paid plans are available.</p>';
+  } catch {
+    if (pricingUserId && currentUser?.id !== pricingUserId) return;
+    if (panel) panel.hidden = true;
+    say('Connection interrupted. Subscription pricing could not be refreshed. Please try again.');
+  }
 }
 
 
@@ -275,6 +408,7 @@ function renderOwnerCompanyReviewQueue() {
   }
   list.innerHTML = pageRows.map(company => {
     const status = String(company.verification_status || 'pending').toLowerCase();
+    const website = safeHttpUrl(company.website);
     const location = [company.city, company.country].filter(Boolean).join(', ');
     const isOwnCompany = company.owner_id === currentUser.id;
     const ownNotice = isOwnCompany ? '<p class="my-company-empty">Owner\'s own company profile: self-verification is disabled.</p>' : '';
@@ -283,7 +417,7 @@ function renderOwnerCompanyReviewQueue() {
       '<div class="my-company-top"><strong>' + safe(company.name) + '</strong><span class="my-company-status ' + safe(status) + '">' + safe(status) + '</span></div>' +
       '<p>' + safe(company.industry || 'Unspecified sector') + (location ? ' · ' + safe(location) : '') + '</p>' +
       '<p>' + safe(company.contact_email || 'No business email supplied') + '</p>' +
-      (company.website ? '<p><a href="' + safe(safeHttpUrl(company.website)) + '" target="_blank" rel="noopener noreferrer">Open website ↗</a></p>' : '') +
+      (website ? '<p><a href="' + safe(website) + '" target="_blank" rel="noopener noreferrer">Open website ↗</a></p>' : '') +
       (company.description ? '<p>' + safe(company.description) + '</p>' : '') + ownNotice +
       '<div class="my-company-actions"><button type="button" data-review-status="verified"' + disabled + '>Approve / verify</button><button type="button" class="delete" data-review-status="rejected"' + disabled + '>Reject / request changes</button><button type="button" data-review-status="pending"' + disabled + '>Return to pending</button></div></article>';
   }).join('');
@@ -292,44 +426,71 @@ function renderOwnerCompanyReviewQueue() {
 async function loadOwnerAuditLog() {
   const target = $('#ownerAuditLogList');
   if (!target || !supabase || !currentUser) return;
+  const auditUserId = currentUser.id;
   target.innerHTML = '<p class="my-company-empty">Loading owner activity…</p>';
-  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
-    .select('owner_user_id').eq('singleton', true).maybeSingle();
-  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
-  const { data: rows, error } = await supabase.from('kaveso_owner_audit_log')
-    .select('company_name,old_status,new_status,actor_user_id,changed_at')
-    .order('changed_at', { ascending: false }).limit(100);
-  if (error) {
-    target.innerHTML = '<p class="my-company-empty">Activity log is not available yet. Apply the owner audit-log SQL migration. ' + safe(error.message) + '</p>';
-    return;
+  try {
+    const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+      .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (currentUser?.id !== auditUserId) return;
+    if (ownerError) {
+      target.innerHTML = '<p class="my-company-empty">Owner activity is temporarily unavailable. Please try again.</p>';
+      return;
+    }
+    if (!ownerRow || ownerRow.owner_user_id !== auditUserId) {
+      target.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
+      return;
+    }
+    const { data: rows, error } = await supabase.from('kaveso_owner_audit_log')
+      .select('company_name,old_status,new_status,actor_user_id,changed_at')
+      .order('changed_at', { ascending: false }).limit(100);
+    if (currentUser?.id !== auditUserId) return;
+    if (error) {
+      target.innerHTML = '<p class="my-company-empty">Activity log is not available yet. Apply the owner audit-log SQL migration. ' + safe(error.message) + '</p>';
+      return;
+    }
+    target.innerHTML = (rows || []).map(row => {
+      const when = row.changed_at ? formatDate(row.changed_at, true) : 'Time unavailable';
+      const previous = row.old_status || 'unset';
+      return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + '</strong><span class="my-company-status">' + safe(row.new_status) + '</span></div><p>Status changed: ' + safe(previous) + ' → ' + safe(row.new_status) + '</p><p>' + safe(when) + '</p></article>';
+    }).join('') || '<p class="my-company-empty">No company review activity has been recorded yet.</p>';
+  } catch {
+    if (currentUser?.id !== auditUserId) return;
+    target.innerHTML = '<p class="my-company-empty">Connection interrupted. Owner activity could not be loaded. Please try again.</p>';
   }
-  target.innerHTML = (rows || []).map(row => {
-    const when = row.changed_at ? new Date(row.changed_at).toLocaleString() : 'Time unavailable';
-    const previous = row.old_status || 'unset';
-    return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(row.company_name) + '</strong><span class="my-company-status">' + safe(row.new_status) + '</span></div><p>Status changed: ' + safe(previous) + ' → ' + safe(row.new_status) + '</p><p>' + safe(when) + '</p></article>';
-  }).join('') || '<p class="my-company-empty">No company review activity has been recorded yet.</p>';
 }
 
 async function loadOwnerCompanyReviews() {
   const panel = $('#ownerCompanyReviewPanel');
   const list = $('#ownerCompanyReviewList');
   if (!panel || !list || !supabase || !currentUser) return;
+  const reviewUserId = currentUser.id;
   panel.hidden = true;
-  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
-    .select('owner_user_id').eq('singleton', true).maybeSingle();
-  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
-  panel.hidden = false;
-  list.innerHTML = '<p class="my-company-empty">Loading company verification queue…</p>';
-  const { data: rows, error } = await supabase.from('companies')
-    .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
-    .order('created_at', { ascending: false }).limit(200);
-  if (error) {
-    list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Details: ' + safe(error.message) + '</p>';
-    return;
+  try {
+    const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+      .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (currentUser?.id !== reviewUserId) return;
+    if (ownerError || !ownerRow || ownerRow.owner_user_id !== reviewUserId) return;
+    panel.hidden = false;
+    list.innerHTML = '<p class="my-company-empty">Loading company verification queue…</p>';
+    const { data: rows, error } = await supabase.from('companies')
+      .select('id,name,industry,country,city,website,contact_email,description,verification_status,created_at,owner_id')
+      .order('created_at', { ascending: false }).limit(200);
+    if (currentUser?.id !== reviewUserId) return;
+    if (error) {
+      list.innerHTML = '<p class="my-company-empty">Could not load the review queue. Details: ' + safe(error.message) + '</p>';
+      return;
+    }
+    kavesoReviewRows = rows || [];
+    renderOwnerCompanyReviewQueue();
+    await loadOwnerAuditLog();
+  } catch {
+    if (currentUser?.id !== reviewUserId) return;
+    if (panel.hidden) {
+      say('Connection interrupted. KAVESO owner permissions could not be checked. Please try again.');
+      return;
+    }
+    list.innerHTML = '<p class="my-company-empty">Connection interrupted. The company review queue could not be loaded. Please try again.</p>';
   }
-  kavesoReviewRows = rows || [];
-  renderOwnerCompanyReviewQueue();
-  await loadOwnerAuditLog();
 }
 
 let ownerPromotionRows = [];
@@ -349,7 +510,7 @@ function renderOwnerPromotionRequests() {
   const pageRows = rows.slice(ownerPromotionPage * OWNER_PROMOTION_PAGE_SIZE, (ownerPromotionPage + 1) * OWNER_PROMOTION_PAGE_SIZE);
   const pager = $('#ownerPromotionPager');
   if (pager) pager.innerHTML = '<span>Page ' + (ownerPromotionPage + 1) + ' of ' + pages + ' · ' + rows.length + ' matching requests</span><button type="button" data-promotion-page="prev" ' + (ownerPromotionPage === 0 ? 'disabled' : '') + '>Previous</button><button type="button" data-promotion-page="next" ' + (ownerPromotionPage >= pages - 1 ? 'disabled' : '') + '>Next</button>';
-  target.innerHTML = pageRows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No requests match this filter.</p>';
+  target.innerHTML = pageRows.map(row => '<article class="my-company-item" data-promotion-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(row.service_code.replaceAll('_',' ')) + '</strong><span class="my-company-status">' + safe(row.request_status) + '</span></div><p>' + safe(row.details) + '</p><p>Customer ID: ' + safe(row.user_id) + ' · Created: ' + safe(formatDate(row.created_at)) + '</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label>Quote USD <input data-quote type="number" min="0" step="0.01" value="' + (row.quoted_amount_usd == null ? '' : safe(row.quoted_amount_usd)) + '" style="width:110px;padding:8px;border:1px solid #dfe3ee;border-radius:7px"></label><label>Status <select data-request-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="pending" ' + (row.request_status==='pending'?'selected':'') + '>Pending</option><option value="approved" ' + (row.request_status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (row.request_status==='rejected'?'selected':'') + '>Rejected</option><option value="completed" ' + (row.request_status==='completed'?'selected':'') + '>Completed</option></select></label><label>Payment <select data-payment-status style="padding:8px;border:1px solid #dfe3ee;border-radius:7px"><option value="unpaid" ' + (row.payment_status==='unpaid'?'selected':'') + '>Unpaid</option><option value="paid" ' + (row.payment_status==='paid'?'selected':'') + '>Paid</option><option value="refunded" ' + (row.payment_status==='refunded'?'selected':'') + '>Refunded</option></select></label><button type="button" data-save-promotion style="border:0;border-radius:8px;padding:9px 12px;background:#6d60e8;color:#fff;font-weight:700">Save</button></div></article>').join('') || '<p class="my-company-empty">No requests match this filter.</p>';
 }
 let myPromotionFilter = 'all';
 let myPromotionSearch = '';
@@ -375,7 +536,7 @@ function renderMyPromotionRequests(rows) {
     const stages = ['pending','approved','completed'];
     const stageIndex = status === 'rejected' ? -1 : stages.indexOf(status);
     const progress = status === 'rejected' ? 0 : status === 'completed' ? 100 : status === 'approved' ? 66 : 33;
-    return '<article class="my-company-item" style="border:1px solid #e7e7f3;border-radius:14px;padding:16px;margin:10px 0"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(String(row.service_code || '').replaceAll('_',' ')) + '</strong><span class="my-company-status" style="color:' + (statusColor[status] || '#555') + '">' + safe(statusLabel[status] || status) + '</span></div><p style="white-space:pre-wrap">' + safe(brief) + '</p>' + (market ? '<p><strong>Target market:</strong> ' + safe(market) + '</p>' : '') + (goal ? '<p><strong>Campaign goal:</strong> ' + safe(goal) + '</p>' : '') + '<div style="height:7px;background:#ececf5;border-radius:9px;overflow:hidden;margin:12px 0"><div style="height:100%;width:' + progress + '%;background:linear-gradient(90deg,#7565e8,#4e42b7);border-radius:9px"></div></div><p><strong>Request #</strong> ' + safe(String(row.id).slice(0,8).toUpperCase()) + ' · <strong>Submitted:</strong> ' + safe(row.created_at ? new Date(row.created_at).toLocaleDateString() : '—') + '</p><p><strong>Quotation:</strong> ' + (row.quoted_amount_usd == null ? 'Awaiting KAVESO review' : safe(row.quoted_amount_usd) + ' USD') + ' · <strong>Payment:</strong> ' + safe(row.payment_status || 'unpaid') + '</p><p class="muted">' + (status === 'pending' ? 'The KAVESO team is reviewing your request.' : status === 'approved' ? 'Your request has been approved. Check the quotation and payment status with the KAVESO team.' : status === 'completed' ? 'This service request has been marked completed.' : 'The team has not approved this request. Contact KAVESO for clarification.') + '</p></article>';
+    return '<article class="my-company-item" style="border:1px solid #e7e7f3;border-radius:14px;padding:16px;margin:10px 0"><div class="my-company-top"><strong>' + safe(row.company_name) + ' · ' + safe(String(row.service_code || '').replaceAll('_',' ')) + '</strong><span class="my-company-status" style="color:' + (statusColor[status] || '#555') + '">' + safe(statusLabel[status] || status) + '</span></div><p style="white-space:pre-wrap">' + safe(brief) + '</p>' + (market ? '<p><strong>Target market:</strong> ' + safe(market) + '</p>' : '') + (goal ? '<p><strong>Campaign goal:</strong> ' + safe(goal) + '</p>' : '') + '<div style="height:7px;background:#ececf5;border-radius:9px;overflow:hidden;margin:12px 0"><div style="height:100%;width:' + progress + '%;background:linear-gradient(90deg,#7565e8,#4e42b7);border-radius:9px"></div></div><p><strong>Request #</strong> ' + safe(String(row.id).slice(0,8).toUpperCase()) + ' · <strong>Submitted:</strong> ' + safe(row.created_at ? formatDate(row.created_at) : '—') + '</p><p><strong>Quotation:</strong> ' + (row.quoted_amount_usd == null ? 'Awaiting KAVESO review' : safe(formatMoney(row.quoted_amount_usd, 'USD'))) + ' · <strong>Payment:</strong> ' + safe(row.payment_status || 'unpaid') + '</p><p class="muted">' + (status === 'pending' ? 'The KAVESO team is reviewing your request.' : status === 'approved' ? 'Your request has been approved. Check the quotation and payment status with the KAVESO team.' : status === 'completed' ? 'This service request has been marked completed.' : 'The team has not approved this request. Contact KAVESO for clarification.') + '</p></article>';
   }).join('');
   target.innerHTML = filterBar + (cards || '<p class="my-company-empty">' + ((rows || []).length ? 'No requests match your search or status filter.' : 'No service requests yet. Submit a request from Growth Studio to see it here.') + '</p>');
   const search = $('#myPromotionSearch'), filter = $('#myPromotionFilter');
@@ -391,32 +552,50 @@ async function loadPromotionDashboard() {
     if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
     return;
   }
-  const { data: ownRows, error: ownError } = await supabase.from('promotion_requests')
-    .select('id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
-    .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
-  if (ownTarget) {
-    if (ownError) ownTarget.innerHTML = '<p class="my-company-empty">Could not load your service requests: ' + safe(ownError.message) + '</p>';
-    else renderMyPromotionRequests(ownRows || []);
+  const promotionUserId = currentUser.id;
+  // Clear privileged owner data immediately; a new non-owner session must not inherit the previous owner's queue.
+  ownerPromotionRows = [];
+  if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner access required.</p>';
+  try {
+    const { data: ownRows, error: ownError } = await supabase.from('promotion_requests')
+      .select('id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
+      .eq('user_id', promotionUserId).order('created_at', { ascending: false }).limit(30);
+    if (currentUser?.id !== promotionUserId) return;
+    if (ownTarget) {
+      if (ownError) ownTarget.innerHTML = '<p class="my-company-empty">Could not load your service requests: ' + safe(ownError.message) + '</p>';
+      else renderMyPromotionRequests(ownRows || []);
+    }
+    const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+      .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (currentUser?.id !== promotionUserId) return;
+    if (ownerError) {
+      if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Owner dashboard is temporarily unavailable. Please try again.</p>';
+      return;
+    }
+    if (!ownerRow || ownerRow.owner_user_id !== promotionUserId || !ownerTarget) return;
+    ownerTarget.innerHTML = '<p class="my-company-empty">Loading owner requests…</p>';
+    const { data: allRows, error } = await supabase.from('promotion_requests')
+      .select('id,user_id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
+      .order('created_at', { ascending: false }).limit(200);
+    if (currentUser?.id !== promotionUserId) return;
+    if (error) {
+      ownerTarget.innerHTML = '<p class="my-company-empty">Could not load requests: ' + safe(error.message) + '</p>';
+      return;
+    }
+    const rows = allRows || [];
+    ownerPromotionRows = rows;
+    const revenue = rows.filter(row => row.payment_status === 'paid').reduce((sum,row) => sum + Number(row.quoted_amount_usd || 0), 0);
+    const open = rows.filter(row => row.request_status === 'pending' || row.request_status === 'approved').length;
+    const pending = rows.filter(row => row.request_status === 'pending').length;
+    const completed = rows.filter(row => row.request_status === 'completed').length;
+    const summary = $('#ownerRevenueSummary');
+    if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + formatMoney(revenue, 'USD') + ' · marked paid in KAVESO</span></article><article class="dash-card"><b>Open requests</b><span>' + open + '</span></article><article class="dash-card"><b>Pending review</b><span>' + pending + '</span></article><article class="dash-card"><b>Completed</b><span>' + completed + '</span></article>';
+    renderOwnerPromotionRequests();
+  } catch {
+    if (currentUser?.id !== promotionUserId) return;
+    if (ownTarget) ownTarget.innerHTML = '<p class="my-company-empty">Connection interrupted. Your service requests could not be loaded. Please try again.</p>';
+    if (ownerTarget) ownerTarget.innerHTML = '<p class="my-company-empty">Connection interrupted. The promotion dashboard could not be refreshed. Please try again.</p>';
   }
-  const { data: ownerRow } = await supabase.from('kaveso_app_owner')
-    .select('owner_user_id').eq('singleton', true).maybeSingle();
-  if (!ownerRow || ownerRow.owner_user_id !== currentUser.id || !ownerTarget) return;
-  const { data: allRows, error } = await supabase.from('promotion_requests')
-    .select('id,user_id,service_code,company_name,details,quoted_amount_usd,request_status,payment_status,created_at')
-    .order('created_at', { ascending: false }).limit(200);
-  if (error) {
-    ownerTarget.innerHTML = '<p class="my-company-empty">Could not load requests: ' + safe(error.message) + '</p>';
-    return;
-  }
-  const rows = allRows || [];
-  ownerPromotionRows = rows;
-  const revenue = rows.filter(row => row.payment_status === 'paid').reduce((sum,row) => sum + Number(row.quoted_amount_usd || 0), 0);
-  const open = rows.filter(row => row.request_status === 'pending' || row.request_status === 'approved').length;
-  const pending = rows.filter(row => row.request_status === 'pending').length;
-  const completed = rows.filter(row => row.request_status === 'completed').length;
-  const summary = $('#ownerRevenueSummary');
-  if (summary) summary.innerHTML = '<article class="dash-card"><b>Confirmed revenue · latest 200 requests</b><span>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(revenue) + ' · marked paid in KAVESO</span></article><article class="dash-card"><b>Open requests</b><span>' + open + '</span></article><article class="dash-card"><b>Pending review</b><span>' + pending + '</span></article><article class="dash-card"><b>Completed</b><span>' + completed + '</span></article>';
-  renderOwnerPromotionRequests();
 }
 
 
@@ -449,30 +628,39 @@ $('#ownerCompanyReviewList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-review-status]');
   const card = button?.closest('[data-review-company]');
   if (!button || !card || !currentUser || !supabase) return;
+  const reviewActorId = currentUser.id;
   const nextStatus = button.dataset.reviewStatus;
   if (!['pending','verified','rejected'].includes(nextStatus)) return;
-  if (card.dataset.reviewOwner === currentUser.id) {
+  if (card.dataset.reviewOwner === reviewActorId) {
     say('You cannot review or verify your own company profile.');
     return;
   }
   const companyId = card.dataset.reviewCompany;
   button.disabled = true;
-  const { data, error } = await supabase.from('companies')
-    .update({ verification_status: nextStatus }).eq('id', companyId)
-    .select('id,verification_status').maybeSingle();
-  button.disabled = false;
-  if (error || !data) {
-    say('Company review was not saved. Apply the company-review SQL migration first. ' + (error?.message || 'No updated record was returned.'));
-    return;
+  try {
+    const { data, error } = await supabase.from('companies')
+      .update({ verification_status: nextStatus }).eq('id', companyId)
+      .select('id,verification_status').maybeSingle();
+    if (currentUser?.id !== reviewActorId) return;
+    if (error || !data) {
+      say('Company review was not saved. Apply the company-review SQL migration first. ' + (error?.message || 'No updated record was returned.'));
+      return;
+    }
+    say('Company status updated to ' + nextStatus + '.');
+    await loadOwnerCompanyReviews();
+    await loadCompanies();
+  } catch {
+    if (currentUser?.id !== reviewActorId) return;
+    say('Connection interrupted. The company review could not be saved. Please refresh the review queue and try again.');
+  } finally {
+    button.disabled = false;
   }
-  say('Company status updated to ' + nextStatus + '.');
-  await loadOwnerCompanyReviews();
-  await loadCompanies();
 });
 
 $('#ownerPricingList')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-save-plan-price]');
   if (!button || !currentUser || !supabase) return;
+  const pricingActorId = currentUser.id;
   const row = button.closest('[data-owner-plan]');
   const input = row?.querySelector('[data-owner-price]');
   const feedback = $('#ownerPricingMessage');
@@ -480,27 +668,35 @@ $('#ownerPricingList')?.addEventListener('click', async event => {
   const raw = input?.value.trim();
   const price = raw === '' ? null : Number(raw);
   if (!planId || price === null || !Number.isFinite(price) || price < 0) {
-    if (feedback) feedback.textContent = 'Enter a valid annual USD price (zero or greater).';
+    if (feedback) feedback.textContent = 'Enter a valid USD plan price (zero or greater).';
     return;
   }
   button.disabled = true;
   if (feedback) feedback.textContent = 'Saving the new price securely…';
-  const { data, error } = await supabase.from('subscription_plans')
-    .update({ price_usd: price, billing_interval: ({ business: 'yearly', professional: 'two_years', enterprise: 'three_years' })[row.querySelector('[data-owner-price]')?.id.replace('owner-price-', '')] || 'yearly', updated_at: new Date().toISOString() })
-    .eq('id', planId).select('id').maybeSingle();
-  button.disabled = false;
-  if (error || !data) {
-    if (feedback) feedback.textContent = 'Price was not changed: ' + (error?.message || 'The owner permission or database migration is not active.');
-    return;
+  try {
+    const { data, error } = await supabase.from('subscription_plans')
+      .update({ price_usd: price, billing_interval: ({ business: 'yearly', professional: 'two_years', enterprise: 'three_years' })[row.querySelector('[data-owner-price]')?.id.replace('owner-price-', '')] || 'yearly', updated_at: new Date().toISOString() })
+      .eq('id', planId).select('id').maybeSingle();
+    if (currentUser?.id !== pricingActorId) return;
+    if (error || !data) {
+      if (feedback) feedback.textContent = 'Price was not changed: ' + (error?.message || 'The owner permission or database migration is not active.');
+      return;
+    }
+    if (feedback) feedback.textContent = 'Price updated successfully.';
+    await loadPricingPlans();
+  } catch {
+    if (currentUser?.id !== pricingActorId) return;
+    if (feedback) feedback.textContent = 'Connection interrupted. The subscription price was not confirmed as saved. Please try again.';
+  } finally {
+    button.disabled = false;
   }
-  if (feedback) feedback.textContent = 'Price updated successfully.';
-  await loadPricingPlans();
 });
 
 function safeHttpUrl(value) {
   try {
     const url = new URL(String(value || ''));
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return '';
+    return url.href;
   } catch { return ''; }
 }
 let activeInquiryCompanyId = null;
@@ -512,23 +708,31 @@ window.addEventListener('kaveso-open-inquiry', async event => {
   const companyId = String(event.detail?.companyId || '');
   if (!companyId || !supabase) { say('Connect the KAVESO database before sending requests.'); return; }
   if (!currentUser) { say('Sign in to send a business inquiry.'); openAuth(); return; }
-  const { data: company, error } = await supabase.from('companies')
-    .select('id,name,verification_status').eq('id', companyId).eq('verification_status', 'verified').maybeSingle();
-  if (error || !company) { say('This company is not currently available as a verified KAVESO member.'); return; }
-  const { data: ownCompany, error: ownError } = await supabase.from('companies')
-    .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
-  if (ownError) { say('Could not validate the recipient company: ' + ownError.message); return; }
-  if (ownCompany) { say('You cannot send a business inquiry to your own company.'); return; }
-  activeInquiryCompanyId = company.id;
-  $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
-  $('#tradeInquiryFeedback').textContent = '';
-  inquiryForm?.reset();
-  $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
-  if (inquiryDialog) inquiryDialog.style.display = 'flex';
+  const inquiryUserId = currentUser.id;
+  try {
+    const { data: company, error } = await supabase.from('companies')
+      .select('id,name,verification_status').eq('id', companyId).eq('verification_status', 'verified').maybeSingle();
+    if (currentUser?.id !== inquiryUserId) return;
+    if (error || !company) { say('This company is not currently available as a verified KAVESO member.'); return; }
+    const { data: ownCompany, error: ownError } = await supabase.from('companies')
+      .select('id').eq('id', companyId).eq('owner_id', inquiryUserId).maybeSingle();
+    if (currentUser?.id !== inquiryUserId) return;
+    if (ownError) { say('Could not validate the recipient company: ' + ownError.message); return; }
+    if (ownCompany) { say('You cannot send a business inquiry to your own company.'); return; }
+    activeInquiryCompanyId = company.id;
+    $('#tradeInquiryCompanyName').textContent = 'To: ' + company.name;
+    $('#tradeInquiryFeedback').textContent = '';
+    inquiryForm?.reset();
+    if (inquiryDialog) inquiryDialog.style.display = 'flex';
+  } catch {
+    if (currentUser?.id !== inquiryUserId) return;
+    say('Connection interrupted. The company could not be validated for a business inquiry. Please try again.');
+  }
 });
 inquiryForm?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!currentUser || !activeInquiryCompanyId || !supabase) { say('Sign in and select a verified company first.'); return; }
+  const senderUserId = currentUser.id;
   const submit = $('#tradeInquirySubmit');
   const feedback = $('#tradeInquiryFeedback');
   const subject = $('#tradeInquirySubject').value.trim();
@@ -536,22 +740,31 @@ inquiryForm?.addEventListener('submit', async event => {
   if (!subject || !inquiryMessage) { feedback.textContent = 'Enter both a subject and a message.'; return; }
   submit.disabled = true;
   feedback.textContent = 'Sending your business request…';
-  const { data, error } = await supabase.from('trade_inquiries').insert({
-    sender_id: currentUser.id, company_id: activeInquiryCompanyId,
-    subject, message: inquiryMessage, status: 'new'
-  }).select('id').single();
-  submit.disabled = false;
-  if (error) { feedback.textContent = 'Could not send the request: ' + error.message; return; }
-  if (!data?.id) { feedback.textContent = 'The database did not confirm the request. Please try again.'; return; }
-  feedback.textContent = 'Your request was sent successfully.';
-  activeInquiryCompanyId = null;
-  await loadTradeInquiries();
-  setTimeout(() => { if (inquiryDialog) inquiryDialog.style.display = 'none'; }, 1000);
+  try {
+    if (currentUser?.id !== senderUserId) { feedback.textContent = 'Your account changed. Sign in again before sending this request.'; return; }
+    const { data, error } = await supabase.from('trade_inquiries').insert({
+      sender_id: senderUserId, company_id: activeInquiryCompanyId,
+      subject, message: inquiryMessage, status: 'new'
+    }).select('id').single();
+    if (currentUser?.id !== senderUserId) return;
+    if (error) { feedback.textContent = 'Could not send the request: ' + error.message; return; }
+    if (!data?.id) { feedback.textContent = 'The database did not confirm the request. Please try again.'; return; }
+    feedback.textContent = 'Your request was sent successfully.';
+    activeInquiryCompanyId = null;
+    await loadTradeInquiries();
+    setTimeout(() => { if (inquiryDialog) inquiryDialog.style.display = 'none'; }, 1000);
+  } catch {
+    if (currentUser?.id !== senderUserId) return;
+    feedback.textContent = 'Connection interrupted. The request was not confirmed as sent. Please check your requests before retrying.';
+  } finally {
+    submit.disabled = false;
+  }
 });
 
 $('#promotionRequestForm')?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!currentUser) { openAuth(); say('Sign in to request a commercial service.'); return; }
+  const promotionSubmitUserId = currentUser.id;
   if (!supabase) { $('#promotionFeedback').textContent = 'The service request database is not connected.'; return; }
   const button = $('#promotionSubmit'), feedback = $('#promotionFeedback');
   const campaignMarket = $('#promotionTargetMarket')?.value.trim() || '';
@@ -562,19 +775,27 @@ $('#promotionRequestForm')?.addEventListener('submit', async event => {
     campaignGoal ? 'Campaign goal: ' + campaignGoal : ''
   ].filter(Boolean);
   const payload = {
-    user_id: currentUser.id,
+    user_id: promotionSubmitUserId,
     service_code: $('#promotionService').value,
     company_name: $('#promotionCompany').value.trim(),
     details: briefParts.join('\n\n')
   };
   if (payload.company_name.length < 2 || payload.details.length < 5) { feedback.textContent = 'Please provide a company name and service details.'; return; }
   button.disabled = true; feedback.textContent = 'Sending your request…';
-  const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
-  button.disabled = false;
-  if (error || !data?.id) { feedback.textContent = 'Could not submit request: ' + (error?.message || 'No saved request was confirmed. Apply the database migration first.'); return; }
-  feedback.textContent = 'Request received. KAVESO will review it and provide a quote. No payment has been taken.';
-  $('#promotionDetails').value = '';
-  await loadPromotionDashboard();
+  try {
+    if (currentUser?.id !== promotionSubmitUserId) { feedback.textContent = 'Your account changed. Sign in again before submitting this request.'; return; }
+    const { data, error } = await supabase.from('promotion_requests').insert(payload).select('id').single();
+    if (currentUser?.id !== promotionSubmitUserId) return;
+    if (error || !data?.id) { feedback.textContent = 'Could not submit request: ' + (error?.message || 'No saved request was confirmed. Apply the database migration first.'); return; }
+    feedback.textContent = 'Request received. KAVESO will review it and provide a quote. No payment has been taken.';
+    $('#promotionDetails').value = '';
+    await loadPromotionDashboard();
+  } catch {
+    if (currentUser?.id !== promotionSubmitUserId) return;
+    feedback.textContent = 'Connection interrupted. The service request was not confirmed as received. Check your requests before submitting again.';
+  } finally {
+    button.disabled = false;
+  }
 });
 $('#ownerPromotionFilter')?.addEventListener('change', () => { ownerPromotionPage = 0; renderOwnerPromotionRequests(); });
 $('#ownerPromotionSearch')?.addEventListener('input', () => { ownerPromotionPage = 0; renderOwnerPromotionRequests(); });
@@ -587,22 +808,30 @@ $('#ownerPromotionPager')?.addEventListener('click', event => {
 $('#ownerPromotionRequests')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-save-promotion]');
   if (!button || !currentUser || !supabase) return;
+  const promotionActorId = currentUser.id;
   const card = button.closest('[data-promotion-id]');
   const id = card?.dataset.promotionId;
   const quoteRaw = card?.querySelector('[data-quote]')?.value.trim();
   const quote = quoteRaw === '' ? null : Number(quoteRaw);
   if (!id || (quote !== null && (!Number.isFinite(quote) || quote < 0))) { say('Enter a valid non-negative USD quote.'); return; }
   button.disabled = true;
-  const { data, error } = await supabase.from('promotion_requests').update({
-    quoted_amount_usd: quote,
-    request_status: card.querySelector('[data-request-status]').value,
-    payment_status: card.querySelector('[data-payment-status]').value,
-    updated_at: new Date().toISOString()
-  }).eq('id', id).select('id').maybeSingle();
-  button.disabled = false;
-  if (error || !data) { say('Could not update request: ' + (error?.message || 'Owner permission or migration is missing.')); return; }
-  say('Commercial request updated.');
-  await loadPromotionDashboard();
+  try {
+    const { data, error } = await supabase.from('promotion_requests').update({
+      quoted_amount_usd: quote,
+      request_status: card.querySelector('[data-request-status]').value,
+      payment_status: card.querySelector('[data-payment-status]').value,
+      updated_at: new Date().toISOString()
+    }).eq('id', id).select('id').maybeSingle();
+    if (currentUser?.id !== promotionActorId) return;
+    if (error || !data) { say('Could not update request: ' + (error?.message || 'Owner permission or migration is missing.')); return; }
+    say('Commercial request updated.');
+    await loadPromotionDashboard();
+  } catch {
+    if (currentUser?.id !== promotionActorId) return;
+    say('Connection interrupted. The promotion request update was not confirmed. Refresh the dashboard before retrying.');
+  } finally {
+    button.disabled = false;
+  }
 });
 
 let editingCompanyId = null;
@@ -660,16 +889,23 @@ function renderMyCompanies(rows, errorText = '') {
 async function loadMyCompanies() {
   const target = $('#myCompanyProfiles');
   if (!target || !supabase || !currentUser) return;
+  const ownerUserId = currentUser.id;
   target.innerHTML = '<p class="my-company-empty">Loading your company profiles…</p>';
-  const { data, error } = await supabase.from('companies')
-    .select('id,name,description,industry,country,city,website,contact_email,verification_status,created_at')
-    .eq('owner_id', currentUser.id)
-    .order('created_at', { ascending: false });
-  if (error) {
-    renderMyCompanies([], 'Could not load your company profiles: ' + error.message);
-    return;
+  try {
+    const { data, error } = await supabase.from('companies')
+      .select('id,name,description,industry,country,city,website,contact_email,verification_status,created_at')
+      .eq('owner_id', ownerUserId)
+      .order('created_at', { ascending: false });
+    if (currentUser?.id !== ownerUserId) return;
+    if (error) {
+      renderMyCompanies([], 'Could not load your company profiles: ' + error.message);
+      return;
+    }
+    renderMyCompanies(data || []);
+  } catch {
+    if (currentUser?.id !== ownerUserId) return;
+    renderMyCompanies([], 'Connection interrupted. Your company profiles could not be loaded. Please try again.');
   }
-  renderMyCompanies(data || []);
 }
 
 
@@ -718,7 +954,7 @@ function renderMyProducts() {
   target.innerHTML = filtered.map(product => {
     const price = product.price === null || product.price === undefined || product.price === ''
       ? 'Price on request'
-      : safe(product.price) + ' ' + safe(product.currency || 'USD');
+      : safe(formatMoney(product.price, product.currency || 'USD'));
     return '<article class="my-company-item" data-product-id="' + safe(product.id) + '"><div class="my-company-top"><strong>' + safe(product.name) + '</strong><span class="my-company-status">' + safe(product.category || 'Uncategorized') + '</span></div><p>' + safe(myProductCompanyNames[product.company_id] || 'Your company') + ' · ' + price + '</p>' + (product.description ? '<p class="my-company-description">' + safe(product.description) + '</p>' : '') + '<div class="my-company-actions"><button type="button" data-product-action="edit">Edit product</button><button type="button" class="delete" data-product-action="delete">Delete</button></div></article>';
   }).join('');
 }
@@ -726,42 +962,51 @@ async function loadMyProducts() {
   const target = $('#myProductsList');
   const addButton = $('#addProductBtn');
   if (!target || !supabase || !currentUser) return;
+  const ownerUserId = currentUser.id;
   target.innerHTML = '<p class="my-company-empty">Loading your products…</p>';
-  const { data: companies, error: companyError } = await supabase.from('companies')
-    .select('id,name').eq('owner_id', currentUser.id).order('name');
-  if (companyError) {
-    target.innerHTML = '<p class="my-company-empty">Could not load your companies: ' + safe(companyError.message) + '</p>';
+  try {
+    const { data: companies, error: companyError } = await supabase.from('companies')
+      .select('id,name').eq('owner_id', ownerUserId).order('name');
+    if (currentUser?.id !== ownerUserId) return;
+    if (companyError) {
+      target.innerHTML = '<p class="my-company-empty">Could not load your companies: ' + safe(companyError.message) + '</p>';
+      if (addButton) addButton.disabled = true;
+      return;
+    }
+    const owned = companies || [];
+    if (addButton) addButton.disabled = !owned.length;
+    if (!owned.length) {
+      myProductRows = [];
+      myProductCompanyNames = {};
+      target.innerHTML = '<p class="my-company-empty">Create a company profile first, then you can add products.</p>';
+      const summary = $('#myProductsSummary');
+      if (summary) summary.textContent = 'No company profiles yet';
+      return;
+    }
+    const ids = owned.map(company => company.id);
+    myProductCompanyNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
+    const { data: products, error } = await supabase.from('products')
+      .select('id,company_id,name,description,category,price,currency,created_at')
+      .in('company_id', ids).order('created_at', { ascending: false }).limit(200);
+    if (currentUser?.id !== ownerUserId) return;
+    if (error) {
+      target.innerHTML = '<p class="my-company-empty">Could not load products: ' + safe(error.message) + '</p>';
+      return;
+    }
+    myProductRows = products || [];
+    const categories = [...new Set(myProductRows.map(product => product.category || 'Uncategorized'))].sort();
+    const categorySelect = $('#myProductsCategory');
+    if (categorySelect) {
+      const selected = categorySelect.value || 'all';
+      categorySelect.innerHTML = '<option value="all">All categories</option>' + categories.map(value => '<option value="' + safe(value) + '">' + safe(value) + '</option>').join('');
+      categorySelect.value = categories.includes(selected) ? selected : 'all';
+    }
+    renderMyProducts();
+  } catch {
+    if (currentUser?.id !== ownerUserId) return;
     if (addButton) addButton.disabled = true;
-    return;
+    target.innerHTML = '<p class="my-company-empty">Connection interrupted. Your products could not be loaded. Please try again.</p>';
   }
-  const owned = companies || [];
-  if (addButton) addButton.disabled = !owned.length;
-  if (!owned.length) {
-    myProductRows = [];
-    myProductCompanyNames = {};
-    target.innerHTML = '<p class="my-company-empty">Create a company profile first, then you can add products.</p>';
-    const summary = $('#myProductsSummary');
-    if (summary) summary.textContent = 'No company profiles yet';
-    return;
-  }
-  const ids = owned.map(company => company.id);
-  myProductCompanyNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
-  const { data: products, error } = await supabase.from('products')
-    .select('id,company_id,name,description,category,price,currency,created_at')
-    .in('company_id', ids).order('created_at', { ascending: false }).limit(200);
-  if (error) {
-    target.innerHTML = '<p class="my-company-empty">Could not load products: ' + safe(error.message) + '</p>';
-    return;
-  }
-  myProductRows = products || [];
-  const categories = [...new Set(myProductRows.map(product => product.category || 'Uncategorized'))].sort();
-  const categorySelect = $('#myProductsCategory');
-  if (categorySelect) {
-    const selected = categorySelect.value || 'all';
-    categorySelect.innerHTML = '<option value="all">All categories</option>' + categories.map(value => '<option value="' + safe(value) + '">' + safe(value) + '</option>').join('');
-    categorySelect.value = categories.includes(selected) ? selected : 'all';
-  }
-  renderMyProducts();
 }
 
 function renderInquiryList(target, rows, emptyText, companyNames = {}) {
@@ -773,7 +1018,7 @@ function renderInquiryList(target, rows, emptyText, companyNames = {}) {
   target.innerHTML = rows.map(item => {
     const company = companyNames[item.company_id] || 'KAVESO company';
     const status = String(item.status || 'new').replace(/_/g, ' ');
-    const date = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
+    const date = item.created_at ? formatDate(item.created_at) : '';
     const actions = item.received && item.status !== 'closed'
       ? '<div class="inquiry-actions">' + (item.status === 'new' ? '<button type="button" data-inquiry-action="in_progress" data-inquiry-id="' + safe(item.id) + '">Mark in progress</button>' : '') + '<button type="button" data-inquiry-action="closed" data-inquiry-id="' + safe(item.id) + '">Close request</button></div>'
       : '';
@@ -782,71 +1027,86 @@ function renderInquiryList(target, rows, emptyText, companyNames = {}) {
 }
 $('#receivedTradeInquiries')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-inquiry-action][data-inquiry-id]');
-  if (!button || !currentUser) return;
+  if (!button || !currentUser || !supabase) return;
   const nextStatus = button.dataset.inquiryAction;
   if (!['in_progress', 'closed'].includes(nextStatus)) return;
   button.disabled = true;
-  const { data, error } = await supabase.from('trade_inquiries')
-    .update({ status: nextStatus }).eq('id', button.dataset.inquiryId)
-    .select('id').maybeSingle();
-  if (error) {
+  try {
+    const { data, error } = await supabase.from('trade_inquiries')
+      .update({ status: nextStatus }).eq('id', button.dataset.inquiryId)
+      .select('id').maybeSingle();
+    if (error) {
+      say('Could not update this request: ' + error.message);
+      return;
+    }
+    if (!data) {
+      say('This request could not be updated. Check that your company owns it and the database migration is applied.');
+      return;
+    }
+    say(nextStatus === 'closed' ? 'Request marked as closed.' : 'Request marked as in progress.');
+    await loadTradeInquiries();
+  } catch {
+    say('Connection interrupted. The business request status was not confirmed as updated. Refresh the requests list before retrying.');
+  } finally {
     button.disabled = false;
-    say('Could not update this request: ' + error.message);
-    return;
   }
-  if (!data) {
-    button.disabled = false;
-    say('This request could not be updated. Check that your company owns it and the database migration is applied.');
-    return;
-  }
-  say(nextStatus === 'closed' ? 'Request marked as closed.' : 'Request marked as in progress.');
-  await loadTradeInquiries();
 });
 async function loadTradeInquiries() {
   const sentTarget = $('#sentTradeInquiries');
   const receivedTarget = $('#receivedTradeInquiries');
   if (!supabase || !currentUser || (!sentTarget && !receivedTarget)) return;
+  const inquiryUserId = currentUser.id;
   if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Loading sent requests…</p>';
   if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Loading received requests…</p>';
-  const [sentResult, ownedResult] = await Promise.all([
-    supabase.from('trade_inquiries')
+  try {
+    const [sentResult, ownedResult] = await Promise.all([
+      supabase.from('trade_inquiries')
+        .select('id,company_id,subject,message,status,created_at')
+        .eq('sender_id', inquiryUserId).order('created_at', { ascending: false }).limit(100),
+      supabase.from('companies').select('id,name').eq('owner_id', inquiryUserId)
+    ]);
+    if (currentUser?.id !== inquiryUserId) return;
+    if (sentResult.error) {
+      if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Could not load sent requests: ' + safe(sentResult.error.message) + '</p>';
+    }
+    if (ownedResult.error) {
+      if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not identify your company profiles: ' + safe(ownedResult.error.message) + '</p>';
+      return;
+    }
+    const owned = ownedResult.data || [];
+    const ownedIds = owned.map(company => company.id);
+    const ownedNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
+    const sentRows = sentResult.data || [];
+    const externalIds = [...new Set(sentRows.map(row => row.company_id).filter(Boolean))].filter(id => !ownedNames[id]);
+    const sentCompanyNames = { ...ownedNames };
+    if (externalIds.length) {
+      const { data: recipientCompanies, error: recipientError } = await supabase.from('companies')
+        .select('id,name').in('id', externalIds);
+      if (currentUser?.id !== inquiryUserId) return;
+      if (!recipientError) (recipientCompanies || []).forEach(company => { sentCompanyNames[company.id] = company.name; });
+    }
+    if (currentUser?.id !== inquiryUserId) return;
+    if (!sentResult.error) renderInquiryList(sentTarget, sentRows, 'You have not sent any business requests yet.', sentCompanyNames);
+    if (!ownedIds.length) {
+      if (receivedTarget) renderInquiryList(receivedTarget, [], 'Add a KAVESO company profile to receive business requests.');
+      return;
+    }
+    const { data: receivedRows, error: receivedError } = await supabase.from('trade_inquiries')
       .select('id,company_id,subject,message,status,created_at')
-      .eq('sender_id', currentUser.id).order('created_at', { ascending: false }).limit(100),
-    supabase.from('companies').select('id,name').eq('owner_id', currentUser.id)
-  ]);
-  if (sentResult.error) {
-    if (sentTarget) sentTarget.innerHTML = '<p class="my-company-empty">Could not load sent requests: ' + safe(sentResult.error.message) + '</p>';
+      .in('company_id', ownedIds).order('created_at', { ascending: false }).limit(100);
+    if (currentUser?.id !== inquiryUserId) return;
+    if (receivedError) {
+      if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not load received requests: ' + safe(receivedError.message) + '</p>';
+      return;
+    }
+    renderInquiryList(receivedTarget, (receivedRows || []).map(row => ({ ...row, received: true })), 'No business requests have been received yet.', ownedNames);
+  } catch {
+    if (currentUser?.id !== inquiryUserId) return;
+    const unavailable = '<p class="my-company-empty">Connection interrupted. Your business requests could not be loaded. Please try again.</p>';
+    if (sentTarget) sentTarget.innerHTML = unavailable;
+    if (receivedTarget) receivedTarget.innerHTML = unavailable;
   }
-  if (ownedResult.error) {
-    if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not identify your company profiles: ' + safe(ownedResult.error.message) + '</p>';
-    return;
-  }
-  const owned = ownedResult.data || [];
-  const ownedIds = owned.map(company => company.id);
-  const ownedNames = Object.fromEntries(owned.map(company => [company.id, company.name]));
-  const sentRows = sentResult.data || [];
-  const externalIds = [...new Set(sentRows.map(row => row.company_id).filter(Boolean))].filter(id => !ownedNames[id]);
-  let sentCompanyNames = { ...ownedNames };
-  if (externalIds.length) {
-    const { data: recipientCompanies, error: recipientError } = await supabase.from('companies')
-      .select('id,name').in('id', externalIds);
-    if (!recipientError) (recipientCompanies || []).forEach(company => { sentCompanyNames[company.id] = company.name; });
-  }
-  if (!sentResult.error) renderInquiryList(sentTarget, sentRows, 'You have not sent any business requests yet.', sentCompanyNames);
-  if (!ownedIds.length) {
-    if (receivedTarget) renderInquiryList(receivedTarget, [], 'Add a KAVESO company profile to receive business requests.');
-    return;
-  }
-  const { data: receivedRows, error: receivedError } = await supabase.from('trade_inquiries')
-    .select('id,company_id,subject,message,status,created_at')
-    .in('company_id', ownedIds).order('created_at', { ascending: false }).limit(100);
-  if (receivedError) {
-    if (receivedTarget) receivedTarget.innerHTML = '<p class="my-company-empty">Could not load received requests: ' + safe(receivedError.message) + '</p>';
-    return;
-  }
-  renderInquiryList(receivedTarget, (receivedRows || []).map(row => ({ ...row, received: true })), 'No business requests have been received yet.', ownedNames);
 }
-
 let liveCompanies = [];
 let publicCompanies = PUBLIC_COMPANIES;
 function renderDirectory() {
@@ -855,91 +1115,113 @@ function renderDirectory() {
 }
 async function loadCompanies() {
   if (!supabase) { renderDirectory(); return; }
-  const { data: members, error: memberError } = await supabase.from('companies')
-    .select('id,name,description,industry,country,city,website,verification_status')
-    .order('created_at', { ascending: false }).limit(100);
-  if (memberError) console.warn('KAVESO member directory:', memberError.message);
-  liveCompanies = members || [];
+  try {
+    const { data: members, error: memberError } = await supabase.from('companies')
+      .select('id,name,description,industry,country,city,website,verification_status')
+      .order('created_at', { ascending: false }).limit(100);
+    if (memberError) console.warn('KAVESO member directory:', memberError.message);
+    liveCompanies = members || [];
 
-  // Optional database-backed public directory. If the migration has not been run yet,
-  // the bundled starter directory remains available and search still works.
-  const { data: directoryRows, error: directoryError } = await supabase.from('public_directory')
-    .select('id,name,description,industry,country,city,website,source_url,tags')
-    .eq('is_active', true).order('name').limit(1000);
-  if (!directoryError && directoryRows?.length) {
-    // Merge database listings with the bundled starter directory so curated
-    // shipping and international-trade entries remain searchable too.
-    const byName = new Map(PUBLIC_COMPANIES.map(company => [company.name.toLocaleLowerCase(), company]));
-    directoryRows.forEach(row => {
-      const key = String(row.name || '').toLocaleLowerCase();
-      if (key) byName.set(key, { ...byName.get(key), ...row, website: row.website || row.source_url || byName.get(key)?.website });
-    });
-    publicCompanies = [...byName.values()];
-  } else {
+    // Optional database-backed public directory. If the migration has not been run yet,
+    // the bundled starter directory remains available and search still works.
+    const { data: directoryRows, error: directoryError } = await supabase.from('public_directory')
+      .select('id,name,description,industry,country,city,website,source_url,tags')
+      .eq('is_active', true).order('name').limit(1000);
+    if (!directoryError && directoryRows?.length) {
+      // Merge database listings with the bundled starter directory so curated
+      // shipping and international-trade entries remain searchable too.
+      const byName = new Map(PUBLIC_COMPANIES.map(company => [company.name.toLocaleLowerCase(), company]));
+      directoryRows.forEach(row => {
+        const key = String(row.name || '').toLocaleLowerCase();
+        if (key) byName.set(key, { ...byName.get(key), ...row, website: row.website || row.source_url || byName.get(key)?.website });
+      });
+      publicCompanies = [...byName.values()];
+    } else {
+      publicCompanies = PUBLIC_COMPANIES;
+      if (directoryError) console.info('Using bundled public directory until public_directory migration is installed.');
+    }
+    const verifiedCompanies = liveCompanies.filter(company =>
+      ['verified', 'approved', 'active', 'published'].includes(String(company.verification_status || '').toLowerCase())
+    );
+    window.dispatchEvent(new CustomEvent('kaveso-directory-updated', {
+      detail: { publicCompanies, verifiedCompanies }
+    }));
+    renderDirectory();
+  } catch {
+    liveCompanies = [];
     publicCompanies = PUBLIC_COMPANIES;
-    if (directoryError) console.info('Using bundled public directory until public_directory migration is installed.');
+    window.dispatchEvent(new CustomEvent('kaveso-directory-updated', {
+      detail: { publicCompanies, verifiedCompanies: [] }
+    }));
+    renderDirectory();
+    say('Connection interrupted. Showing the available public directory; live company listings could not be refreshed.');
   }
-  const verifiedCompanies = liveCompanies.filter(company =>
-    ['verified', 'approved', 'active', 'published'].includes(String(company.verification_status || '').toLowerCase())
-  );
-  window.dispatchEvent(new CustomEvent('kaveso-directory-updated', {
-    detail: { publicCompanies, verifiedCompanies }
-  }));
-  renderDirectory();
 }
 // Render the bundled public directory immediately; do not wait for Supabase auth/network.
 renderDirectory();
 
-// Accept only a short-lived session returned by the same-origin server-side Pi verification endpoint.
+// Accept only a session returned by the same-origin server-side Pi identity verifier.
 window.addEventListener('kaveso-pi-session', async (event) => {
   const session = event.detail || {};
-  if (!configured) {
-    const detail = { ok: false, message: 'KAVESO Supabase public configuration is missing. Add SUPABASE_URL and SUPABASE_ANON_KEY to Vercel and redeploy.' };
-    say(detail.message);
+  const fail = (message) => {
+    const detail = { ok: false, message };
+    say(message);
     window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', { detail }));
+  };
+  if (!configured) {
+    fail('KAVESO account services are not configured. Check the public Supabase URL and anon key in the Vercel Production build.');
     return;
   }
   if (!session.access_token || !session.refresh_token) {
-    const detail = { ok: false, message: 'Pi sign-in did not return a complete KAVESO session.' };
-    say(detail.message);
-    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', { detail }));
+    fail('Pi sign-in did not return a complete KAVESO session.');
     return;
   }
-  const { data, error } = await supabase.auth.setSession({
-    access_token: session.access_token,
-    refresh_token: session.refresh_token
-  });
-  if (error || !data.session) {
-    console.error('KAVESO could not store the Pi session:', error?.message || 'No session returned');
-    const detail = { ok: false, message: 'Pi identity was verified, but KAVESO could not start your account session. Please try again.' };
-    say(detail.message);
-    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', { detail }));
-    return;
+  try {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token
+    });
+    if (error || !data.session) throw error || new Error('No session returned');
+    closeAuth();
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', {
+      detail: { ok: true, username: session.username || '' }
+    }));
+  } catch (error) {
+    console.error('KAVESO could not activate the verified Pi session:', error?.message || error);
+    fail('Pi identity was verified, but KAVESO could not activate your account session. Please retry.');
   }
-  closeAuth();
-  window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', {
-    detail: { ok: true, username: session.username || '' }
-  }));
 });
 
 if (!configured) {
   renderDirectory();
-  const connectionMessage = 'KAVESO account connection is not configured. In Vercel Production, set SUPABASE_URL and SUPABASE_ANON_KEY (the public anon/publishable key), then redeploy. Never use or expose SUPABASE_SERVICE_ROLE_KEY in the browser.';
-  say(connectionMessage);
-  // Keep account controls responsive even when deployment configuration is incomplete.
-  accountBtn?.addEventListener('click', () => { openAuth(); say(connectionMessage); });
-  $('#addCompanyBtn')?.addEventListener('click', () => { openAuth(); say(connectionMessage); });
-  [signInForm, signUpForm].forEach(form => form?.addEventListener('submit', event => {
-    event.preventDefault();
-    openAuth();
-    say(connectionMessage);
-  }));
+  say('Backend not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to activate accounts and company profiles.');
+  accountBtn?.addEventListener('click', () => say('Connect the Supabase project before account registration can work.'));
+  $('#addCompanyBtn')?.addEventListener('click', openAuth);
 } else {
-  readAuthReturn();
-  supabase.auth.getSession().then(({ data }) => {
-    showSession(data.session?.user);
-    loadCompanies();
-  });
+  // Process email/recovery callback parameters before reading the initial session.
+  // This prevents a recovery-link exchange racing the first getSession() call.
+  (async () => {
+    try {
+      await readAuthReturn();
+    } catch {
+      openAuth();
+      setAuthMode('signin');
+      say('We could not process this authentication link. Request a new link and try again.');
+    }
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      showSession(data.session?.user);
+      loadCompanies();
+    } catch {
+      // A temporary network/storage failure must not become an unhandled rejection.
+      // Keep the public directory available and let the visitor retry authentication.
+      openAuth();
+      setAuthMode('signin');
+      say('We could not restore your sign-in session. Check your connection and try signing in again.');
+      loadCompanies();
+    }
+  })();
   supabase.auth.onAuthStateChange((event, session) => {
     showSession(session?.user);
     if (event === 'PASSWORD_RECOVERY' || (recoveryRequested && session)) {
@@ -951,6 +1233,7 @@ if (!configured) {
 
   $('#showSignUp')?.addEventListener('click', () => { setAuthMode('signup'); say(''); });
   $('#forgotPasswordBtn')?.addEventListener('click', async () => {
+    if (!supabase) return say('Password recovery is not configured. Please try again later.');
     const emailInput = $('#signInEmail');
     const email = (emailInput?.value || '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -958,36 +1241,60 @@ if (!configured) {
       emailInput?.focus();
       return;
     }
-    say('Sending a secure password-reset link…');
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/?auth=recovery'
-    });
-    say(error
-      ? 'Could not send the reset email: ' + error.message
-      : 'If an account exists for this address, a password-reset link has been sent. Check your inbox and spam folder.');
+    const button = $('#forgotPasswordBtn');
+    if (button) button.disabled = true;
+    try {
+      say('Sending a secure password-reset link…');
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/?auth=recovery'
+      });
+      say(error
+        ? 'Could not send the reset email: ' + error.message
+        : 'If an account exists for this address, a password-reset link has been sent. Check your inbox and spam folder.');
+    } catch {
+      say('Connection interrupted. The password-reset email request was not confirmed. Wait before retrying.');
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
   $('#passwordResetForm')?.addEventListener('submit', async event => {
     event.preventDefault();
+    if (!supabase) return say('Password recovery is not configured. Please try again later.');
     const password = $('#newResetPassword')?.value || '';
     const confirm = $('#confirmResetPassword')?.value || '';
     if (password.length < 8) return say('Use at least 8 characters for your new password.');
+    if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return say('Include at least one letter and one number in your new password.');
     if (password !== confirm) return say('The two passwords do not match.');
     const submit = $('#passwordResetForm button[type="submit"]');
     if (submit) submit.disabled = true;
     say('Updating your password securely…');
-    const { error } = await supabase.auth.updateUser({ password });
-    if (submit) submit.disabled = false;
-    if (error) return say('Could not update password: ' + error.message);
-    recoveryRequested = false;
-    $('#passwordResetForm').hidden = true;
-    if (signInForm) signInForm.hidden = false;
-    $('#newResetPassword').value = '';
-    $('#confirmResetPassword').value = '';
-    await supabase.auth.signOut();
-    showSession(null);
-    openAuth();
-    say('Your password has been changed successfully. Sign in using your new password.');
-    if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) return say('Could not update password: ' + error.message);
+      recoveryRequested = false;
+      $('#passwordResetForm').hidden = true;
+      if (signInForm) signInForm.hidden = false;
+      $('#newResetPassword').value = '';
+      $('#confirmResetPassword').value = '';
+      let signOutError = null;
+      try {
+        const result = await supabase.auth.signOut();
+        signOutError = result.error;
+      } catch {
+        signOutError = new Error('Sign-out request was interrupted');
+      }
+      if (signOutError) say('Your password was changed successfully, but sign-out could not be confirmed. Close this session and sign in again.');
+      else {
+        showSession(null);
+        openAuth();
+        say('Your password has been changed successfully. Sign in using your new password.');
+      }
+      if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+    } catch {
+      say('Connection interrupted. The password change was not confirmed. Try signing in with the new password before submitting another reset.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
   });
   // Live validation feedback for the registration form.
   function paintField(input, status, state, text) {
@@ -1040,28 +1347,32 @@ if (!configured) {
 
   $('#showSignIn')?.addEventListener('click', () => { setAuthMode('signin'); say(''); });
   $('#resendConfirmationBtn')?.addEventListener('click', async () => {
+    if (!supabase) return say('Email confirmation is not configured.');
     const email = $('#signInEmail')?.value.trim();
     if (!email) return say('Enter your email address first, then choose resend confirmation.');
-    say('Sending a new confirmation email…');
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/?auth=confirmed' } });
-    say(error ? 'Could not resend confirmation: ' + error.message : 'A new confirmation email has been sent. Open the latest message and use its confirmation link.');
+    const button = $('#resendConfirmationBtn');
+    if (button) button.disabled = true;
+    try {
+      say('Sending a new confirmation email…');
+      const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/?auth=confirmed' } });
+      say(error ? 'Could not resend confirmation: ' + error.message : 'A new confirmation email has been sent. Open the latest message and use its confirmation link.');
+    } catch {
+      say('Connection interrupted. The confirmation email request was not confirmed. Wait before retrying.');
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
 
   ['signInEmail','signInPassword'].forEach(id => document.getElementById(id)?.addEventListener('input', clearSignInFieldErrors));
   signInForm?.addEventListener('submit', async e => {
     e.preventDefault();
+    if (!supabase) return say('Authentication is not configured. Please try again later.');
     const emailInput = $('#signInEmail');
     const passwordInput = $('#signInPassword');
     const email = (emailInput?.value || '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
     if (emailInput) emailInput.value = email;
     const password = passwordInput?.value || '';
-
-    // Give clear local feedback before contacting Supabase.
-    if (!email) {
-      say('Email is missing. Enter your email address.');
-      emailInput?.focus();
-      return;
-    }
+    if (!email) { say('Email is missing. Enter your email address.'); emailInput?.focus(); return; }
     clearSignInFieldErrors();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       markSignInField(emailInput, '✕ Invalid email format. Example: name@gmail.com');
@@ -1075,60 +1386,78 @@ if (!configured) {
       passwordInput?.focus();
       return;
     }
-
-    say('Checking your sign-in details…');
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      const code = String(error.code || '').toLowerCase();
-      const message = String(error.message || '').toLowerCase();
-      if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
-        markSignInField(emailInput, '✕ Email or password may be incorrect.');
-        markSignInField(passwordInput, '✕ Email or password may be incorrect.');
-        return say('Sign-in failed. Supabase does not reveal which credential is wrong, so both fields are highlighted. Check the email and password.');
+    const submit = signInForm.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      say('Checking your sign-in details…');
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        const code = String(error.code || '').toLowerCase();
+        const message = String(error.message || '').toLowerCase();
+        if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
+          markSignInField(emailInput, '✕ Email or password may be incorrect.');
+          markSignInField(passwordInput, '✕ Email or password may be incorrect.');
+          return say('Sign-in failed. Supabase does not reveal which credential is wrong, so both fields are highlighted. Check the email and password.');
+        }
+        if (code === 'email_not_confirmed' || message.includes('email not confirmed')) return say('Your email address is not confirmed yet. Open the confirmation link sent to your inbox, then sign in again.');
+        if (message.includes('too many requests') || message.includes('rate limit')) return say('Too many attempts. Please wait a while before trying again.');
+        if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) return say('Connection problem. Check your internet connection and try again.');
+        return say('Sign-in could not be completed: ' + error.message);
       }
-      if (code === 'email_not_confirmed' || message.includes('email not confirmed')) {
-        return say('Your email address is not confirmed yet. Open the confirmation link sent to your inbox, then sign in again.');
-      }
-      if (message.includes('too many requests') || message.includes('rate limit')) {
-        return say('Too many attempts. Please wait a while before trying again.');
-      }
-      if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) {
-        return say('Connection problem. Check your internet connection and try again.');
-      }
-      return say('Sign-in could not be completed: ' + error.message);
+      showSession(data.user);
+      say('Welcome back. You are signed in.');
+      closeAuth();
+    } catch {
+      say('Connection interrupted. Sign-in was not completed. Check your connection and try again.');
+    } finally {
+      if (submit) submit.disabled = false;
     }
-    showSession(data.user);
-    say('Welcome back. You are signed in.');
-    closeAuth();
   });
 
   signUpForm?.addEventListener('submit', async e => {
     e.preventDefault();
+    if (!supabase) return say('Account registration is not configured. Please try again later.');
     const email = $('#signUpEmail').value.trim();
     const password = $('#signUpPassword').value;
     const fullName = $('#signUpName').value.trim();
     const accountType = $('#signUpType').value;
     if (!validateName() || !validateEmail() || !validatePassword()) return say('Please correct the highlighted fields before creating your account.');
-    say('Creating your account…');
-    const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { full_name: fullName, account_type: accountType }, emailRedirectTo: window.location.origin + '/?auth=confirmed' }
-    });
-    if (error) return say(error.message);
-    if (data.user && data.session) {
-      showSession(data.user);
-      say('Account created successfully.');
-      closeAuth();
-    } else {
-      setAuthMode('signin');
-      $('#signInEmail').value = email;
-      say('Account created. Check your email and confirm your address, then sign in here.');
+    const submit = signUpForm.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      say('Creating your account…');
+      const { data, error } = await supabase.auth.signUp({
+        email, password, options: { data: { full_name: fullName, account_type: accountType }, emailRedirectTo: window.location.origin + '/?auth=confirmed' }
+      });
+      if (error) return say(error.message);
+      if (data.user && data.session) {
+        showSession(data.user);
+        say('Account created successfully.');
+        closeAuth();
+      } else {
+        setAuthMode('signin');
+        $('#signInEmail').value = email;
+        say('Account created. Check your email and confirm your address, then sign in here.');
+      }
+    } catch {
+      say('Connection interrupted. Account creation was not confirmed. Check your email before retrying to avoid creating a duplicate account.');
+    } finally {
+      if (submit) submit.disabled = false;
     }
   });
 
   signOutBtn?.addEventListener('click', async () => {
-    const { error } = await supabase.auth.signOut();
-    say(error ? error.message : 'You have signed out.');
-    if (!error) { showSession(null); setAuthMode('signin'); if (signInForm) signInForm.reset(); if (signUpForm) signUpForm.reset(); }
+    if (!supabase) return say('Authentication is not configured.');
+    signOutBtn.disabled = true;
+    try {
+      const { error } = await supabase.auth.signOut();
+      say(error ? error.message : 'You have signed out.');
+      if (!error) { showSession(null); setAuthMode('signin'); if (signInForm) signInForm.reset(); if (signUpForm) signUpForm.reset(); }
+    } catch {
+      say('Connection interrupted. Sign-out could not be confirmed. Check your session before retrying.');
+    } finally {
+      signOutBtn.disabled = false;
+    }
   });
 
   $('#dashboardAddCompany')?.addEventListener('click', () => {
@@ -1144,11 +1473,20 @@ if (!configured) {
   $('#myProductsCategory')?.addEventListener('change', renderMyProducts);
   $('#addProductBtn')?.addEventListener('click', async () => {
     if (!currentUser) { openAuth(); return; }
-    const { data: companies, error } = await supabase.from('companies')
-      .select('id,name').eq('owner_id', currentUser.id).order('name');
-    if (error) { say('Could not load your companies: ' + error.message); return; }
-    if (!companies?.length) { say('Create a company profile before adding products.'); return; }
-    openProductDialog(null, companies);
+    if (!supabase) return say('Product management is not configured.');
+    const button = $('#addProductBtn');
+    if (button) button.disabled = true;
+    try {
+      const { data: companies, error } = await supabase.from('companies')
+        .select('id,name').eq('owner_id', currentUser.id).order('name');
+      if (error) { say('Could not load your companies: ' + error.message); return; }
+      if (!companies?.length) { say('Create a company profile before adding products.'); return; }
+      openProductDialog(null, companies);
+    } catch {
+      say('Connection interrupted. Your company profiles could not be checked, so product creation is unavailable right now.');
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
   $('#productCancel')?.addEventListener('click', () => {
     if (productDialog) productDialog.style.display = 'none';
@@ -1164,45 +1502,61 @@ if (!configured) {
   });
   $('#myProductsList')?.addEventListener('click', async event => {
     const button = event.target.closest('[data-product-action]');
-    if (!button || !currentUser) return;
+    if (!button || !currentUser || !supabase) return;
+    const productActionUserId = currentUser.id;
     const card = button.closest('[data-product-id]');
     const productId = card?.dataset.productId;
     if (!productId) return;
-    const { data: companies, error: companyError } = await supabase.from('companies')
-      .select('id,name').eq('owner_id', currentUser.id);
-    if (companyError || !companies?.length) { say('Could not verify your company profiles.'); return; }
-    const companyIds = companies.map(company => company.id);
-    if (button.dataset.productAction === 'edit') {
-      const { data, error } = await supabase.from('products')
-        .select('id,company_id,name,description,category,price,currency')
-        .eq('id', productId).in('company_id', companyIds).single();
-      if (error || !data) { say('Could not open this product: ' + (error?.message || 'Product not found.')); return; }
-      openProductDialog(data, companies);
-    } else if (button.dataset.productAction === 'delete') {
-      if (!window.confirm('Delete this product? This action cannot be undone.')) return;
-      button.disabled = true;
-      const { data, error } = await supabase.from('products').delete()
-        .eq('id', productId).in('company_id', companyIds).select('id').maybeSingle();
-      if (error || !data) {
-        button.disabled = false;
-        say('Could not confirm product deletion: ' + (error?.message || 'Product not found or access denied.'));
+    if (button.dataset.productAction === 'delete' && !window.confirm('Delete this product? This action cannot be undone.')) return;
+    button.disabled = true;
+    try {
+      const { data: companies, error: companyError } = await supabase.from('companies')
+        .select('id,name').eq('owner_id', productActionUserId);
+      if (currentUser?.id !== productActionUserId) return;
+      if (companyError || !companies?.length) {
+        say('Could not verify your company profiles. ' + (companyError?.message || ''));
         return;
       }
-      await loadMyProducts();
-      say('Product deleted.');
+      const companyIds = companies.map(company => company.id);
+      if (button.dataset.productAction === 'edit') {
+        const { data, error } = await supabase.from('products')
+          .select('id,company_id,name,description,category,price,currency')
+          .eq('id', productId).in('company_id', companyIds).single();
+        if (currentUser?.id !== productActionUserId) return;
+        if (error || !data) {
+          say('Could not open this product: ' + (error?.message || 'Product not found.'));
+          return;
+        }
+        openProductDialog(data, companies);
+      } else if (button.dataset.productAction === 'delete') {
+        const { data, error } = await supabase.from('products').delete()
+          .eq('id', productId).in('company_id', companyIds).select('id').maybeSingle();
+        if (currentUser?.id !== productActionUserId) return;
+        if (error || !data) {
+          say('Could not confirm product deletion: ' + (error?.message || 'Product not found or access denied.'));
+          return;
+        }
+        await loadMyProducts();
+        say('Product deleted.');
+      }
+    } catch {
+      if (currentUser?.id !== productActionUserId) return;
+      say('Connection interrupted. The product action was not confirmed. Refresh your product list before retrying.');
+    } finally {
+      button.disabled = false;
     }
   });
   productForm?.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!currentUser) { openAuth(); return; }
+    if (!currentUser || !supabase) { openAuth(); return; }
+    const productUserId = currentUser.id;
+    const submit = $('#productSubmit');
+    const feedback = $('#productMessage');
     const companyId = $('#productCompany').value;
-    const { data: ownedCompany, error: ownerError } = await supabase.from('companies')
-      .select('id').eq('id', companyId).eq('owner_id', currentUser.id).maybeSingle();
-    if (ownerError || !ownedCompany) { $('#productMessage').textContent = 'Choose one of your own company profiles.'; return; }
     const rawPrice = $('#productPrice').value.trim();
     const price = rawPrice === '' ? null : Number(rawPrice);
     if (price !== null && (!Number.isFinite(price) || price < 0)) {
-      $('#productMessage').textContent = 'Enter a valid non-negative price, or leave it blank.';
+      feedback.textContent = 'Enter a valid non-negative price, or leave it blank.';
       return;
     }
     const payload = {
@@ -1213,23 +1567,35 @@ if (!configured) {
       price,
       currency: price === null ? null : $('#productCurrency').value
     };
-    const submit = $('#productSubmit');
-    const feedback = $('#productMessage');
     submit.disabled = true;
     feedback.textContent = editingProductId ? 'Saving product changes…' : 'Adding product…';
-    const result = editingProductId
-      ? await supabase.from('products').update(payload).eq('id', editingProductId).select('id').maybeSingle()
-      : await supabase.from('products').insert(payload).select('id').single();
-    submit.disabled = false;
-    if (result.error || !result.data) {
-      feedback.textContent = 'Could not save the product: ' + (result.error?.message || 'No saved record was confirmed.');
-      return;
+    try {
+      const { data: ownedCompany, error: ownerError } = await supabase.from('companies')
+        .select('id').eq('id', companyId).eq('owner_id', productUserId).maybeSingle();
+      if (currentUser?.id !== productUserId) return;
+      if (ownerError || !ownedCompany) {
+        feedback.textContent = 'Choose one of your own company profiles. ' + (ownerError?.message || '');
+        return;
+      }
+      const result = editingProductId
+        ? await supabase.from('products').update(payload).eq('id', editingProductId).select('id').maybeSingle()
+        : await supabase.from('products').insert(payload).select('id').single();
+      if (currentUser?.id !== productUserId) return;
+      if (result.error || !result.data) {
+        feedback.textContent = 'Could not save the product: ' + (result.error?.message || 'No saved record was confirmed.');
+        return;
+      }
+      feedback.textContent = editingProductId ? 'Product updated successfully.' : 'Product added successfully.';
+      editingProductId = null;
+      productForm.reset();
+      await loadMyProducts();
+      setTimeout(() => { if (productDialog) productDialog.style.display = 'none'; }, 700);
+    } catch {
+      if (currentUser?.id !== productUserId) return;
+      feedback.textContent = 'Connection interrupted. The product change was not confirmed as saved. Please check your product list before retrying.';
+    } finally {
+      submit.disabled = false;
     }
-    feedback.textContent = editingProductId ? 'Product updated successfully.' : 'Product added successfully.';
-    editingProductId = null;
-    productForm.reset();
-    await loadMyProducts();
-    setTimeout(() => { if (productDialog) productDialog.style.display = 'none'; }, 700);
   });
 
   $('#companyCancel')?.addEventListener('click', () => {
@@ -1246,32 +1612,52 @@ if (!configured) {
   });
   $('#myCompanyProfiles')?.addEventListener('click', async e => {
     const button = e.target.closest('[data-company-action]');
-    if (!button || !currentUser) return;
+    if (!button || !currentUser || !supabase) return;
+    const companyActionUserId = currentUser.id;
     const card = button.closest('[data-company-id]');
     const companyId = card?.dataset.companyId;
     if (!companyId) return;
-    if (button.dataset.companyAction === 'edit') {
-      const { data, error } = await supabase.from('companies')
-        .select('id,name,description,industry,country,city,website,contact_email,verification_status')
-        .eq('id', companyId).eq('owner_id', currentUser.id).single();
-      if (error || !data) { say('Could not open this company profile: ' + (error?.message || 'Profile not found.')); return; }
-      openCompanyDialog(data);
-    }
-    if (button.dataset.companyAction === 'delete') {
-      if (!window.confirm('Delete this company profile? This action cannot be undone.')) return;
-      button.disabled = true;
-      const { data: deleted, error } = await supabase.from('companies').delete()
-        .eq('id', companyId).eq('owner_id', currentUser.id).select('id').maybeSingle();
-      if (error) { button.disabled = false; say('Could not delete company profile: ' + error.message); return; }
-      if (!deleted) { button.disabled = false; say('This company profile was not found or you no longer have permission to delete it.'); await loadMyCompanies(); return; }
-      await loadCompanies();
-      await loadMyCompanies();
-      say('Company profile deleted.');
+    if (button.dataset.companyAction === 'delete' && !window.confirm('Delete this company profile? This action cannot be undone.')) return;
+    button.disabled = true;
+    try {
+      if (button.dataset.companyAction === 'edit') {
+        const { data, error } = await supabase.from('companies')
+          .select('id,name,description,industry,country,city,website,contact_email,verification_status')
+          .eq('id', companyId).eq('owner_id', companyActionUserId).single();
+        if (currentUser?.id !== companyActionUserId) return;
+        if (error || !data) {
+          say('Could not open this company profile: ' + (error?.message || 'Profile not found.'));
+          return;
+        }
+        openCompanyDialog(data);
+      } else if (button.dataset.companyAction === 'delete') {
+        const { data: deleted, error } = await supabase.from('companies').delete()
+          .eq('id', companyId).eq('owner_id', companyActionUserId).select('id').maybeSingle();
+        if (currentUser?.id !== companyActionUserId) return;
+        if (error) {
+          say('Could not delete company profile: ' + error.message);
+          return;
+        }
+        if (!deleted) {
+          say('This company profile was not found or you no longer have permission to delete it.');
+          await loadMyCompanies();
+          return;
+        }
+        await loadCompanies();
+        await loadMyCompanies();
+        say('Company profile deleted.');
+      }
+    } catch {
+      if (currentUser?.id !== companyActionUserId) return;
+      say('Connection interrupted. The company action was not confirmed. Refresh your company profiles before retrying.');
+    } finally {
+      button.disabled = false;
     }
   });
   companyForm?.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!currentUser) { openAuth(); return; }
+    if (!currentUser || !supabase) { openAuth(); return; }
+    const companyUserId = currentUser.id;
     const payload = {
       name: $('#companyName').value.trim(),
       industry: $('#companyIndustry').value.trim(),
@@ -1283,21 +1669,43 @@ if (!configured) {
     };
     const status = $('#companyMessage');
     const saveButton = $('#companySubmit');
+    const wasEditing = Boolean(editingCompanyId);
     saveButton.disabled = true;
-    status.textContent = editingCompanyId ? 'Saving company profile changes…' : 'Publishing company profile…';
-    const result = editingCompanyId
-      ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', currentUser.id).select('id').maybeSingle()
-      : await supabase.from('companies').insert({ ...payload, owner_id: currentUser.id, verification_status: 'pending' }).select('id').single();
-    saveButton.disabled = false;
-    if (result.error) { status.textContent = 'Could not save company profile: ' + result.error.message; return; }
-    if (!result.data) { status.textContent = 'The company profile was not found or you no longer have permission to edit it. Refresh your profiles and try again.'; return; }
-    status.textContent = editingCompanyId
-      ? 'Company profile updated successfully. Verification status is unchanged.'
-      : 'Company profile submitted. It is awaiting verification.';
-    editingCompanyId = null;
-    companyForm.reset();
-    await loadCompanies();
-    await loadMyCompanies();
-    setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
+    status.textContent = wasEditing ? 'Saving company profile changes…' : 'Publishing company profile…';
+    try {
+      const result = wasEditing
+        ? await supabase.from('companies').update(payload).eq('id', editingCompanyId).eq('owner_id', companyUserId).select('id').maybeSingle()
+        : await supabase.from('companies').insert({ ...payload, owner_id: companyUserId, verification_status: 'pending' }).select('id').single();
+      if (currentUser?.id !== companyUserId) return;
+      if (result.error) {
+        status.textContent = 'Could not save company profile: ' + result.error.message;
+        return;
+      }
+      if (!result.data) {
+        status.textContent = 'The company profile was not found or you no longer have permission to edit it. Refresh your profiles and try again.';
+        return;
+      }
+      status.textContent = wasEditing
+        ? 'Company profile updated successfully. Verification status is unchanged.'
+        : 'Company profile submitted. It is awaiting verification.';
+      editingCompanyId = null;
+      companyForm.reset();
+      await loadCompanies();
+      await loadMyCompanies();
+      setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
+    } catch {
+      if (currentUser?.id !== companyUserId) return;
+      status.textContent = 'Connection interrupted. The company profile change was not confirmed. Check your profiles before retrying.';
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 }
+// Refresh currency-formatted values whenever the visitor changes the interface locale.
+window.addEventListener('kaveso-language-changed', () => {
+  loadPricingPlans();
+  if (currentUser) {
+    renderMyProducts();
+    loadPromotionDashboard();
+  }
+});
