@@ -1746,7 +1746,7 @@ languageSelect.addEventListener('change',()=>{
   #directory .company-title-row h3 { font-size:15px; }
 }
 </style>
-\n<script>
+<script>
 // Route the homepage search into the full public directory without requiring sign-in.
 document.getElementById("heroQuickSearch")?.addEventListener("submit", function(event) {
   event.preventDefault();
@@ -1758,7 +1758,8 @@ document.getElementById("heroQuickSearch")?.addEventListener("submit", function(
     window.setTimeout(() => document.getElementById("directorySearchBtn")?.click(), 250);
   } else { directoryInput?.focus(); }
 });
-</script>\n<style>
+</script>
+<style>
 /* Accessible keyboard focus and motion preferences */
 :where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible {
   outline:3px solid #7564e8 !important;
