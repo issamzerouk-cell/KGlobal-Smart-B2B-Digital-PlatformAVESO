@@ -182,7 +182,7 @@ function showSession(user) {
     if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
     notificationRefreshTimer = setInterval(loadNotifications, 45000);
     say('Signed in as ' + (isPiUser ? (piUsername ? '@' + piUsername : 'Pi Network') : user.email));
-    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); loadNotifications(); }
+    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); loadNotifications(); loadSubscriptionRequests(); }
   } else {
     if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
     notificationRefreshTimer = null;
@@ -1409,4 +1409,80 @@ subscriptionRequestForm?.addEventListener('submit', async event => {
   subscriptionRequestForm.reset();
   selectedSubscriptionPlanCode = null;
   setTimeout(closeSubscriptionRequestDialog, 2200);
+});
+
+
+async function loadSubscriptionRequests() {
+  const ownTarget = $('#mySubscriptionRequests');
+  const ownerPanel = $('#ownerSubscriptionRequestPanel');
+  const ownerTarget = $('#ownerSubscriptionRequests');
+  if (!supabase || !currentUser) {
+    if (ownTarget) ownTarget.innerHTML = '<p class="my-company-empty">Sign in to view your plan requests.</p>';
+    if (ownerPanel) ownerPanel.hidden = true;
+    return;
+  }
+  if (ownTarget) ownTarget.innerHTML = '<p class="my-company-empty">Loading your plan requests…</p>';
+  const ownResult = await supabase.from('subscription_requests')
+    .select('id,plan_id,status,requested_payment_method,user_note,created_at')
+    .eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(50);
+  if (ownResult.error) {
+    if (ownTarget) ownTarget.innerHTML = '<p class="my-company-empty">Plan requests are unavailable. Apply the subscription SQL migrations first. ' + safe(ownResult.error.message) + '</p>';
+  } else {
+    const rows = ownResult.data || [];
+    const planIds = [...new Set(rows.map(row => row.plan_id))];
+    let planNames = {};
+    if (planIds.length) {
+      const { data: plans } = await supabase.from('subscription_plans')
+        .select('id,display_name,plan_code').in('id', planIds);
+      planNames = Object.fromEntries((plans || []).map(plan => [plan.id, plan.display_name || plan.plan_code]));
+    }
+    if (ownTarget) ownTarget.innerHTML = rows.map(row => {
+      const status = ({pending:'Under review',under_review:'Under review',approved:'Approved',rejected:'Not approved',cancelled:'Cancelled'})[row.status] || row.status;
+      const method = row.requested_payment_method === 'pi_network_pending' ? 'Pi Network requested' : 'USD requested';
+      return '<article class="my-company-item"><div class="my-company-top"><strong>' + safe(planNames[row.plan_id] || 'KAVESO plan') + '</strong><span class="my-company-status">' + safe(status) + '</span></div><p>' + safe(method) + ' · ' + safe(new Date(row.created_at).toLocaleDateString()) + '</p>' + (row.user_note ? '<p>' + safe(row.user_note) + '</p>' : '') + '</article>';
+    }).join('') || '<p class="my-company-empty">You have not requested a paid plan yet.</p>';
+  }
+
+  if (!ownerPanel || !ownerTarget) return;
+  ownerPanel.hidden = true;
+  const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+    .select('owner_user_id').eq('singleton', true).maybeSingle();
+  if (ownerError || !ownerRow || ownerRow.owner_user_id !== currentUser.id) return;
+  ownerPanel.hidden = false;
+  ownerTarget.innerHTML = '<p class="my-company-empty">Loading subscription requests…</p>';
+  const { data: allRows, error } = await supabase.from('subscription_requests')
+    .select('id,user_id,company_id,plan_id,status,requested_payment_method,user_note,created_at')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error) {
+    ownerTarget.innerHTML = '<p class="my-company-empty">Could not load requests. Apply the owner-review SQL migration. ' + safe(error.message) + '</p>';
+    return;
+  }
+  const rows = allRows || [];
+  const ids = [...new Set(rows.map(row => row.plan_id))];
+  const { data: plans } = ids.length
+    ? await supabase.from('subscription_plans').select('id,display_name,plan_code').in('id', ids)
+    : {data:[]};
+  const names = Object.fromEntries((plans || []).map(plan => [plan.id, plan.display_name || plan.plan_code]));
+  ownerTarget.innerHTML = rows.map(row => {
+    const status = row.status || 'pending';
+    const method = row.requested_payment_method === 'pi_network_pending' ? 'Pi Network' : 'USD';
+    return '<article class="my-company-item" data-subscription-request-id="' + safe(row.id) + '"><div class="my-company-top"><strong>' + safe(names[row.plan_id] || 'KAVESO plan') + '</strong><span class="my-company-status">' + safe(status.replaceAll('_',' ')) + '</span></div><p>Account: ' + safe(row.user_id) + ' · Payment preference: ' + safe(method) + '</p><p>Request: ' + safe(row.id) + ' · ' + safe(new Date(row.created_at).toLocaleString()) + '</p>' + (row.user_note ? '<p>' + safe(row.user_note) + '</p>' : '') + '<div class="my-company-actions"><select data-subscription-status aria-label="Subscription request status"><option value="under_review" ' + (status==='under_review'?'selected':'') + '>Under review</option><option value="approved" ' + (status==='approved'?'selected':'') + '>Approved</option><option value="rejected" ' + (status==='rejected'?'selected':'') + '>Rejected</option><option value="cancelled" ' + (status==='cancelled'?'selected':'') + '>Cancelled</option></select><button type="button" data-save-subscription-status>Save status</button></div></article>';
+  }).join('') || '<p class="my-company-empty">No subscription requests have been received.</p>';
+}
+$('#ownerSubscriptionRequests')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-save-subscription-status]');
+  if (!button || !currentUser || !supabase) return;
+  const card = button.closest('[data-subscription-request-id]');
+  const status = card?.querySelector('[data-subscription-status]')?.value;
+  if (!card || !['under_review','approved','rejected','cancelled'].includes(status)) return;
+  button.disabled = true;
+  const { data, error } = await supabase.from('subscription_requests')
+    .update({ status }).eq('id', card.dataset.subscriptionRequestId).select('id').maybeSingle();
+  button.disabled = false;
+  if (error || !data) {
+    say('Could not update subscription request. Check owner access and apply the subscription owner-review migration. ' + (error?.message || ''));
+    return;
+  }
+  say('Subscription request status updated. This does not confirm payment.');
+  await loadSubscriptionRequests();
 });
