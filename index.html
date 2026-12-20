@@ -1028,76 +1028,35 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
   </div>
 </section>
 <div class="company-dialog" id="tradeInquiryDialog"><form class="company-form" id="tradeInquiryForm"><h2 style="font:800 23px Manrope;margin:0 0 8px">Send business inquiry</h2><p id="tradeInquiryCompanyName" class="muted">Contact a verified KAVESO company.</p><input id="tradeInquirySubject" placeholder="Request subject" required maxlength="160"><textarea id="tradeInquiryMessage" placeholder="Describe your request, product needs or partnership proposal" required maxlength="4000"></textarea><div id="tradeInquiryFeedback" class="auth-msg" aria-live="polite"></div><button id="tradeInquirySubmit" type="submit">Send request</button><button type="button" class="cancel" id="tradeInquiryCancel">Cancel</button></form></div>
-<div class="company-dialog" id="productDialog"><form class="company-form" id="productForm"><h2 id="productDialogTitle" style="font:800 23px Manrope;margin:0 0 8px">Add a product</h2><p class="muted">Add a product or service to one of your company profiles.</p><select id="productCompany" required aria-label="Company profile"></select><input id="productName" placeholder="Product or service name" required maxlength="140"><input id="productCategory" placeholder="Category (e.g. machinery, food, software)" maxlength="100"><textarea id="productDescription" placeholder="Describe the product or service" maxlength="2000"></textarea><input id="productPrice" type="number" min="0" step="0.01" placeholder="Price (optional)"><select id="productCurrency" aria-label="Price currency"><option value="USD">USD – US Dollar</option><option value="EUR">EUR – Euro</option><option value="DZD">DZD – Algerian Dinar</option><option value="GBP">GBP – Pound Sterling</option><option value="CNY">CNY – Chinese Yuan</option></select><div id="productMessage" class="auth-msg" aria-live="polite"></div><button id="productSubmit" type="submit">Add product</button><bconst languageCodes='aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu'.split(' ');
-const languageToggle=document.querySelector('#languageToggle');
-const languagePanel=document.querySelector('#languagePanel');
-const languageSearch=document.querySelector('#languageSearch');
-const languageOptions=document.querySelector('#languageOptions');
-const selectedLanguage=document.querySelector('#selectedLanguage');
-const languageStatus=document.querySelector('#languageStatus');
-const hasDisplayNames=typeof Intl!=='undefined' && typeof Intl.DisplayNames==='function';
-const languageNames=languageCodes.map(code=>{
-  let nativeName=code;
-  try{if(hasDisplayNames)nativeName=new Intl.DisplayNames([code],{type:'language'}).of(code)||code;}catch(e){}
-  return {code,nativeName};
-}).sort((a,b)=>a.nativeName.localeCompare(b.nativeName));
-let activeLanguage='';
-function renderLanguageOptions(query=''){
-  const q=query.trim().toLocaleLowerCase();
-  const matches=languageNames.filter(item=>!q||item.nativeName.toLocaleLowerCase().includes(q));
-  languageOptions.innerHTML=matches.length?matches.map(item=>'<button type="button" class="language-option" role="option" data-code="'+item.code+'" aria-selected="'+(item.code===activeLanguage)+'"><span>'+item.nativeName+'</span>'+(item.code===activeLanguage?'<span aria-hidden="true">✓</span>':'')+'</button>').join(''):'<div class="language-empty">No matching language found.</div>';
-}
-function closeLanguagePanel(){
-  languagePanel.hidden=true;
-  languageToggle.setAttribute('aria-expanded','false');
-}
-languageToggle.addEventListener('click',()=>{
-  const opening=languagePanel.hidden;
-  languagePanel.hidden=!opening;
-  languageToggle.setAttribute('aria-expanded',String(opening));
-  if(opening){languageSearch.value='';renderLanguageOptions();languageSearch.focus();}
-});
-languageSearch.addEventListener('input',()=>renderLanguageOptions(languageSearch.value));
-languageOptions.addEventListener('click',event=>{
-  const option=event.target.closest('[data-code]');
-  if(!option)return;
-  const item=languageNames.find(language=>language.code===option.dataset.code);
-  if(!item)return;
-  activeLanguage=item.code;
-  selectedLanguage.textContent=item.nativeName;
-  document.documentElement.lang=item.code;
-  document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(item.code)?'rtl':'ltr';
-  if(languageStatus)languageStatus.textContent='Selected: '+item.nativeName+'. Full page translation is not enabled yet.';
-  renderLanguageOptions(languageSearch.value);
-  closeLanguagePanel();
-});
-document.addEventListener('click',event=>{
-  if(!event.target.closest('.language-picker'))closeLanguagePanel();
-});
-renderLanguageOptions();
-
-unction';
-const englishNames=hasDisplayNames?new Intl.DisplayNames(['en'],{type:'language'}):null;
-const fallbackNames={ar:'Arabic',en:'English',fr:'French',es:'Spanish',de:'German',it:'Italian',pt:'Portuguese',ru:'Russian',zh:'Chinese',ja:'Japanese',ko:'Korean',hi:'Hindi',ur:'Urdu',tr:'Turkish',nl:'Dutch',sv:'Swedish',da:'Danish',no:'Norwegian',fi:'Finnish',pl:'Polish',uk:'Ukrainian',el:'Greek',he:'Hebrew',fa:'Persian',id:'Indonesian',ms:'Malay',th:'Thai',vi:'Vietnamese'};
-languageCodes.forEach(code=>{
-  let englishName=fallbackNames[code]||code.toUpperCase();
-  let nativeName=englishName;
-  try{if(englishNames)englishName=englishNames.of(code)||englishName;}catch(e){}
-  try{if(hasDisplayNames){const display=new Intl.DisplayNames([code],{type:'language'});nativeName=display.of(code)||englishName;}}catch(e){}
-  const option=document.createElement('option');
-  option.value=code;
-  option.textContent=nativeName+' — '+englishName;
-  languageSelect.appendChild(option);
-});
-languageSelect.addEventListener('change',()=>{
-  const code=languageSelect.value;
-  if(!code)return;
-  document.documentElement.lang=code;
-  document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(code)?'rtl':'ltr';
+<div class="company-dialog" id="productDialog"><form class="company-form" id="productForm"><h2 id="productDialogTitle" style="font:800 23px Manrope;margin:0 0 8px">Add a product</h2><p class="muted">Add a product or service to one of your company profiles.</p><select id="productCompany" required aria-label="Company profile"></select><input id="productName" placeholder="Product or service name" required maxlength="140"><input id="productCategory" placeholder="Category (e.g. machinery, food, software)" maxlength="100"><textarea id="productDescription" placeholder="Describe the product or service" maxlength="2000"></textarea><input id="productPrice" type="number" min="0" step="0.01" placeholder="Price (optional)"><select id="productCurrency" aria-label="Price currency"><option value="USD">USD – US Dollar</option><option value="EUR">EUR – Euro</option><option value="DZD">DZD – Algerian Dinar</option><option value="GBP">GBP – Pound Sterling</option><option value="CNY">CNY – Chinese Yuan</option></select><div id="productMessage" class="auth-msg" aria-live="polite"></div><button id="productSubmit" type="submit">Add product</button><button type="button" class="cancel" id="productCancel">Cancel</button></form></div>
+<div class="company-dialog" id="companyDialog"><form class="company-form" id="companyForm"><h2 id="companyDialogTitle" style="font:800 23px Manrope;margin:0 0 8px">Create company profile</h2><p class="muted">Add your business to the KAVESO discovery directory.</p><input id="companyName" placeholder="Company name" required maxlength="120"><input id="companyIndustry" placeholder="Industry / sector" required maxlength="100"><input id="companyCountry" placeholder="Country" required maxlength="80"><input id="companyCity" placeholder="City" maxlength="80"><input id="companyWebsite" type="url" placeholder="Website (https://...)"><input id="companyEmail" type="email" placeholder="Business contact email"><textarea id="companyDescription" placeholder="Describe your company, products and services" maxlength="1500"></textarea><div id="companyMessage" class="auth-msg" aria-live="polite"></div><button id="companySubmit" type="submit">Publish company profile</button><button type="button" class="cancel" id="companyCancel">Cancel</button></form></div>
+<footer id="about"><span class="brand">KAVESO</span><span>© 2026 KAVESO · Global Digital Economy</span><span>Knowledge · Access · Value · Ecosystem · Services · Opportunities</span></footer>
+<script>
+// KAVESO searchable language selector
+(function(){
+  const codes='aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu'.split(' ');
+  const toggle=document.querySelector('#languageToggle');
+  const panel=document.querySelector('#languagePanel');
+  const search=document.querySelector('#languageSearch');
+  const options=document.querySelector('#languageOptions');
+  const selected=document.querySelector('#selectedLanguage');
   const status=document.querySelector('#languageStatus');
-  if(status)status.textContent='Language selected. Full page translation will be added in the multilingual release.';
-});
-
+  if(!toggle||!panel||!search||!options||!selected)return;
+  const hasNames=typeof Intl!=='undefined'&&typeof Intl.DisplayNames==='function';
+  const names=codes.map(code=>{let name=code;try{if(hasNames)name=new Intl.DisplayNames([code],{type:'language'}).of(code)||code;}catch(e){}return {code,name};}).sort((a,b)=>a.name.localeCompare(b.name));
+  let active='';
+  function render(query=''){
+    const q=query.trim().toLocaleLowerCase();
+    const found=names.filter(x=>!q||x.name.toLocaleLowerCase().includes(q));
+    options.innerHTML=found.length?found.map(x=>'<button type="button" class="language-option" role="option" data-code="'+x.code+'" aria-selected="'+(x.code===active)+'"><span>'+x.name+'</span>'+(x.code===active?'<span aria-hidden="true">✓</span>':'')+'</button>').join(''):'<div class="language-empty">No matching language found.</div>';
+  }
+  function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}
+  toggle.addEventListener('click',()=>{const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));if(opening){search.value='';render();search.focus();}});
+  search.addEventListener('input',()=>render(search.value));
+  options.addEventListener('click',event=>{const button=event.target.closest('[data-code]');if(!button)return;const item=names.find(x=>x.code===button.dataset.code);if(!item)return;active=item.code;selected.textContent=item.name;document.documentElement.lang=item.code;document.documentElement.dir=['ar','fa','he','ur','ps','sd','ug','yi'].includes(item.code)?'rtl':'ltr';if(status)status.textContent='Selected: '+item.name+'. Full page translation is not enabled yet.';render(search.value);close();});
+  document.addEventListener('click',event=>{if(!event.target.closest('.language-picker'))close();});
+  render();
+})();
 </script>
 <style>
 .directory-search-group{display:flex;align-items:center;gap:8px;width:min(620px,100%)}
