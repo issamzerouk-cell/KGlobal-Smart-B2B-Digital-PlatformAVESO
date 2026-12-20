@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     return json(res, 405, { error: 'Method not allowed' });
   }
 
-  const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, '').trim();
+  const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, '').trim();
   if (!accessToken || accessToken.length < 20 || accessToken.length > 4096) {
     return json(res, 400, { error: 'A valid Pi access token is required.' });
   }
