@@ -90,7 +90,7 @@ export default async function handler(req, res) {
         password,
         email_confirm: true,
         app_metadata: { provider: 'pi', providers: ['pi'], pi_uid: uid },
-        user_metadata: { full_name: `Pi user @${username}`, account_type: 'individual' }
+        user_metadata: { full_name: `Pi user @${username}`, pi_username: username, auth_provider: 'pi', account_type: 'individual' }
       });
 
       if (createError || !created?.user?.id) {
