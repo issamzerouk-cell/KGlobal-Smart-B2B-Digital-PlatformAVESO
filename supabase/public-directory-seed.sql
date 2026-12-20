@@ -23,6 +23,10 @@ alter table public.public_directory enable row level security;
 drop policy if exists "Public can view active public directory" on public.public_directory;
 create policy "Public can view active public directory" on public.public_directory
   for select to anon, authenticated using (is_active = true);
+-- Public directory entries are read-only reference listings, not user-submitted records.
+grant select on public.public_directory to anon, authenticated;
+revoke insert, update, delete, truncate, references, trigger
+  on public.public_directory from anon, authenticated;
 
 insert into public.public_directory
 (name,industry,country,city,description,website,source_url,tags)
