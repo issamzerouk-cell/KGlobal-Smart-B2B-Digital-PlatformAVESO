@@ -892,9 +892,16 @@ renderDirectory();
 
 if (!configured) {
   renderDirectory();
-  say('Backend not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to activate accounts and company profiles.');
-  accountBtn?.addEventListener('click', () => say('Connect the Supabase project before account registration can work.'));
-  $('#addCompanyBtn')?.addEventListener('click', openAuth);
+  const connectionMessage = 'KAVESO account connection is not configured. In Vercel Production, set SUPABASE_URL and SUPABASE_ANON_KEY (the public anon/publishable key), then redeploy. Never use or expose SUPABASE_SERVICE_ROLE_KEY in the browser.';
+  say(connectionMessage);
+  // Keep account controls responsive even when deployment configuration is incomplete.
+  accountBtn?.addEventListener('click', () => { openAuth(); say(connectionMessage); });
+  $('#addCompanyBtn')?.addEventListener('click', () => { openAuth(); say(connectionMessage); });
+  [signInForm, signUpForm].forEach(form => form?.addEventListener('submit', event => {
+    event.preventDefault();
+    openAuth();
+    say(connectionMessage);
+  }));
 } else {
   readAuthReturn();
   supabase.auth.getSession().then(({ data }) => {
