@@ -897,9 +897,9 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 <section class="section features" id="solutions"><div class="eyebrow">ONE UNIFIED ECOSYSTEM</div><h2>The building blocks of a connected economy</h2><div class="feature-grid"><div class="feature"><div class="icon">⌕</div><strong>Intelligent discovery</strong><p>Find companies, products and services through one unified search experience.</p></div><div class="feature"><div class="icon">♧</div><strong>Business connections</strong><p>Discover suppliers, buyers, distributors and potential strategic partners.</p></div><div class="feature"><div class="icon">◎</div><strong>Global marketplace</strong><p>Explore opportunities across countries, industries and international markets.</p></div><div class="feature"><div class="icon">▷</div><strong>Media & promotion</strong><p>A future-ready space for business videos, product showcases and promotion.</p></div></div></section>
 <section class="section features" id="kaveso-premium"><div class="eyebrow">GROW YOUR GLOBAL BUSINESS</div><h2>KAVESO Business Plans</h2><p class="muted">Start free and unlock advanced business visibility, discovery and growth tools as your company expands.</p><div class="feature-grid">
 <article class="feature"><span class="tag">STARTER</span><h3>FREE</h3><p>Create a company presence, publish a basic profile, appear in standard directory discovery and receive business inquiries.</p><strong>Free access</strong><small class="plan-period">Always free</small></article>
-<article class="feature"><span class="tag">GROWTH</span><h3>BUSINESS</h3><p>Enhanced company profile, product and service showcases, visibility insights and improved discovery opportunities.</p><strong class="plan-price" data-plan-price="business">$40 USD / year</strong><small class="plan-period">Pi equivalent shown when an approved rate is configured.</small></article>
-<article class="feature"><span class="tag">ADVANCED</span><h3>PROFESSIONAL</h3><p>Premium visibility opportunities, advanced lead discovery, business analytics and promotional tools.</p><strong class="plan-price" data-plan-price="professional">$70 USD / 2 years</strong><small class="plan-period">Pi equivalent shown when an approved rate is configured.</small></article>
-<article class="feature"><span class="tag">ENTERPRISE</span><h3>GLOBAL ENTERPRISE</h3><p>Tailored services for larger organizations, multiple business users, market intelligence and dedicated support options.</p><strong class="plan-price" data-plan-price="enterprise">$90 USD / 3 years</strong><small class="plan-period">3-year listing; tailored enterprise services may be quoted separately.</small></article>
+<article class="feature"><span class="tag">GROWTH</span><h3>BUSINESS</h3><p>Enhanced company profile, product and service showcases, visibility insights and improved discovery opportunities.</p><strong class="plan-price" data-plan-price="business">$40 USD / year</strong><small class="plan-period">Pi equivalent shown when an approved rate is configured.</small><button type="button" class="plan-request-btn" data-subscribe-plan="business">Request BUSINESS plan</button></article>
+<article class="feature"><span class="tag">ADVANCED</span><h3>PROFESSIONAL</h3><p>Premium visibility opportunities, advanced lead discovery, business analytics and promotional tools.</p><strong class="plan-price" data-plan-price="professional">$70 USD / 2 years</strong><small class="plan-period">Pi equivalent shown when an approved rate is configured.</small><button type="button" class="plan-request-btn" data-subscribe-plan="professional">Request PROFESSIONAL plan</button></article>
+<article class="feature"><span class="tag">ENTERPRISE</span><h3>GLOBAL ENTERPRISE</h3><p>Tailored services for larger organizations, multiple business users, market intelligence and dedicated support options.</p><strong class="plan-price" data-plan-price="enterprise">$90 USD / 3 years</strong><small class="plan-period">3-year listing; tailored enterprise services may be quoted separately.</small><button type="button" class="plan-request-btn" data-subscribe-plan="enterprise">Request ENTERPRISE plan</button></article>
 </div><div class="workflow-step" style="margin-top:22px;background:#fff;border:1px solid #e4e8fa;color:#26345f"><h3 style="margin-top:0">Earn beyond subscriptions · KAVESO commercial services</h3><div class="feature-grid">
 <article class="feature"><strong>Advertising campaigns</strong><p>Sell standard and premium ad placements to businesses.</p></article>
 <article class="feature"><strong>Featured company listings</strong><p>Charge for priority visibility in relevant directory results.</p></article>
@@ -1774,5 +1774,31 @@ document.getElementById("heroQuickSearch")?.addEventListener("submit", function(
     scroll-behavior:auto !important;
   }
 }
+</style>
+<div id="subscriptionRequestDialog" class="modal-backdrop" style="display:none;position:fixed;inset:0;z-index:10020;background:rgba(13,16,40,.68);align-items:center;justify-content:center;padding:16px" role="dialog" aria-modal="true" aria-labelledby="subscriptionRequestTitle">
+ <form id="subscriptionRequestForm" class="modal-card" style="width:min(100%,520px);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 70px #10152d55">
+  <h2 id="subscriptionRequestTitle">Request a KAVESO plan</h2>
+  <p id="subscriptionRequestPlan" class="muted">Selected plan</p>
+  <label for="subscriptionRequestCompany">Company profile (optional)</label>
+  <select id="subscriptionRequestCompany" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #dce1ef;border-radius:9px"><option value="">No company selected</option></select>
+  <label for="subscriptionRequestPayment">Preferred payment route</label>
+  <select id="subscriptionRequestPayment" required style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #dce1ef;border-radius:9px">
+   <option value="pi_network_pending">Pi Network (request only)</option>
+   <option value="usd_pending">USD (request only)</option>
+  </select>
+  <label for="subscriptionRequestNote">Note (optional)</label>
+  <textarea id="subscriptionRequestNote" maxlength="1000" rows="3" placeholder="Add a question or details for the KAVESO team" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #dce1ef;border-radius:9px"></textarea>
+  <p class="muted" style="font-size:12px">Submitting this request does not charge you, verify payment or activate a paid plan. The KAVESO team must review it.</p>
+  <p id="subscriptionRequestMessage" role="status" aria-live="polite"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+   <button type="button" id="subscriptionRequestCancel">Cancel</button>
+   <button type="submit" id="subscriptionRequestSubmit" class="plan-request-btn">Send request</button>
+  </div>
+ </form>
+</div>
+<style>
+.plan-request-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;padding:10px 15px;border:0;border-radius:10px;background:#6655d9;color:#fff;font-weight:750;cursor:pointer}
+.plan-request-btn:disabled{opacity:.6;cursor:wait}
+@media(max-width:680px){#subscriptionRequestDialog .modal-card{padding:17px!important}#subscriptionRequestDialog button{min-height:44px}}
 </style>
 </body></html>
