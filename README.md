@@ -23,13 +23,24 @@ Some platform concepts, including complete multilingual translation, production 
 
 ## Supabase setup
 
-1. Create or select the Supabase project.
-2. Run the complete supabase/schema.sql file in the Supabase SQL Editor.
-3. Run supabase/migrations/20261220_pi_identity_links.sql after the base schema. It creates or completes the private Pi identity mapping table and restricts direct access to trusted server code.
-4. In Supabase project settings, obtain the Project URL and the publishable key (or legacy anon public key).
-5. Configure the Vercel environment variables listed below, then redeploy the Preview branch.
+The repository has a base schema plus separate feature migrations. Apply them in this order in the Supabase SQL Editor. Do not skip the prerequisite migrations: several later features depend on tables and functions created earlier.
 
-The Pi identity migration must be applied before Pi sign-in can provision or look up a KAVESO account. The migration is designed to be re-runnable; if it reports existing duplicate or null identity rows, investigate those rows rather than deleting data blindly.
+1. Run supabase/schema.sql.
+2. Run supabase/company-management-migration.sql.
+3. Run supabase/public-directory-seed.sql. This creates the public directory table and inserts starter listings; these records are public listings, not KAVESO members.
+4. Run supabase/monetization-plans-migration.sql.
+5. Run supabase/dual-currency-payments-migration.sql. This creates the app-owner registry and exchange-rate settings; it prepares database structure only and does not process payments.
+6. Run supabase/revenue-channels-migration.sql.
+7. Run supabase/migrations/20261219_company_review_admin.sql.
+8. Run supabase/migrations/20261219_kaveso_notifications.sql.
+9. Run supabase/migrations/20261219_owner_audit_log.sql.
+10. Run supabase/migrations/20261220_pi_identity_links.sql.
+
+The Pi identity migration must be applied before Pi sign-in can provision or look up a KAVESO account. It is designed to be re-runnable; if it reports duplicate or null identity rows, investigate those rows rather than deleting data blindly.
+
+### One-time application-owner setup
+
+The dual-currency migration creates the KAVESO application-owner registry with no owner assigned. Owner-only functions such as company verification, plan-price management, exchange-rate settings and revenue administration will remain unavailable until the project owner has created and signed into their KAVESO account and then assigns that account's exact Auth user ID in Supabase SQL Editor. The SQL template is included at the end of supabase/dual-currency-payments-migration.sql. Do not guess the email or assign ownership to an unverified account.
 
 ## Vercel environment variables
 
