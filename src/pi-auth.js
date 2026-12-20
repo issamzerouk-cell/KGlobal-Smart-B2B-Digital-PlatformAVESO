@@ -24,10 +24,15 @@ window.addEventListener('kaveso-pi-session-result', (event) => {
   }
 });
 
-// Pi.init is asynchronous. Authentication must wait until it has completed.
+// The Pi Browser may expose the SDK shortly after the page module starts.
+// Wait briefly for the SDK object before initializing it.
 const piInitialization = (async () => {
+  for (let attempt = 0; attempt < 40 && !window.Pi; attempt += 1) {
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+
   if (!window.Pi) {
-    setStatus('Pi SDK did not load. Please reopen KAVESO in Pi Browser and try again.');
+    setStatus('Pi SDK did not load. Open this Preview link directly in Pi Browser, then refresh.');
     return false;
   }
 
