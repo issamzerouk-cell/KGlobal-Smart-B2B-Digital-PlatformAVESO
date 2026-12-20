@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return json(res, 405, { error: 'Method not allowed' });
   }
-  const accessToken = req.headers.authorization?.replace(/^Bearer\\s+/i, '').trim();
+  const accessToken = req.headers.authorization?.replace(/^Bearer\s+/i, '').trim();
   if (!accessToken || accessToken.length < 20 || accessToken.length > 4096) return json(res, 400, { error: 'A valid Pi access token is required.' });
   const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
