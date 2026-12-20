@@ -896,9 +896,41 @@ renderDirectory();
 
 if (!configured) {
   renderDirectory();
-  say('Backend not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to activate accounts and company profiles.');
-  accountBtn?.addEventListener('click', () => say('Connect the Supabase project before account registration can work.'));
-  $('#addCompanyBtn')?.addEventListener('click', openAuth);
+  const unavailableMessage = 'KAVESO account services are unavailable because the public Supabase URL or publishable key was not included in this build. Please check the Preview environment variables and redeploy.';
+  say(unavailableMessage);
+  accountBtn?.addEventListener('click', () => {
+    setAuthMode('signin');
+    openAuth();
+    say(unavailableMessage);
+  });
+  $('#showSignUp')?.addEventListener('click', () => {
+    setAuthMode('signup');
+    say(unavailableMessage);
+  });
+  $('#showSignIn')?.addEventListener('click', () => {
+    setAuthMode('signin');
+    say(unavailableMessage);
+  });
+  signInForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    say(unavailableMessage);
+  });
+  signUpForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    say(unavailableMessage);
+  });
+  $('#resendConfirmationBtn')?.addEventListener('click', () => say(unavailableMessage));
+  $('#forgotPasswordBtn')?.addEventListener('click', () => say(unavailableMessage));
+  window.addEventListener('kaveso-pi-session', () => {
+    say(unavailableMessage);
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', {
+      detail: { ok: false, message: unavailableMessage }
+    }));
+  });
+  $('#addCompanyBtn')?.addEventListener('click', () => {
+    openAuth();
+    say(unavailableMessage);
+  });
 } else {
   readAuthReturn();
   supabase.auth.getSession().then(({ data }) => {
