@@ -27,10 +27,15 @@ begin
   if not exists (select 1 from pg_constraint where conrelid = 'public.pi_identity_links'::regclass and contype = 'p') then
     alter table public.pi_identity_links add constraint pi_identity_links_pkey primary key (pi_uid);
   end if;
-  if not exists (select 1 from pg_constraint where conrelid = 'public.pi_identity_links'::regclass and conname = 'pi_identity_links_user_id_key') then
+  if not exists (select 1 from pg_constraint where conrelid = 'public.pi_identity_links'::regclass
+      and contype = 'u'
+      and conkey = ARRAY[(select attnum from pg_attribute where attrelid = 'public.pi_identity_links'::regclass and attname = 'user_id')]::smallint[]) then
     alter table public.pi_identity_links add constraint pi_identity_links_user_id_key unique (user_id);
   end if;
-  if not exists (select 1 from pg_constraint where conrelid = 'public.pi_identity_links'::regclass and conname = 'pi_identity_links_user_id_fkey') then
+  if not exists (select 1 from pg_constraint where conrelid = 'public.pi_identity_links'::regclass
+      and contype = 'f'
+      and confrelid = 'auth.users'::regclass
+      and conkey = ARRAY[(select attnum from pg_attribute where attrelid = 'public.pi_identity_links'::regclass and attname = 'user_id')]::smallint[]) then
     alter table public.pi_identity_links add constraint pi_identity_links_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade;
   end if;
 end
