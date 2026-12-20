@@ -1291,3 +1291,122 @@ if (!configured) {
     setTimeout(() => { if (companyDialog) companyDialog.style.display = 'none'; }, 900);
   });
 }
+
+
+/* Paid-plan requests are stored as pending requests; no payment is processed here. */
+let selectedSubscriptionPlanCode = null;
+const subscriptionRequestDialog = $('#subscriptionRequestDialog');
+const subscriptionRequestForm = $('#subscriptionRequestForm');
+const subscriptionRequestCompany = $('#subscriptionRequestCompany');
+const subscriptionRequestMessage = $('#subscriptionRequestMessage');
+
+function closeSubscriptionRequestDialog() {
+  if (subscriptionRequestDialog) subscriptionRequestDialog.style.display = 'none';
+}
+$('#subscriptionRequestCancel')?.addEventListener('click', closeSubscriptionRequestDialog);
+subscriptionRequestDialog?.addEventListener('click', event => {
+  if (event.target === subscriptionRequestDialog) closeSubscriptionRequestDialog();
+});
+
+document.querySelectorAll('[data-subscribe-plan]').forEach(button => {
+  button.addEventListener('click', async () => {
+    selectedSubscriptionPlanCode = button.dataset.subscribePlan;
+    if (!['business', 'professional', 'enterprise'].includes(selectedSubscriptionPlanCode)) return;
+    if (!supabase || !configured) {
+      say('KAVESO database connection is required before a plan request can be sent.');
+      return;
+    }
+    if (!currentUser) {
+      say('Sign in with Pi before requesting a paid plan, then select the plan again.');
+      openAuth();
+      return;
+    }
+    const title = $('#subscriptionRequestTitle');
+    const description = $('#subscriptionRequestPlan');
+    const send = $('#subscriptionRequestSubmit');
+    if (title) title.textContent = 'Request ' + selectedSubscriptionPlanCode.toUpperCase() + ' plan';
+    if (description) description.textContent = 'Your request will be reviewed by the KAVESO team. No payment is taken now.';
+    if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'Loading your company profiles…';
+    if (send) send.disabled = true;
+    if (subscriptionRequestCompany) subscriptionRequestCompany.innerHTML = '<option value="">No company selected</option>';
+    const [planResult, companyResult] = await Promise.all([
+      supabase.from('subscription_plans')
+        .select('id,display_name,is_active,price_usd,billing_interval')
+        .eq('plan_code', selectedSubscriptionPlanCode).eq('is_active', true).maybeSingle(),
+      supabase.from('companies').select('id,name').eq('owner_id', currentUser.id).order('name')
+    ]);
+    if (planResult.error || !planResult.data) {
+      if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'This plan is unavailable. Check that the monetization SQL migration is installed and the plan is active.';
+      if (send) send.disabled = false;
+      subscriptionRequestDialog.style.display = 'flex';
+      return;
+    }
+    if (companyResult.error) {
+      if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'Could not load your company profiles: ' + companyResult.error.message;
+      if (send) send.disabled = false;
+      subscriptionRequestDialog.style.display = 'flex';
+      return;
+    }
+    (companyResult.data || []).forEach(company => {
+      const option = document.createElement('option');
+      option.value = company.id;
+      option.textContent = company.name;
+      subscriptionRequestCompany?.appendChild(option);
+    });
+    if (description) {
+      const term = ({free:'Free',monthly:'per month',yearly:'per year',two_years:'per 2 years',three_years:'per 3 years',custom:'custom term'})[planResult.data.billing_interval] || planResult.data.billing_interval;
+      description.textContent = planResult.data.display_name + ' · ' +
+        (planResult.data.price_usd == null ? 'Price confirmed by KAVESO team' :
+          new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(planResult.data.price_usd)) + ' ' + term) +
+        '. Request only; no payment is collected now.';
+    }
+    if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = '';
+    if (send) send.disabled = false;
+    subscriptionRequestDialog.style.display = 'flex';
+  });
+});
+
+subscriptionRequestForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!supabase || !currentUser || !selectedSubscriptionPlanCode) {
+    if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'Sign in and select a plan before sending a request.';
+    return;
+  }
+  const send = $('#subscriptionRequestSubmit');
+  if (send) send.disabled = true;
+  if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'Sending your request securely…';
+  const [planResult, ownerCompanyResult] = await Promise.all([
+    supabase.from('subscription_plans').select('id').eq('plan_code', selectedSubscriptionPlanCode).eq('is_active', true).maybeSingle(),
+    subscriptionRequestCompany?.value
+      ? supabase.from('companies').select('id').eq('id', subscriptionRequestCompany.value).eq('owner_id', currentUser.id).maybeSingle()
+      : Promise.resolve({data:null,error:null})
+  ]);
+  if (planResult.error || !planResult.data) {
+    if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'The selected plan is no longer available. Please close this window and try again.';
+    if (send) send.disabled = false;
+    return;
+  }
+  if (ownerCompanyResult.error || (subscriptionRequestCompany?.value && !ownerCompanyResult.data)) {
+    if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'Please select one of your own company profiles.';
+    if (send) send.disabled = false;
+    return;
+  }
+  const payload = {
+    user_id: currentUser.id,
+    company_id: ownerCompanyResult.data?.id || null,
+    plan_id: planResult.data.id,
+    requested_payment_method: $('#subscriptionRequestPayment')?.value || 'pi_network_pending',
+    user_note: ($('#subscriptionRequestNote')?.value || '').trim() || null
+  };
+  const { data, error } = await supabase.from('subscription_requests').insert(payload).select('id').single();
+  if (error || !data) {
+    if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'Request was not saved: ' + (error?.message || 'No confirmation returned. Ensure the monetization migration is installed.');
+    if (send) send.disabled = false;
+    return;
+  }
+  if (subscriptionRequestMessage) subscriptionRequestMessage.textContent = 'Your plan request was received. Reference: ' + data.id + '. No payment has been taken.';
+  if (send) send.disabled = false;
+  subscriptionRequestForm.reset();
+  selectedSubscriptionPlanCode = null;
+  setTimeout(closeSubscriptionRequestDialog, 2200);
+});
