@@ -160,7 +160,11 @@ function showSession(user) {
   currentUser = user || null;
   if (!accountBtn) return;
   const signedIn = Boolean(user);
-  accountBtn.textContent = signedIn ? (user.email || 'My account') : 'Sign in / Register';
+  const isPiUser = user?.app_metadata?.provider === 'pi' || user?.app_metadata?.pi_uid;
+  const piUsername = user?.user_metadata?.pi_username || '';
+  accountBtn.textContent = signedIn
+    ? (isPiUser ? (piUsername ? '@' + piUsername : 'Pi account') : (user.email || 'My account'))
+    : 'Sign in / Register';
   if (signInForm) signInForm.hidden = signedIn || authMode === 'signup';
   if (signUpForm) signUpForm.hidden = signedIn || authMode !== 'signup';
   if (signOutBtn) signOutBtn.hidden = !signedIn;
@@ -169,7 +173,7 @@ function showSession(user) {
   const identity = $('#dashboardIdentity');
   if (identity && signedIn) {
     const fullName = user.user_metadata?.full_name || 'KAVESO member';
-    identity.textContent = fullName + ' · ' + (user.email || '');
+    identity.textContent = fullName + (isPiUser ? ' · Pi Network' : ' · ' + (user.email || ''));
   }
   if (authDescription && signedIn) authDescription.textContent = 'You are signed in. Your KAVESO account is active.';
   if (signedIn) {
@@ -177,7 +181,7 @@ function showSession(user) {
     if (notificationBadge) notificationBadge.hidden = false;
     if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
     notificationRefreshTimer = setInterval(loadNotifications, 45000);
-    say('Signed in as ' + user.email);
+    say('Signed in as ' + (isPiUser ? (piUsername ? '@' + piUsername : 'Pi Network') : user.email));
     if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); loadNotifications(); }
   } else {
     if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
@@ -908,6 +912,31 @@ if (!configured) {
     } else if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at && !recoveryRequested) {
       say('Your email is confirmed. You are signed in successfully.');
     }
+  });
+
+  // Accept a short-lived session only from the same-origin Pi backend flow.
+  window.addEventListener('kaveso-pi-session', async (event) => {
+    const session = event.detail || {};
+    if (!session.access_token || !session.refresh_token) {
+      say('Pi sign-in did not return a complete KAVESO session.');
+      return;
+    }
+    const { data, error } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token
+    });
+    if (error || !data.session) {
+      console.error('KAVESO could not store the Pi session:', error?.message || 'No session returned');
+      say('Pi identity was verified, but KAVESO could not save the account session. Please try again.');
+      window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', {
+        detail: { ok: false, message: 'Could not start the KAVESO session.' }
+      }));
+      return;
+    }
+    closeAuth();
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', {
+      detail: { ok: true, username: session.username || '' }
+    }));
   });
 
   $('#showSignUp')?.addEventListener('click', () => { setAuthMode('signup'); say(''); });
