@@ -9,6 +9,21 @@ function incompletePaymentFound(payment) {
   console.info('Pi reported an incomplete payment:', payment?.identifier || 'unknown');
 }
 
+window.addEventListener('kaveso-pi-session-result', (event) => {
+  const result = event.detail || {};
+  if (!result.ok) {
+    setStatus(result.message || 'Pi was verified, but KAVESO could not complete sign-in.');
+    if (button) button.disabled = false;
+    return;
+  }
+  const username = result.username || 'Pioneer';
+  setStatus(`Successfully signed in to KAVESO with Pi: @${username}.`);
+  if (button) {
+    button.textContent = `Signed in: @${username}`;
+    button.disabled = true;
+  }
+});
+
 // Pi.init is asynchronous. Authentication must wait until it has completed.
 const piInitialization = (async () => {
   if (!window.Pi) {
@@ -42,8 +57,8 @@ button?.addEventListener('click', async () => {
     const auth = await window.Pi.authenticate(['username'], incompletePaymentFound);
     if (!auth?.accessToken) throw new Error('Pi did not return an access token.');
 
-    setStatus('Verifying your Pi identity securely…');
-    const response = await fetch('/api/auth/verify', {
+    setStatus('Verifying your Pi identity and creating your KAVESO session…');
+    const response = await fetch('/api/auth/pi-session', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${auth.accessToken}`,
@@ -55,9 +70,18 @@ button?.addEventListener('click', async () => {
     if (!response.ok || !result.verified) {
       throw new Error(result.error || 'Pi identity verification failed.');
     }
+    if (!result.session?.access_token || !result.session?.refresh_token) {
+      throw new Error('The server verified Pi, but did not return a KAVESO session.');
+    }
 
-    setStatus(`Pi identity verified: @${result.username}. This is an integration test; KAVESO account data is not yet connected.`);
-    button.textContent = `Verified: @${result.username}`;
+    setStatus('Pi verified. Activating your secure KAVESO account…');
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session', {
+      detail: {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        username: result.username
+      }
+    }));
   } catch (error) {
     console.error('KAVESO Pi authentication:', error);
     setStatus(error?.message || 'Pi sign-in was cancelled or could not be completed.');
