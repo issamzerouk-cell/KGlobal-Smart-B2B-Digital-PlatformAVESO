@@ -15,30 +15,12 @@ Do not run step 2 before step 1, or step 3 before steps 1 and 2. Review the SQL 
 ## 2. Designate the KAVESO app owner
 
 1. Create and confirm the account that will own the application using KAVESO's normal sign-up flow.
-2. In Supabase SQL Editor, run the following after replacing the placeholder with the exact sign-in email of that account:
+2. Open `supabase/operations/link_kaveso_owner.sql` from this repository.
+3. Replace `OWNER_EMAIL_HERE` with the exact sign-in email of the registered owner account.
+4. Run the complete script in Supabase SQL Editor as the project administrator.
+5. Confirm the final result shows the intended `owner_user_id` and `email`. The script requires exactly one matching Auth user and refuses to replace a different owner automatically.
 
-```sql
-update public.kaveso_app_owner
-set owner_user_id = (
-  select id from auth.users
-  where lower(email) = lower('YOUR_OWNER_LOGIN_EMAIL')
-),
-updated_at = now()
-where singleton = true
-and (
-  select count(*) from auth.users
-  where lower(email) = lower('YOUR_OWNER_LOGIN_EMAIL')
-) = 1;
-
-select
-  o.owner_user_id,
-  u.email
-from public.kaveso_app_owner o
-left join auth.users u on u.id = o.owner_user_id
-where o.singleton = true;
-```
-
-Check that the final query shows the intended account. The application owner is a privileged role; do not assign it to a public/test account. Do not share passwords, service-role keys, or database secrets.
+The application owner is a privileged role; do not assign it to a public/test account. Do not share passwords, service-role keys, or database secrets.
 
 ## 3. Deploy the GitHub changes
 
