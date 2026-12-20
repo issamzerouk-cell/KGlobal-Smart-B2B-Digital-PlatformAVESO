@@ -1160,6 +1160,38 @@ async function loadCompanies() {
 // Render the bundled public directory immediately; do not wait for Supabase auth/network.
 renderDirectory();
 
+// Accept only a session returned by the same-origin server-side Pi identity verifier.
+window.addEventListener('kaveso-pi-session', async (event) => {
+  const session = event.detail || {};
+  const fail = (message) => {
+    const detail = { ok: false, message };
+    say(message);
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', { detail }));
+  };
+  if (!configured) {
+    fail('KAVESO account services are not configured. Check the public Supabase URL and anon key in the Vercel Production build.');
+    return;
+  }
+  if (!session.access_token || !session.refresh_token) {
+    fail('Pi sign-in did not return a complete KAVESO session.');
+    return;
+  }
+  try {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token
+    });
+    if (error || !data.session) throw error || new Error('No session returned');
+    closeAuth();
+    window.dispatchEvent(new CustomEvent('kaveso-pi-session-result', {
+      detail: { ok: true, username: session.username || '' }
+    }));
+  } catch (error) {
+    console.error('KAVESO could not activate the verified Pi session:', error?.message || error);
+    fail('Pi identity was verified, but KAVESO could not activate your account session. Please retry.');
+  }
+});
+
 if (!configured) {
   renderDirectory();
   say('Backend not connected yet. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel to activate accounts and company profiles.');
@@ -1670,7 +1702,7 @@ if (!configured) {
   });
 }
 // Refresh currency-formatted values whenever the visitor changes the interface locale.
-$('#languageSelect')?.addEventListener('change', () => {
+window.addEventListener('kaveso-language-changed', () => {
   loadPricingPlans();
   if (currentUser) {
     renderMyProducts();

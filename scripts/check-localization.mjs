@@ -10,6 +10,23 @@ for (const [name, version] of Object.entries({ '@vitejs/plugin-react': '6.3.1', 
 assert.match(workflow, /actions\/checkout@v5/, 'Checkout action must use a Node.js 24-compatible release');
 assert.match(workflow, /actions\/setup-node@v6/, 'Setup Node action must use a Node.js 24-compatible release');
 const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
+
+const viteConfig = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
+const piAuth = readFileSync(new URL('../src/pi-auth.js', import.meta.url), 'utf8');
+const piSession = readFileSync(new URL('../api/auth/pi-session.js', import.meta.url), 'utf8');
+const piIdentityMigration = readFileSync(new URL('../supabase/migrations/20261220_pi_identity_links.sql', import.meta.url), 'utf8');
+assert.match(html, /id="languageToggle"/, 'Searchable language picker toggle is missing');
+assert.match(html, /id="languagePanel"/, 'Searchable language picker panel is missing');
+assert.match(html, /id="piLoginBtn"/, 'Pi sign-in button is missing from the account dialog');
+assert.match(html, /src="\/src\/pi-auth.js"/, 'Pi authentication module is not loaded');
+assert.match(backend, /kaveso-language-changed/, 'Locale-sensitive dashboards must refresh after a language change');
+assert.match(backend, /kaveso-pi-session/, 'Backend must accept only the verified Pi session event');
+assert.match(piAuth, /window\.Pi\.authenticate/, 'Pi SDK authentication handler is missing');
+assert.match(piSession, /https:\/\/api\.minepi\.com\/v2\/me/, 'Server must verify the Pi identity with the official API');
+assert.match(viteConfig, /process\.env\.SUPABASE_URL/, 'Vite must read Vercel-injected Supabase URL variables');
+assert.match(viteConfig, /process\.env\.SUPABASE_ANON_KEY/, 'Vite must read Vercel-injected public anon-key variables');
+assert.match(piIdentityMigration, /enable row level security/i, 'Pi identity mapping must have RLS enabled');
+
 const ownerMigration = readFileSync(new URL('../supabase/migrations/20261219_company_review_admin.sql', import.meta.url), 'utf8');
 const notificationMigration = readFileSync(new URL('../supabase/migrations/20261219_kaveso_notifications.sql', import.meta.url), 'utf8');
 const auditMigration = readFileSync(new URL('../supabase/migrations/20261219_owner_audit_log.sql', import.meta.url), 'utf8');
