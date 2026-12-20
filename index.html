@@ -1611,4 +1611,36 @@ languageSelect.addEventListener('change',()=>{
 .trade-inquiry-note{margin:13px 0 0;color:#8a93aa;font-size:10px;line-height:1.6}
 @media(max-width:620px){.trade-inquiry-section{padding:14px}.trade-inquiry-columns{grid-template-columns:1fr;gap:15px}}
 </style>
+<style>
+/* KAVESO mobile search and directory usability */
+@media (max-width: 680px) {
+  .hero-search-link { display:grid!important; grid-template-columns:minmax(0,1fr); gap:9px; width:100%; padding:10px; border-radius:14px; }
+  .hero-search-link input, .hero-search-link button { box-sizing:border-box; width:100%; min-width:0; min-height:48px; font-size:14px; }
+  #directory { scroll-margin-top:76px; }
+  #directory .sector-explorer { padding:15px; margin:18px 0 14px; }
+  #directory .sector-explorer-heading { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  #directory .sector-step { justify-self:start; white-space:normal; }
+  #directory .sector-quick-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  #directory .sector-quick-choices > * { min-width:0; }
+  #directory .filters.directory-controls { width:100%; gap:10px; margin:18px 0; }
+  #directory .directory-controls select, #directory .directory-controls > .company-add,
+  #directory .directory-controls .directory-search-group, #directory .directory-controls .directory-search-btn {
+    box-sizing:border-box; width:100%; max-width:none; min-width:0;
+  }
+  #directory .directory-controls > .company-add { align-self:stretch; justify-content:center; min-height:46px; }
+  #directory .directory-controls > .directory-search-group { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  #directory .directory-controls .directory-autocomplete, #directory .directory-controls .directory-autocomplete input { width:100%; min-width:0; }
+  #directory .directory-controls .directory-autocomplete input { box-sizing:border-box; min-height:48px; font-size:14px; }
+  #directory .directory-controls .directory-search-btn { min-height:48px; justify-content:center; }
+  #directory .cards { grid-template-columns:minmax(0,1fr)!important; gap:11px; }
+  #directory .card { min-width:0; padding:15px; }
+  #directory .company-title-row { min-width:0; }
+  #directory .company-title-row h3, #directory .card p, #directory .card a { overflow-wrap:anywhere; }
+  #directory .directory-results-heading { align-items:flex-start; flex-wrap:wrap; gap:7px; }
+}
+@media (max-width: 380px) {
+  #directory .sector-quick-choices { grid-template-columns:minmax(0,1fr); }
+  #directory .company-title-row h3 { font-size:14px; }
+}
+</style>
 \n<script>\n// Route the homepage search into the full public directory without requiring sign-in.\ndocument.getElementById("heroQuickSearch")?.addEventListener("submit", function(event) {\n  event.preventDefault();\n  const query = document.getElementById("heroSearchInput")?.value?.trim() || "";\n  const directoryInput = document.getElementById("search");\n  if (directoryInput) { directoryInput.value = query; }\n  document.getElementById("directory")?.scrollIntoView({ behavior: "smooth", block: "start" });\n  if (directoryInput && query) {\n    window.setTimeout(() => document.getElementById("directorySearchBtn")?.click(), 250);\n  } else { directoryInput?.focus(); }\n});\n</script>\n</body></html>
