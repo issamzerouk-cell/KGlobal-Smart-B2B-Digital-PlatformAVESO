@@ -1180,10 +1180,42 @@ const languageStatusLabels={en:'English selected.',ar:'تم اختيار الع�
 }
 const savedLanguage=(()=>{try{return localStorage.getItem('kaveso-language')||'en';}catch(e){return 'en';}})();
 let activeLanguage=languageCatalog[savedLanguage]?savedLanguage:'en';
+const supportedLanguageOrder=['en','ar','fr','es','de','pt','zh','tr','it','ru','ja'];
 function renderLanguageOptions(query=''){
- const q=query.trim().toLocaleLowerCase();
- const matches=Object.entries(languageCatalog).filter(([,lang])=>!q||lang.name.toLocaleLowerCase().includes(q));
- if(languageOptions)languageOptions.innerHTML=matches.length?matches.map(([code,lang])=>'<button type="button" class="language-option" role="option" data-code="'+code+'" aria-selected="'+(code===activeLanguage)+'"><span>'+lang.name+'</span>'+(code===activeLanguage?'<span aria-hidden="true">✓</span>':'')+'</button>').join(''):'<div class="language-empty">No matching language found.</div>';
+ if(!languageOptions)return;
+ const q=String(query||'').trim().toLocaleLowerCase();
+ const matches=supportedLanguageOrder
+  .filter(code=>languageCatalog[code])
+  .map(code=>[code,languageCatalog[code]])
+  .filter(([,lang])=>!q||lang.name.toLocaleLowerCase().includes(q));
+ languageOptions.replaceChildren();
+ if(!matches.length){
+  const empty=document.createElement('div');
+  empty.className='language-empty';
+  empty.textContent='No matching language found.';
+  languageOptions.appendChild(empty);
+  return;
+ }
+ const fragment=document.createDocumentFragment();
+ for(const [code,lang] of matches){
+  const option=document.createElement('button');
+  option.type='button';
+  option.className='language-option';
+  option.setAttribute('role','option');
+  option.dataset.code=code;
+  option.setAttribute('aria-selected',String(code===activeLanguage));
+  const name=document.createElement('span');
+  name.textContent=lang.name;
+  option.appendChild(name);
+  if(code===activeLanguage){
+   const check=document.createElement('span');
+   check.setAttribute('aria-hidden','true');
+   check.textContent='✓';
+   option.appendChild(check);
+  }
+  fragment.appendChild(option);
+ }
+ languageOptions.appendChild(fragment);
 }
 function closeLanguagePanel(){if(languagePanel)languagePanel.hidden=true;if(languageToggle)languageToggle.setAttribute('aria-expanded','false');}
 function chooseLanguage(code){
