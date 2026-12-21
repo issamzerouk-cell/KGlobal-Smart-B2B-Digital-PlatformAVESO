@@ -52,10 +52,15 @@ style.textContent = `
 @media(max-width:420px){.company-location-actions .company-action-link,.company-location-actions .nearby-hotels-button{flex:1 1 100%;min-height:42px}}
 `;
 
+document.head.appendChild(style);
+// Capture clicks before other directory-card handlers can intercept them.
 document.addEventListener("click", async event => {
-  const button=event.target.closest("[data-nearby-hotels]");
+  const target=event.target instanceof Element ? event.target : event.target?.parentElement;
+  const button=target?.closest("[data-nearby-hotels]");
   if(!button)return;
-  const panel=button.parentElement.querySelector("[data-hotel-results]");
+  event.preventDefault();
+  event.stopPropagation();
+  const panel=button.closest(".company-location-actions")?.querySelector("[data-hotel-results]") || button.nextElementSibling?.matches("[data-hotel-results]") && button.nextElementSibling;
   if(!panel)return;
   if(!panel.hidden){panel.hidden=true;return;}
   panel.hidden=false;
@@ -115,7 +120,7 @@ document.addEventListener("click", async event => {
   } catch(error) {
     panel.innerHTML="<p>"+t("error")+"</p>";
   } finally { button.disabled=false; }
-});
+}, true);
 const localizeButtons=()=>{
  document.querySelectorAll("[data-nearby-hotels]").forEach(button=>{const label=t("button");if(button.textContent!==label)button.textContent=label;});
  document.querySelectorAll("[data-company-map]").forEach(link=>link.textContent=t("mapCompany"));
