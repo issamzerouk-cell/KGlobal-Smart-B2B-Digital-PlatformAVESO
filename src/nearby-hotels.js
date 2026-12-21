@@ -56,7 +56,7 @@ document.head.appendChild(style);
 // Capture clicks before other directory-card handlers can intercept them.
 window.addEventListener("click", async event => {
   const target=event.target instanceof Element ? event.target : event.target?.parentElement;
-  const button=target?.closest("[data-nearby-hotels]");
+  const button=target?.closest("[data-nearby-hotels], #searchNearbyHotelsBtn");
   if(!button)return;
   event.preventDefault();
   event.stopPropagation();
