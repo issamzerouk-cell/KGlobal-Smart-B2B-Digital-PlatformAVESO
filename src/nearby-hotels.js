@@ -19,7 +19,16 @@ const getLang = () => {
 };
 const t = key => labels[getLang()][key] || labels.en[key];
 const cache = new Map();
-const escapeHtml = value => String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"}[c]));
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => {
+  switch (character) {
+    case "&": return "&amp;";
+    case "<": return "&lt;";
+    case ">": return "&gt;";
+    case '"': return "&quot;";
+    case "'": return "&#39;";
+    default: return character;
+  }
+});
 const kmBetween = (a,b,c,d) => {
   const rad=x=>x*Math.PI/180, R=6371, dLat=rad(c-a), dLon=rad(d-b);
   const q=Math.sin(dLat/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLon/2)**2;
