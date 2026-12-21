@@ -54,13 +54,21 @@ style.textContent = `
 
 document.head.appendChild(style);
 // Capture clicks before other directory-card handlers can intercept them.
-document.addEventListener("click", async event => {
+window.addEventListener("click", async event => {
   const target=event.target instanceof Element ? event.target : event.target?.parentElement;
   const button=target?.closest("[data-nearby-hotels]");
   if(!button)return;
   event.preventDefault();
   event.stopPropagation();
-  const panel=button.closest(".company-location-actions")?.querySelector("[data-hotel-results]") || button.nextElementSibling?.matches("[data-hotel-results]") && button.nextElementSibling;
+  const actions=button.closest(".company-location-actions") || button.parentElement;
+  let panel=actions?.querySelector("[data-hotel-results]");
+  if(!panel){
+    panel=document.createElement("div");
+    panel.className="nearby-hotels-results";
+    panel.dataset.hotelResults="";
+    panel.hidden=true;
+    actions?.appendChild(panel);
+  }
   if(!panel)return;
   if(!panel.hidden){panel.hidden=true;return;}
   panel.hidden=false;
