@@ -19,7 +19,7 @@ check('language selector visible styles', /select#languageSelect\{[^}]*display:b
 
 // Directory: preserve the main discovery surface and generated company cards.
 for (const id of ['directory', 'kind', 'countryFilter', 'search', 'directorySearchBtn', 'cards']) {
-  check('directory element #' + id, new RegExp('id=["\\']' + id + '["\\']').test(html), 'required element #' + id + ' is missing');
+  check('directory element #' + id, html.includes('id="' + id + '"'), 'required element #' + id + ' is missing');
 }
 check('company website action', /data-company-website/.test(html), 'company cards must retain official website links');
 check('company map action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain map/directions links');
