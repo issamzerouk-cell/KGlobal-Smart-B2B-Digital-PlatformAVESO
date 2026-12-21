@@ -459,6 +459,68 @@ body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;letter-spacing:.05px}
 
 /* Searchable multilingual selector */
 .language-picker{position:relative;min-width:0}.language-toggle{min-height:42px;padding:10px 13px;border:1px solid #56648e;border-radius:11px;background:#172448;color:#f5f6ff;display:flex;align-items:center;gap:9px;font:700 12px 'DM Sans';white-space:nowrap;cursor:pointer}.language-toggle:hover,.language-toggle[aria-expanded="true"]{border-color:#a99cff;box-shadow:0 0 0 3px #8b78ff22}.language-panel{position:absolute;right:0;top:calc(100% + 10px);z-index:120;width:min(330px,calc(100vw - 32px));padding:12px;background:#fff;border:1px solid #e3e7f5;border-radius:15px;box-shadow:0 22px 55px #050b2055;color:#192342}.language-panel[hidden]{display:none}.language-panel input{width:100%;padding:12px;border:1px solid #dfe3ee;border-radius:10px;font:13px 'DM Sans';outline:none}.language-panel input:focus{border-color:#8174ff;box-shadow:0 0 0 3px #8174ff22}.language-options{max-height:min(52vh,340px);overflow:auto;margin-top:9px;overscroll-behavior:contain}.language-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:0;border-radius:9px;background:#fff;color:#26345c;text-align:left;font:600 13px 'DM Sans';cursor:pointer}.language-option:hover,.language-option[aria-selected="true"]{background:#f0efff;color:#5146c8}.language-empty{padding:14px;color:#8992a8;font-size:12px}.language-picker button{margin:0}.pi-login-btn{width:100%;margin:12px 0;background:linear-gradient(110deg,#7865e9,#4b8edb);color:#fff;border:0;border-radius:10px;padding:14px;font-weight:800;cursor:pointer}.pi-login-btn:disabled{opacity:.65;cursor:wait}@media(max-width:620px){.language-picker{min-width:0}.language-toggle{width:100%;justify-content:space-between}.language-panel{left:0;right:auto;width:min(340px,calc(100vw - 36px))}}
+
+/* KAVESO unified premium button system — visual-only, keeps existing actions */
+:root{--k-btn-radius:12px;--k-btn-shadow:0 7px 18px #5145c52b;--k-btn-focus:0 0 0 3px #8b78ff38}
+button,
+a.cta,
+a.company-action-link,
+a.company-website-link,
+.join a,
+[role="button"]{
+  border-radius:var(--k-btn-radius);
+  font-family:'Plus Jakarta Sans','DM Sans',sans-serif;
+  font-weight:750;
+  letter-spacing:.08px;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease,filter .2s ease;
+}
+button{min-height:40px}
+button:not(:disabled){cursor:pointer}
+button:hover:not(:disabled),
+a.cta:hover,
+a.company-action-link:hover,
+a.company-website-link:hover,
+.join a:hover,
+[role="button"]:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.045);
+  box-shadow:0 11px 24px #26366d25;
+}
+button:active:not(:disabled),
+a.cta:active,
+a.company-action-link:active,
+a.company-website-link:active,
+.join a:active,
+[role="button"]:active{transform:translateY(0) scale(.985)}
+button:focus-visible,
+a.cta:focus-visible,
+a.company-action-link:focus-visible,
+a.company-website-link:focus-visible,
+.join a:focus-visible,
+[role="button"]:focus-visible{outline:none;box-shadow:var(--k-btn-focus)}
+button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+.company-action-link,.company-website-link{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;font-size:12px;font-weight:750}
+.nearby-hotels-button,.shortlist-toggle,.company-add,.directory-search-btn,.search button,.pi-login-btn{
+  min-height:44px;padding:11px 16px;border-radius:12px;font-weight:800;
+}
+.nearby-hotels-button{background:linear-gradient(115deg,#7564e8,#4b8fdc);border:1px solid #a99aff66;color:#fff;box-shadow:var(--k-btn-shadow)}
+.shortlist-toggle{background:linear-gradient(145deg,#fff,#f3f2ff);border:1px solid #dcdafa;color:#5146bd;box-shadow:0 5px 14px #5145c516}
+.company-add{box-shadow:0 7px 18px #119b7233}
+.directory-search-btn,.search button,.pi-login-btn{box-shadow:0 8px 20px #6258d944}
+.auth-panel button,.company-form button{min-height:42px;border-radius:11px;padding:11px 15px}
+.auth-panel button.secondary,.company-form button.cancel,.auth-close{background:linear-gradient(145deg,#f5f6fb,#e9edf7);border:1px solid #dfe4f1;color:#35405f}
+.top button,.language-toggle,.language-option,.password-toggle{min-height:38px}
+.language-option{transform:none!important;box-shadow:none!important;filter:none!important}
+@media(max-width:620px){
+  button,.company-action-link,.company-website-link,.join a{min-height:44px}
+  .company-location-actions{display:flex;flex-wrap:wrap;gap:9px}
+  .company-location-actions>*{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  button,a.cta,a.company-action-link,a.company-website-link,.join a,[role="button"]{transition:none}
+  button:hover,a.cta:hover,a.company-action-link:hover,a.company-website-link:hover,.join a:hover,[role="button"]:hover{transform:none}
+}
+
 </style><style>
 .sector-explorer{margin:24px 0 18px;padding:22px;border:1px solid #e2e7fb;border-radius:17px;background:linear-gradient(145deg,#fff,#f3f4ff);box-shadow:0 12px 28px #283b7a0b}
 .sector-explorer-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:15px}
@@ -1550,7 +1612,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
    const sector=kind?.value||'All industries';
    const country=countryFilter?.value||'All countries';
    const rows=selectedCompany?companies.filter(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase()&&(sector==='All industries'||canonicalSector(c[1]).toLowerCase()===sector.toLowerCase())&&(country==='All countries'||String(c[2]||'').trim()===country)):[];
-   cards.innerHTML=rows.length?rows.map(c=>{const directSite=safeWebsiteUrl(websiteLink(c[0]));const site=directSite||'https://www.google.com/search?q='+encodeURIComponent(c[0]+' official website '+c[2]);let domain='';try{if(directSite)domain=new URL(directSite).hostname;}catch{}const logo=domain?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128':'';const member=verifiedMemberProfiles.find(company=>String(company.name||'').toLocaleLowerCase()===c[0].toLocaleLowerCase());const mapQuery=encodeURIComponent(c[0]+', '+c[2]);const mapUrl='https://www.google.com/maps/search/?api=1&query='+mapQuery;const directionsUrl='https://www.google.com/maps/dir/?api=1&destination='+mapQuery;return '<article class="card"><div class="type">'+esc(c[1])+' · '+(member?'Verified KAVESO member':'Public directory listing')+'</div><div class="company-title-row">'+(logo?'<img class="company-logo" src="'+esc(logo)+'" alt="'+esc(c[0])+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<span class="company-logo-fallback">'+esc(c[0].slice(0,1).toUpperCase())+'</span>')+'<h3>'+(site?'<a class="company-name-link" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">'+esc(c[0])+'</a>':esc(c[0]))+'</h3></div><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">'+(member?'Verified KAVESO company':'Public information · Not a KAVESO member')+'</span>'+(member?'<button type="button" class="shortlist-toggle" data-inquiry-company-id="'+esc(member.id)+'">Send business inquiry</button>':'')+'<div class="company-location-actions">'+(site?'<a class="company-action-link" data-company-website href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>':'')+'<button type="button" class="nearby-hotels-button" data-nearby-hotels="'+esc(c[0])+'" data-country="'+esc(c[2])+'">Nearby hotels</button><a class="company-action-link" data-company-map href="'+directionsUrl+'" target="_blank" rel="noopener noreferrer">Map &amp; Directions</a><div class="nearby-hotels-results" data-hotel-results hidden></div></div><button type="button" class="shortlist-toggle" data-save-company="'+esc(c[0])+'">'+(isSaved(c[0])?'★ Saved to shortlist':'☆ Save to shortlist')+'</button></article>';}).join(''):'';
+   cards.innerHTML=rows.length?rows.map(c=>{const directSite=safeWebsiteUrl(websiteLink(c[0]));const site=directSite||'https://www.google.com/search?q='+encodeURIComponent(c[0]+' official website '+c[2]);let domain='';try{if(directSite)domain=new URL(directSite).hostname;}catch{}const logo=domain?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128':'';const member=verifiedMemberProfiles.find(company=>String(company.name||'').toLocaleLowerCase()===c[0].toLocaleLowerCase());const mapQuery=encodeURIComponent(c[0]+', '+c[2]);const mapUrl='https://www.google.com/maps/search/?api=1&query='+mapQuery;const directionsUrl='https://www.google.com/maps/search/?api=1&query='+mapQuery;return '<article class="card"><div class="type">'+esc(c[1])+' · '+(member?'Verified KAVESO member':'Public directory listing')+'</div><div class="company-title-row">'+(logo?'<img class="company-logo" src="'+esc(logo)+'" alt="'+esc(c[0])+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<span class="company-logo-fallback">'+esc(c[0].slice(0,1).toUpperCase())+'</span>')+'<h3>'+(site?'<a class="company-name-link" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">'+esc(c[0])+'</a>':esc(c[0]))+'</h3></div><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">'+(member?'Verified KAVESO company':'Public information · Not a KAVESO member')+'</span>'+(member?'<button type="button" class="shortlist-toggle" data-inquiry-company-id="'+esc(member.id)+'">Send business inquiry</button>':'')+'<div class="company-location-actions">'+(site?'<a class="company-action-link" data-company-website href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>':'')+'<button type="button" class="nearby-hotels-button" data-nearby-hotels="'+esc(c[0])+'" data-country="'+esc(c[2])+'">Nearby hotels</button><a class="company-action-link" data-company-map href="'+directionsUrl+'" target="_blank" rel="noopener noreferrer">Map &amp; Directions</a><div class="nearby-hotels-results" data-hotel-results hidden></div></div><button type="button" class="shortlist-toggle" data-save-company="'+esc(c[0])+'">'+(isSaved(c[0])?'★ Saved to shortlist':'☆ Save to shortlist')+'</button></article>';}).join(''):'';
    renderSavedCompanies();
   };
   cards.addEventListener('click',e=>{
