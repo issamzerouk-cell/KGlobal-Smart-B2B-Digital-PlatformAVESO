@@ -79,14 +79,31 @@ document.addEventListener("click", async event => {
     }
     const around=5000;
     const overpassQuery='[out:json][timeout:25];(node["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+');way["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+');relation["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+'););out center tags;';
-    const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});
-    if(!response.ok)throw new Error("Hotel search unavailable");
-    const data=await response.json();
+    // Try more than one public Overpass instance so a temporary outage does not hide all hotels.
+    const overpassServers=[
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://overpass.nchc.org.tw/api/interpreter"
+    ];
+    let data=null,lastError=null;
+    for(const endpoint of overpassServers){
+      try{
+        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});
+        if(!response.ok)throw new Error("Overpass HTTP "+response.status);
+        data=await response.json();
+        if(Array.isArray(data.elements))break;
+        throw new Error("Invalid hotel response");
+      }catch(error){lastError=error;}
+    }
+    if(!data||!Array.isArray(data.elements))throw lastError||new Error("Hotel search unavailable");
     const hotels=(data.elements||[]).map(item=>{
-      const tags=item.tags||{},lat=item.lat??item.center?.lat,lon=item.lon??item.center?.lon;
-      if(!tags.name||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
-      return {name:tags.name,lat,lon,distance:kmBetween(place.lat,place.lon,lat,lon),address:[tags["addr:street"],tags["addr:housenumber"],tags["addr:city"]].filter(Boolean).join(", "),phone:tags.phone||tags["contact:phone"]||"",website:tags.website||tags["contact:website"]||"",type:tags.tourism};
-    }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,10);
+      const tags=item.tags||{},lat=Number(item.lat??item.center?.lat),lon=Number(item.lon??item.center?.lon);
+      // OSM names may be stored in a language-specific tag or as brand/operator.
+      const name=tags.name||tags["name:en"]||tags["name:ar"]||tags["name:fr"]||tags.brand||tags.operator;
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+      const address=tags["addr:full"]||[tags["addr:housenumber"],tags["addr:street"],tags["addr:suburb"],tags["addr:city"]||tags["addr:town"]||tags["addr:village"]||tags["addr:place"],tags["addr:postcode"]].filter(Boolean).join(", ");
+      return {name,lat,lon,distance:kmBetween(place.lat,place.lon,lat,lon),address,phone:tags.phone||tags["contact:phone"]||"",website:tags.website||tags["contact:website"]||"",type:tags.tourism};
+    }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,15);
     if(!hotels.length){panel.innerHTML="<p>"+t("none")+"</p>";}
     else {
       panel.innerHTML="<p>"+t("approx")+"</p>"+hotels.map(h=>{
