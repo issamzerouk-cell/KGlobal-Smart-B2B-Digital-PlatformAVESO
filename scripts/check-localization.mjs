@@ -16,10 +16,21 @@ const piAuth = readFileSync(new URL('../src/pi-auth.js', import.meta.url), 'utf8
 const piSession = readFileSync(new URL('../api/auth/pi-session.js', import.meta.url), 'utf8');
 const piIdentityMigration = readFileSync(new URL('../supabase/migrations/20261220_pi_identity_links.sql', import.meta.url), 'utf8');
 const subscriptionOwnerMigration = readFileSync(new URL('../supabase/migrations/20261220_subscription_request_owner.sql', import.meta.url), 'utf8');
-assert.match(html, /id="languageToggle"/, 'Searchable language picker toggle is missing');
+const hasSearchableLanguagePicker = /id="languageToggle"/.test(html) && /id="languagePanel"/.test(html);
+const hasNativeLanguageSelect = /<select\\b[^>]*id="languageSelect"/.test(html);
+assert.ok(hasSearchableLanguagePicker || hasNativeLanguageSelect, 'A searchable language picker or native language selector must be present');
+if (hasSearchableLanguagePicker) {
+  assert.doesNotMatch(html, /\\.language-picker\\s*,\\s*\\.language-toggle\\s*,\\s*\\.language-panel\\s*,\\s*\\.language-options\\s*,\\s*\\.language-option\\s*,\\s*\\.language-empty\\s*\\{\\s*display\\s*:\\s*none\\s*!important/i, 'Language picker controls must not be globally hidden');
+  assert.match(html, /\\.language-picker\\s*\\{\\s*display\\s*:\\s*block\\s*!important/i, 'Searchable language picker must remain visible');
+}
+if (hasNativeLanguageSelect) {
+  for (const [code, name] of [['en', 'English'], ['ar', 'العربية'], ['fr', 'Français'], ['es', 'Español'], ['de', 'Deutsch'], ['pt', 'Português'], ['zh', '简体中文'], ['tr', 'Türkçe'], ['it', 'Italiano'], ['ru', 'Русский'], ['ja', '日本語']]) {
+    assert.match(html, new RegExp('<option\\s+value="' + code + '">' + name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\assert.match(html, /id="languageToggle"/, 'Searchable language picker toggle is missing');
 assert.match(html, /id="languagePanel"/, 'Searchable language picker panel is missing');
 assert.doesNotMatch(html, /\.language-picker\s*,\s*\.language-toggle\s*,\s*\.language-panel\s*,\s*\.language-options\s*,\s*\.language-option\s*,\s*\.language-empty\s*\{\s*display\s*:\s*none\s*!important/i, 'Language picker controls must not be globally hidden');
-assert.match(html, /\.language-picker\s*\{\s*display\s*:\s*block\s*!important/i, 'Searchable language picker must remain visible');
+assert.match(html, /\.language-picker\s*\{\s*display\s*:\s*block\s*!important/i, 'Searchable language picker must remain visible');') + '<\\/option>'), `Native language selector is missing ${code}`);
+  }
+}
 assert.match(html, /id="piLoginBtn"/, 'Pi sign-in button is missing from the account dialog');
 assert.match(html, /src="\/src\/pi-auth.js"/, 'Pi authentication module is not loaded');
 assert.match(backend, /kaveso-language-changed/, 'Locale-sensitive dashboards must refresh after a language change');
