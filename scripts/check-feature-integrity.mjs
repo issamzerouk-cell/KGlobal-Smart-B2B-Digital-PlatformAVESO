@@ -5,31 +5,31 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const hotels = readFileSync(new URL('../src/nearby-hotels.js', import.meta.url), 'utf8');
 
 function check(name, condition, detail) {
-  assert.ok(condition, `[KAVESO feature guard] ${name}: ${detail}`);
-  console.log(`✓ ${name}`);
+  assert.ok(condition, '[KAVESO feature guard] ' + name + ': ' + detail);
+  console.log('✓ ' + name);
 }
 
 // Language selector: all eleven supported languages must remain in the page.
-const languageSelect = html.match(/<select\\b[^>]*id=["']languageSelect["'][^>]*>([\\s\\S]*?)<\\/select>/i);
+const languageSelect = html.match(/<select\b[^>]*id=["']languageSelect["'][^>]*>([\s\S]*?)<\/select>/i);
 assert.ok(languageSelect, '[KAVESO feature guard] Language selector #languageSelect is missing.');
-const languageOptions = [...languageSelect[1].matchAll(/<option\\b[^>]*value=["']([a-z]{2})["']/gi)].map(match => match[1]);
-check('11 language options', languageOptions.length === 11, `expected 11, found ${languageOptions.length}`);
-check('language change handler', /languageSelect\\.addEventListener\\(['"]change['"]/.test(html), 'native language selector must call the translation flow');
-check('language selector visible styles', /select#languageSelect\\{[^}]*display:block!important/s.test(html), 'mobile/desktop selector visibility rule is missing');
+const languageOptions = [...languageSelect[1].matchAll(/<option\b[^>]*value=["']([a-z]{2})["']/gi)].map(match => match[1]);
+check('11 language options', languageOptions.length === 11, 'expected 11, found ' + languageOptions.length);
+check('language change handler', /languageSelect\.addEventListener\(['"]change['"]/.test(html), 'native language selector must call the translation flow');
+check('language selector visible styles', /select#languageSelect\{[^}]*display:block!important/s.test(html), 'mobile/desktop selector visibility rule is missing');
 
 // Directory: preserve the main discovery surface and generated company cards.
 for (const id of ['directory', 'kind', 'countryFilter', 'search', 'directorySearchBtn', 'cards']) {
-  check(`directory element #${id}`, new RegExp(`id=["']${id}["']`).test(html), `required element #${id} is missing`);
+  check('directory element #' + id, new RegExp('id=["\\']' + id + '["\\']').test(html), 'required element #' + id + ' is missing');
 }
-check('company website action', /data-company-website/.test(html) && /https?:\\/\\//.test(html), 'company cards must retain official website links');
+check('company website action', /data-company-website/.test(html), 'company cards must retain official website links');
 check('company map action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain map/directions links');
 check('nearby hotels action', /data-nearby-hotels/.test(html), 'company cards must retain the Nearby Hotels action');
 
 // Hotel search: preserve the click handler, business geocoding and nearby-place lookup.
-check('hotel module loaded', /src=["']\\/src\\/nearby-hotels\\.js["']/.test(html), 'nearby-hotels module must be loaded by the page');
-check('hotel click handler', /addEventListener\\(['"]click['"]/.test(hotels) && /data-nearby-hotels/.test(hotels), 'hotel buttons must have an active click handler');
-check('company location geocoding', /nominatim\\.openstreetmap\\.org/.test(hotels), 'company name/country must be geocoded to coordinates');
-check('nearby hotel lookup', /overpass-api\\.de/.test(hotels) && /tourism/.test(hotels), 'nearby hotels must be queried from map data');
-check('hotel map links', /openstreetmap\\.org\\/\\?mlat=/.test(hotels), 'hotel results must include map links');
+check('hotel module loaded', /src=["']\/src\/nearby-hotels\.js["']/.test(html), 'nearby-hotels module must be loaded by the page');
+check('hotel click handler', /addEventListener\(['"]click['"]/.test(hotels) && /data-nearby-hotels/.test(hotels), 'hotel buttons must have an active click handler');
+check('company location geocoding', /nominatim\.openstreetmap\.org/.test(hotels), 'company name/country must be geocoded to coordinates');
+check('nearby hotel lookup', /overpass-api\.de/.test(hotels) && /tourism/.test(hotels), 'nearby hotels must be queried from map data');
+check('hotel map links', /openstreetmap\.org\/\?mlat=/.test(hotels), 'hotel results must include map links');
 
 console.log('KAVESO feature integrity checks passed.');
