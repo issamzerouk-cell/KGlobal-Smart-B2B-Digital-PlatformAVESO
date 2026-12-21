@@ -25,10 +25,7 @@ if (hasSearchableLanguagePicker) {
 }
 if (hasNativeLanguageSelect) {
   for (const [code, name] of [['en', 'English'], ['ar', 'العربية'], ['fr', 'Français'], ['es', 'Español'], ['de', 'Deutsch'], ['pt', 'Português'], ['zh', '简体中文'], ['tr', 'Türkçe'], ['it', 'Italiano'], ['ru', 'Русский'], ['ja', '日本語']]) {
-    assert.match(html, new RegExp('<option\\s+value="' + code + '">' + name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\assert.match(html, /id="languageToggle"/, 'Searchable language picker toggle is missing');
-assert.match(html, /id="languagePanel"/, 'Searchable language picker panel is missing');
-assert.doesNotMatch(html, /\.language-picker\s*,\s*\.language-toggle\s*,\s*\.language-panel\s*,\s*\.language-options\s*,\s*\.language-option\s*,\s*\.language-empty\s*\{\s*display\s*:\s*none\s*!important/i, 'Language picker controls must not be globally hidden');
-assert.match(html, /\.language-picker\s*\{\s*display\s*:\s*block\s*!important/i, 'Searchable language picker must remain visible');') + '<\\/option>'), `Native language selector is missing ${code}`);
+    assert.ok(html.includes('<option value="' + code + '">' + name + '</option>'), `Native language selector is missing ${code}`);
   }
 }
 assert.match(html, /id="piLoginBtn"/, 'Pi sign-in button is missing from the account dialog');
