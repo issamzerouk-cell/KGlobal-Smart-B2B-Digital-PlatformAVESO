@@ -100,7 +100,7 @@ document.addEventListener("click", async event => {
   } finally { button.disabled=false; }
 });
 const localizeButtons=()=>{
- document.querySelectorAll("[data-nearby-hotels]").forEach(button=>button.textContent=t("button"));
+ document.querySelectorAll("[data-nearby-hotels]").forEach(button=>{const label=t("button");if(button.textContent!==label)button.textContent=label;});
  document.querySelectorAll("[data-company-map]").forEach(link=>link.textContent=t("mapCompany"));
  document.querySelectorAll("[data-company-website]").forEach(link=>link.textContent=t("website")+" ↗");
 };
