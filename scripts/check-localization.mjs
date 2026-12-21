@@ -17,15 +17,15 @@ const piSession = readFileSync(new URL('../api/auth/pi-session.js', import.meta.
 const piIdentityMigration = readFileSync(new URL('../supabase/migrations/20261220_pi_identity_links.sql', import.meta.url), 'utf8');
 const subscriptionOwnerMigration = readFileSync(new URL('../supabase/migrations/20261220_subscription_request_owner.sql', import.meta.url), 'utf8');
 const hasSearchableLanguagePicker = /id="languageToggle"/.test(html) && /id="languagePanel"/.test(html);
-const hasNativeLanguageSelect = /<select\\b[^>]*id="languageSelect"/.test(html);
+const hasNativeLanguageSelect = /<select\b[^>]*id="languageSelect"/.test(html);
 assert.ok(hasSearchableLanguagePicker || hasNativeLanguageSelect, 'A searchable language picker or native language selector must be present');
 if (hasSearchableLanguagePicker) {
-  assert.doesNotMatch(html, /\\.language-picker\\s*,\\s*\\.language-toggle\\s*,\\s*\\.language-panel\\s*,\\s*\\.language-options\\s*,\\s*\\.language-option\\s*,\\s*\\.language-empty\\s*\\{\\s*display\\s*:\\s*none\\s*!important/i, 'Language picker controls must not be globally hidden');
-  assert.match(html, /\\.language-picker\\s*\\{\\s*display\\s*:\\s*block\\s*!important/i, 'Searchable language picker must remain visible');
+  assert.doesNotMatch(html, /\.language-picker\s*,\s*\.language-toggle\s*,\s*\.language-panel\s*,\s*\.language-options\s*,\s*\.language-option\s*,\s*\.language-empty\s*\{\s*display\s*:\s*none\s*!important/i, 'Language picker controls must not be globally hidden');
+  assert.match(html, /\.language-picker\s*\{\s*display\s*:\s*block\s*!important/i, 'Searchable language picker must remain visible');
 }
 if (hasNativeLanguageSelect) {
   for (const [code, name] of [['en', 'English'], ['ar', 'العربية'], ['fr', 'Français'], ['es', 'Español'], ['de', 'Deutsch'], ['pt', 'Português'], ['zh', '简体中文'], ['tr', 'Türkçe'], ['it', 'Italiano'], ['ru', 'Русский'], ['ja', '日本語']]) {
-    assert.ok(html.includes('<option value="' + code + '">' + name + '</option>'), `Native language selector is missing ${code}`);
+    assert.ok(html.includes('<option value="' + code + '">' + name + '</option>'), 'Native language selector is missing ' + code);
   }
 }
 assert.match(html, /id="piLoginBtn"/, 'Pi sign-in button is missing from the account dialog');
