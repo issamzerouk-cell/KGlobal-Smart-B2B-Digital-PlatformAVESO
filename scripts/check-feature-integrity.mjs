@@ -24,6 +24,8 @@ for (const id of ['directory', 'kind', 'countryFilter', 'search', 'directorySear
 check('company website action', /data-company-website/.test(html), 'company cards must retain official website links');
 check('company map action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain map/directions links');
 check('nearby hotels action', /data-nearby-hotels/.test(html), 'company cards must retain the Nearby Hotels action');
+check('standalone hotel search input', html.includes('id="hotelLocationSearch"'), 'dedicated hotel search input is missing');
+check('standalone hotel search button', html.includes('id="searchNearbyHotelsBtn"'), 'dedicated hotel search button is missing');
 
 // Hotel search: preserve the click handler, business geocoding and nearby-place lookup.
 check('hotel module loaded', /src=["']\/src\/nearby-hotels\.js["']/.test(html), 'nearby-hotels module must be loaded by the page');
