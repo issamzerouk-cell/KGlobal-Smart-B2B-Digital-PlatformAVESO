@@ -1,0 +1,93 @@
+// Optional nearby accommodation discovery for KAVESO company results.
+// Uses OpenStreetMap Nominatim + Overpass; requests run only after the visitor clicks.
+const labels = {
+  en:{button:"Nearby hotels",loading:"Finding nearby accommodation…",none:"No named hotels were found within 5 km.",error:"Nearby hotels are temporarily unavailable. Please try again.",distance:"away",map:"Map",attribution:"Hotel data © OpenStreetMap contributors"},
+  ar:{button:"الفنادق القريبة",loading:"جارٍ البحث عن أماكن الإقامة القريبة…",none:"لم نعثر على فنادق مسماة ضمن 5 كم.",error:"خدمة الفنادق القريبة غير متاحة مؤقتاً. حاول مجدداً.",distance:"على بُعد",map:"الخريطة",attribution:"بيانات الفنادق © مساهمو OpenStreetMap"},
+  fr:{button:"Hôtels à proximité",loading:"Recherche des hébergements à proximité…",none:"Aucun hôtel nommé trouvé dans un rayon de 5 km.",error:"Le service est temporairement indisponible. Réessayez.",distance:"à",map:"Carte",attribution:"Données © contributeurs OpenStreetMap"},
+  es:{button:"Hoteles cercanos",loading:"Buscando alojamientos cercanos…",none:"No se encontraron hoteles con nombre en 5 km.",error:"El servicio no está disponible temporalmente. Inténtalo de nuevo.",distance:"a",map:"Mapa",attribution:"Datos © colaboradores de OpenStreetMap"},
+  de:{button:"Hotels in der Nähe",loading:"Suche nach Unterkünften in der Nähe…",none:"Keine benannten Hotels im Umkreis von 5 km gefunden.",error:"Der Dienst ist vorübergehend nicht verfügbar. Bitte erneut versuchen.",distance:"entfernt",map:"Karte",attribution:"Kartendaten © OpenStreetMap-Mitwirkende"},
+  pt:{button:"Hotéis próximos",loading:"A procurar alojamentos próximos…",none:"Não foram encontrados hotéis identificados num raio de 5 km.",error:"O serviço está temporariamente indisponível. Tente novamente.",distance:"de distância",map:"Mapa",attribution:"Dados © colaboradores do OpenStreetMap"},
+  zh:{button:"附近酒店",loading:"正在搜索附近住宿…",none:"5 公里范围内未找到有名称的酒店。",error:"附近酒店服务暂时不可用，请重试。",distance:"距离",map:"地图",attribution:"酒店数据 © OpenStreetMap 贡献者"},
+  tr:{button:"Yakındaki oteller",loading:"Yakındaki konaklama yerleri aranıyor…",none:"5 km içinde isimli otel bulunamadı.",error:"Hizmet geçici olarak kullanılamıyor. Lütfen tekrar deneyin.",distance:"uzaklıkta",map:"Harita",attribution:"Veriler © OpenStreetMap katkıcıları"},
+  it:{button:"Hotel nelle vicinanze",loading:"Ricerca degli alloggi nelle vicinanze…",none:"Nessun hotel nominato trovato entro 5 km.",error:"Il servizio non è temporaneamente disponibile. Riprova.",distance:"di distanza",map:"Mappa",attribution:"Dati © collaboratori OpenStreetMap"},
+  ru:{button:"Отели поблизости",loading:"Поиск ближайшего жилья…",none:"В радиусе 5 км не найдено отелей с названием.",error:"Сервис временно недоступен. Попробуйте ещё раз.",distance:"от",map:"Карта",attribution:"Данные © участники OpenStreetMap"},
+  ja:{button:"近くのホテル",loading:"近くの宿泊施設を検索中…",none:"5 km以内に名称のあるホテルは見つかりませんでした。",error:"サービスは一時的に利用できません。もう一度お試しください。",distance:"離れています",map:"地図",attribution:"ホテルデータ © OpenStreetMap 貢献者"}
+};
+const getLang = () => {
+  try { const lang=localStorage.getItem("kaveso-language")||"en"; return labels[lang]?lang:"en"; }
+  catch { return "en"; }
+};
+const t = key => labels[getLang()][key] || labels.en[key];
+const cache = new Map();
+const escapeHtml = value => String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"}[c]));
+const kmBetween = (a,b,c,d) => {
+  const rad=x=>x*Math.PI/180, R=6371, dLat=rad(c-a), dLon=rad(d-b);
+  const q=Math.sin(dLat/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLon/2)**2;
+  return 2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
+};
+const style = document.createElement("style");
+style.textContent = `
+.nearby-hotels-button{display:block;width:100%;margin-top:9px;padding:10px 12px;border:1px solid #c9c4ff;border-radius:8px;background:#f4f2ff;color:#5146c8;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.nearby-hotels-button:hover{background:#eae7ff}
+.nearby-hotels-results{margin-top:10px;padding:12px;border:1px solid #e4e6f1;border-radius:10px;background:#fbfbff}
+.nearby-hotels-results[hidden]{display:none}
+.nearby-hotels-results p{min-height:0;margin:4px 0 9px;font-size:11px;line-height:1.55;color:#65708a}
+.nearby-hotel{padding:9px 0;border-bottom:1px solid #eceef5}
+.nearby-hotel:last-of-type{border-bottom:0}
+.nearby-hotel strong{display:block;color:#202b50;font-size:12px}
+.nearby-hotel small{display:block;margin-top:3px;color:#78839b;font-size:10px}
+.nearby-hotel a{display:inline-block;margin:5px 8px 0 0;color:#5d53ce;font-size:10px;font-weight:700}
+.nearby-hotels-credit{margin-top:8px!important;font-size:9px!important;color:#929bb0!important}
+`;
+document.head.append(style);
+document.addEventListener("click", async event => {
+  const button=event.target.closest("[data-nearby-hotels]");
+  if(!button)return;
+  const panel=button.parentElement.querySelector("[data-hotel-results]");
+  if(!panel)return;
+  if(!panel.hidden){panel.hidden=true;return;}
+  panel.hidden=false;
+  panel.innerHTML="<p>"+t("loading")+"</p>";
+  button.disabled=true;
+  const company=button.dataset.nearbyHotels;
+  const country=button.dataset.country||"";
+  const query=[company,country].filter(Boolean).join(", ");
+  try {
+    let place=cache.get(query);
+    if(!place){
+      const geoUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
+      const geo=await fetch(geoUrl,{headers:{Accept:"application/json"}});
+      if(!geo.ok)throw new Error("Geocoding unavailable");
+      const matches=await geo.json();
+      if(!matches.length)throw new Error("Business location not found");
+      place={lat:Number(matches[0].lat),lon:Number(matches[0].lon),display:matches[0].display_name};
+      cache.set(query,place);
+    }
+    const around=5000;
+    const overpassQuery='[out:json][timeout:25];(node["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+');way["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+');relation["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+'););out center tags;';
+    const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});
+    if(!response.ok)throw new Error("Hotel search unavailable");
+    const data=await response.json();
+    const hotels=(data.elements||[]).map(item=>{
+      const tags=item.tags||{},lat=item.lat??item.center?.lat,lon=item.lon??item.center?.lon;
+      if(!tags.name||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+      return {name:tags.name,lat,lon,distance:kmBetween(place.lat,place.lon,lat,lon),address:[tags["addr:street"],tags["addr:housenumber"],tags["addr:city"]].filter(Boolean).join(", "),phone:tags.phone||tags["contact:phone"]||"",website:tags.website||tags["contact:website"]||"",type:tags.tourism};
+    }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,10);
+    if(!hotels.length){panel.innerHTML="<p>"+t("none")+"</p>";}
+    else {
+      panel.innerHTML=hotels.map(h=>{
+        const mapUrl="https://www.openstreetmap.org/?mlat="+h.lat+"&mlon="+h.lon+"#map=17/"+h.lat+"/"+h.lon;
+        const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\/\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">Website</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'');
+        return '<article class="nearby-hotel"><strong>'+escapeHtml(h.name)+'</strong><small>'+h.distance.toFixed(1)+' km '+t("distance")+(h.address?' · '+escapeHtml(h.address):'')+'</small>'+links+'</article>';
+      }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
+    }
+  } catch(error) {
+    panel.innerHTML="<p>"+t("error")+"</p>";
+  } finally { button.disabled=false; }
+});
+window.addEventListener("kaveso-language-changed",()=> {
+  document.querySelectorAll("[data-nearby-hotels]").forEach(button=>button.textContent=t("button"));
+});
+const localizeButtons=()=>document.querySelectorAll("[data-nearby-hotels]").forEach(button=>button.textContent=t("button"));
+new MutationObserver(localizeButtons).observe(document.body,{childList:true,subtree:true});
+localizeButtons();
