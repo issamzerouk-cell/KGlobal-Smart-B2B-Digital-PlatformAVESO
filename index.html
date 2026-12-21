@@ -946,7 +946,7 @@ button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-sh
 <section class="section" id="directory"><div class="eyebrow">THE KAVESO NETWORK</div><h2>Discover business partners</h2><p class="muted">Search the directory and discover potential partners across industries.</p><div class="directory-toolbar"><strong>Business discovery directory</strong><span>Global public company listings · Search and filter</span></div><div class="sector-explorer" id="sectorExplorer">
 <div class="sector-explorer-heading"><div><span class="eyebrow">FIND BY BUSINESS ACTIVITY</span><h3>Explore sectors and specializations</h3><p>Choose a sector first, then narrow your search by a business specialization.</p></div><span class="sector-step">01 · SECTOR / 02 · SPECIALIZATION</span></div>
 
-<div id="sectorQuickChoices" class="sector-quick-choices" aria-label="Popular business sectors"></div><div id="subcategoryChoices" class="subcategory-choices" hidden></div><p class="sector-selection-note" id="sectorSelectionNote">Choose a sector or specialization, or search directly for a company, activity or service below.</p></div><div class="filters directory-controls"><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Transport & Logistics</option><option>Industry & Manufacturing</option><option>Trade & Commerce</option><option>Agriculture & Agribusiness</option><option>Technology & Digital Economy</option><option>Energy</option><option>Healthcare</option><option>Construction</option></select><select id="countryFilter" aria-label="Filter companies by country"><option value="All countries">All countries</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button><div class="directory-search-group"><div class="directory-autocomplete"><input id="search" type="search" placeholder="Search companies, sectors, activities & services..." aria-label="Search companies, sectors, activities and services" autocomplete="off"><div id="directorySuggestions" class="directory-suggestions" role="listbox" hidden></div></div><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search KAVESO">⌕ Search</button></div></div><div class="cards" id="cards"></div><div id="savedCompanyPanel" class="saved-company-panel" hidden aria-live="polite"></div><div id="smartDiscoveryResults" class="smart-results directory-smart-results" aria-live="polite" hidden></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
+<div id="sectorQuickChoices" class="sector-quick-choices" aria-label="Popular business sectors"></div><div id="subcategoryChoices" class="subcategory-choices" hidden></div><p class="sector-selection-note" id="sectorSelectionNote">Choose a sector or specialization, or search directly for a company, activity or service below.</p></div><div class="filters directory-controls"><select id="kind" aria-label="Filter by industry"><option value="All industries">All industries</option><option>Transport & Logistics</option><option>Industry & Manufacturing</option><option>Trade & Commerce</option><option>Agriculture & Agribusiness</option><option>Technology & Digital Economy</option><option>Energy</option><option>Healthcare</option><option>Construction</option><option>Telecommunications</option></select><select id="countryFilter" aria-label="Filter companies by country"><option value="All countries">All countries</option></select><button class="company-add" id="addCompanyBtn" type="button">＋ Add your company</button><div class="directory-search-group"><div class="directory-autocomplete"><input id="search" type="search" placeholder="Search companies, sectors, activities & services..." aria-label="Search companies, sectors, activities and services" autocomplete="off"><div id="directorySuggestions" class="directory-suggestions" role="listbox" hidden></div></div><button class="directory-search-btn" id="directorySearchBtn" type="button" aria-label="Search KAVESO">⌕ Search</button></div></div><div class="cards" id="cards"></div><div id="savedCompanyPanel" class="saved-company-panel" hidden aria-live="polite"></div><div id="smartDiscoveryResults" class="smart-results directory-smart-results" aria-live="polite" hidden></div><p class="muted">Public directory entries use publicly available company information and are not KAVESO members. Registered KAVESO company profiles appear separately; member verification is shown independently.</p></section>
 <section class="section features" id="solutions"><div class="eyebrow">ONE UNIFIED ECOSYSTEM</div><h2>The building blocks of a connected economy</h2><div class="feature-grid"><div class="feature"><div class="icon">⌕</div><strong>Intelligent discovery</strong><p>Find companies, products and services through one unified search experience.</p></div><div class="feature"><div class="icon">♧</div><strong>Business connections</strong><p>Discover suppliers, buyers, distributors and potential strategic partners.</p></div><div class="feature"><div class="icon">◎</div><strong>Global marketplace</strong><p>Explore opportunities across countries, industries and international markets.</p></div><div class="feature"><div class="icon">▷</div><strong>Media & promotion</strong><p>A future-ready space for business videos, product showcases and promotion.</p></div></div></section>
 <section class="section features" id="kaveso-premium"><div class="eyebrow">GROW YOUR GLOBAL BUSINESS</div><h2>KAVESO Business Plans</h2><p class="muted">Start free and unlock advanced business visibility, discovery and growth tools as your company expands.</p><div class="feature-grid">
 <article class="feature"><span class="tag">STARTER</span><h3>FREE</h3><p>Create a company presence, publish a basic profile, appear in standard directory discovery and receive business inquiries.</p><strong>Free access</strong><small class="plan-period">Always free</small></article>
@@ -1466,6 +1466,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
  if(['international trade','e-commerce','e-commerce platform','trade','commerce','trade & commerce'].includes(v))return 'Trade & Commerce';
  if(['agriculture','agribusiness','agriculture & agribusiness'].includes(v))return 'Agriculture & Agribusiness';
  if(['technology','technology & digital economy','digital economy'].includes(v))return 'Technology & Digital Economy';
+ if(['telecom','telecommunications','telecommunication'].includes(v))return 'Telecommunications';
  return value||'Business';
 };
  let verifiedMemberProfiles=[];
@@ -1493,6 +1494,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
   const sectorInput=document.getElementById('sectorSearch'),sectorSuggestions=document.getElementById('sectorSuggestions'),quickChoices=document.getElementById('sectorQuickChoices'),subcategoryChoices=document.getElementById('subcategoryChoices'),sectorNote=document.getElementById('sectorSelectionNote');
   const sectorMap={
    'Transport & Logistics':['Shipping & Ocean Freight','Air Cargo','Road Transport','Courier & Parcel Delivery','Warehousing','Freight Forwarding','Supply Chain'],
+   'Telecommunications':['Mobile Network Operators','Fixed-line & Broadband','Internet Service Providers','Satellite Communications','Telecom Infrastructure'],
    'Industry & Manufacturing':['Automotive','Electronics & Semiconductors','Machinery & Equipment','Food Manufacturing','Chemicals & Materials','Industrial Automation'],
    'Trade & Commerce':['B2B Sourcing','Wholesale Trade','E-commerce Marketplaces','Retail & Online Stores','Import & Export','Business Directories'],
    'Agriculture & Agribusiness':['Crop Production','Livestock','Seeds & Fertilizers','Agricultural Machinery','Food Processing','Agricultural Trade'],
@@ -1508,6 +1510,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
   const smartResults=document.getElementById('smartDiscoveryResults');
   const sectorHints=[
    ['Transport & Logistics',['logistics','shipping','freight','cargo','transport','supply chain','warehouse','courier','air cargo','ocean freight']],
+   ['Telecommunications',['telecom','telecommunications','mobile network','wireless','broadband','internet provider','satellite communications']],
    ['Industry & Manufacturing',['manufacturing','factory','factories','production','industrial','automotive','machinery','manufacturer']],
    ['Trade & Commerce',['trade','commerce','international trade','b2b marketplace','marketplace','import','export','sourcing','wholesale','suppliers','e-commerce','ecommerce','online shopping','online store','amazon','aliexpress','temu','ebay','shopify']],
    ['Agriculture & Agribusiness',['agriculture','agri','farming','agribusiness','farm','crop','livestock','seeds','fertilizer']],
@@ -1550,6 +1553,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
   const renderSectorChoices=()=>{
     const sectorMeta={
      'Transport & Logistics':['🚚','Shipping, freight & delivery'],
+     'Telecommunications':['📡','Mobile, broadband & internet networks'],
      'Industry & Manufacturing':['🏭','Factories & production'],
      'Trade & Commerce':['🌐','Import, export & e-commerce'],
      'Agriculture & Agribusiness':['🌱','Farming & food business'],
@@ -1568,13 +1572,13 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
    if(!activeSector){subcategoryChoices.hidden=true;subcategoryChoices.innerHTML='';return;}
    subcategoryChoices.hidden=false;
    subcategoryChoices.innerHTML='<span class="subcategory-label">Specializations in '+esc(activeSector)+'</span>'+sectorMap[activeSector].map(name=>'<button type="button" class="subcategory-chip'+(activeSubcategory===name?' active':'')+'" data-subcategory="'+esc(name)+'">'+esc(name)+'</button>').join('');
-   subcategoryChoices.querySelectorAll('[data-subcategory]').forEach(b=>b.addEventListener('click',()=>{activeSubcategory=activeSubcategory===b.dataset.subcategory?'':b.dataset.subcategory;renderSubcategories();input.value='';selectedCompany='';cards.innerHTML='';sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Choose a suggested company below or type its name.':'Sector selected: '+activeSector+'. Choose a suggested company below.';showSectorCompanySuggestions();input.focus();}));
+   subcategoryChoices.querySelectorAll('[data-subcategory]').forEach(b=>b.addEventListener('click',()=>{activeSubcategory=activeSubcategory===b.dataset.subcategory?'':b.dataset.subcategory;renderSubcategories();input.value='';selectedCompany='';sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Choose from the alphabetical company list or type its first letters.':'Sector selected: '+activeSector+'. All companies are listed alphabetically.';draw();showSectorCompanySuggestions();input.focus();}));
   };
   const chooseSector=(name,subcategory='')=>{
    activeSector=name;activeSubcategory=subcategory;if(kind)kind.value=name;if(sectorInput)sectorInput.value=name;if(sectorSuggestions)sectorSuggestions.hidden=true;
    input.value='';selectedCompany='';cards.innerHTML='';hideSuggestions();renderSectorChoices();renderSubcategories();
-   sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Choose a suggested company below or type its name.':'Sector selected: '+name+'. Choose a specialization or a suggested company below.';
-   showSectorCompanySuggestions();input.focus();
+   sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Choose a company from the alphabetical list or type its first letters.':'Sector selected: '+name+'. All companies in this sector are listed alphabetically; type to narrow the list.';
+   draw();showSectorCompanySuggestions();input.focus();
   };
   renderSectorChoices();
   sectorInput?.addEventListener('input',()=>{
@@ -1611,7 +1615,23 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
   const draw=()=>{
    const sector=kind?.value||'All industries';
    const country=countryFilter?.value||'All countries';
-   const rows=selectedCompany?companies.filter(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase()&&(sector==='All industries'||canonicalSector(c[1]).toLowerCase()===sector.toLowerCase())&&(country==='All countries'||String(c[2]||'').trim()===country)):[];
+   const searchTerm=input?.value.trim().toLocaleLowerCase()||'';
+   const specializationAliases={
+    'Mobile Network Operators':['mobile','wireless','telecom','telecommunications'],
+    'Fixed-line & Broadband':['broadband','fixed-line','internet'],
+    'Internet Service Providers':['internet','isp','broadband'],
+    'Satellite Communications':['satellite'],
+    'Telecom Infrastructure':['telecom','network','infrastructure'],
+    'Shipping & Ocean Freight':['shipping','ocean','container'],
+    'Air Cargo':['air cargo','cargo','freight'],
+    'Road Transport':['road','transport','freight'],
+    'Courier & Parcel Delivery':['courier','parcel','delivery','express'],
+    'Warehousing':['warehouse','warehousing','logistics'],
+    'Freight Forwarding':['freight','forwarding','logistics'],
+    'Supply Chain':['supply chain','logistics']
+   };
+   const matchesSpecialization=c=>{if(!activeSubcategory)return true;const hay=(c[0]+' '+c[1]+' '+c[3]).toLocaleLowerCase();const terms=specializationAliases[activeSubcategory]||[activeSubcategory.toLocaleLowerCase().split(' ')[0]];return terms.some(term=>hay.includes(term));};
+   const rows=(selectedCompany?companies.filter(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase()):activeSector?companies.filter(c=>canonicalSector(c[1])===activeSector&&matchesSpecialization(c)&&(!searchTerm||c[0].toLocaleLowerCase().includes(searchTerm))):[]).filter(c=>(sector==='All industries'||canonicalSector(c[1]).toLowerCase()===sector.toLowerCase())&&(country==='All countries'||String(c[2]||'').trim()===country)).sort((a,b)=>a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));
    cards.innerHTML=rows.length?rows.map(c=>{const directSite=safeWebsiteUrl(websiteLink(c[0]));const site=directSite||'https://www.google.com/search?q='+encodeURIComponent(c[0]+' official website '+c[2]);let domain='';try{if(directSite)domain=new URL(directSite).hostname;}catch{}const logo=domain?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128':'';const member=verifiedMemberProfiles.find(company=>String(company.name||'').toLocaleLowerCase()===c[0].toLocaleLowerCase());const mapQuery=encodeURIComponent(c[0]+', '+c[2]);const mapUrl='https://www.google.com/maps/search/?api=1&query='+mapQuery;const directionsUrl='https://www.google.com/maps/search/?api=1&query='+mapQuery;return '<article class="card"><div class="type">'+esc(c[1])+' · '+(member?'Verified KAVESO member':'Public directory listing')+'</div><div class="company-title-row">'+(logo?'<img class="company-logo" src="'+esc(logo)+'" alt="'+esc(c[0])+' logo" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'<span class="company-logo-fallback">'+esc(c[0].slice(0,1).toUpperCase())+'</span>')+'<h3>'+(site?'<a class="company-name-link" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">'+esc(c[0])+'</a>':esc(c[0]))+'</h3></div><p>'+esc(c[3])+'</p><div class="place">⌖ '+esc(c[2])+'</div><span class="tag">'+(member?'Verified KAVESO company':'Public information · Not a KAVESO member')+'</span>'+(member?'<button type="button" class="shortlist-toggle" data-inquiry-company-id="'+esc(member.id)+'">Send business inquiry</button>':'')+'<div class="company-location-actions">'+(site?'<a class="company-action-link" data-company-website href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">Visit official website ↗</a>':'')+'<button type="button" class="nearby-hotels-button" data-nearby-hotels="'+esc(c[0])+'" data-country="'+esc(c[2])+'">Nearby hotels</button><a class="company-action-link" data-company-map href="'+directionsUrl+'" target="_blank" rel="noopener noreferrer">Map &amp; Directions</a><div class="nearby-hotels-results" data-hotel-results hidden></div></div><button type="button" class="shortlist-toggle" data-save-company="'+esc(c[0])+'">'+(isSaved(c[0])?'★ Saved to shortlist':'☆ Save to shortlist')+'</button></article>';}).join(''):'';
    renderSavedCompanies();
   };
@@ -1637,7 +1657,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
   const showSectorCompanySuggestions=()=>{
    if(!activeSector||!suggestions)return;
    const selectedCountry=countryFilter?.value||'All countries';
-   const all=companies.filter(c=>canonicalSector(c[1])===activeSector&&(selectedCountry==='All countries'||String(c[2]||'').trim()===selectedCountry));
+   const all=companies.filter(c=>canonicalSector(c[1])===activeSector&&(selectedCountry==='All countries'||String(c[2]||'').trim()===selectedCountry)).sort((a,b)=>a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));
    const aliases={
     'B2B Sourcing':['b2b','sourcing','supplier','marketplace'],
     'Wholesale Trade':['wholesale','bulk','supplier','b2b'],
@@ -1652,11 +1672,16 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
     'Warehousing':['warehouse','warehousing','logistics'],
     'Freight Forwarding':['freight','forwarding','logistics'],
     'Supply Chain':['supply chain','logistics'],
-    'Agricultural Trade':['agriculture','agricultural','farm','food']
+    'Agricultural Trade':['agriculture','agricultural','farm','food'],
+    'Mobile Network Operators':['mobile','wireless','telecom','telecommunications'],
+    'Fixed-line & Broadband':['broadband','fixed-line','internet'],
+    'Internet Service Providers':['internet','isp','broadband'],
+    'Satellite Communications':['satellite'],
+    'Telecom Infrastructure':['telecom','network','infrastructure']
    };
    const terms=activeSubcategory?(aliases[activeSubcategory]||[activeSubcategory.toLowerCase().split(' ')[0]]):[];
-   const matches=all.filter(c=>!terms.length||terms.some(term=>(c[0]+' '+c[1]+' '+c[3]).toLowerCase().includes(term))).slice(0,12);
-   const shown=matches.length?matches:all.slice(0,12);
+   const matches=all.filter(c=>!terms.length||terms.some(term=>(c[0]+' '+c[1]+' '+c[3]).toLowerCase().includes(term)));
+   const shown=matches.length?matches:all;
    suggestions.innerHTML='<div class="directory-suggestion-heading">'+(activeSubcategory?'COMPANIES IN '+esc(activeSubcategory.toUpperCase()):'SUGGESTED COMPANIES IN '+esc(activeSector.toUpperCase()))+'</div>'+shown.map((c,i)=>'<button type="button" class="directory-suggestion" data-sector-company-index="'+i+'"><span>'+esc(c[0])+'</span><small>COMPANY · '+esc(c[1]+' · '+c[2])+'</small></button>').join('')+(all.length>shown.length?'<div class="directory-suggestion-empty">Showing '+shown.length+' suggestions. Type a company name to narrow the list.</div>':'');
    suggestions.hidden=false;
    suggestions.querySelectorAll('[data-sector-company-index]').forEach(item=>item.addEventListener('click',()=>{const c=shown[Number(item.dataset.sectorCompanyIndex)];if(!c)return;input.value=c[0];selectedCompany=c[0];hideSuggestions();if(smartResults)smartResults.hidden=true;draw();}));
@@ -1686,12 +1711,12 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
    tile.addEventListener('click',chooseTileSector);
    tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseTileSector();}});
   });
-  input.addEventListener('input',()=>{selectedCompany='';cards.innerHTML='';showSuggestions();});
+  input.addEventListener('input',()=>{selectedCompany='';draw();showSuggestions();});
   input.addEventListener('focus',showSuggestions);
   input.addEventListener('keydown',e=>{if(e.key==='Escape')hideSuggestions();if(e.key==='Enter'){e.preventDefault();const first=suggestions.querySelector('.directory-suggestion');if(!suggestions.hidden&&first){first.click();}else{hideSuggestions();runSmartDiscovery();}}});
   button.addEventListener('click',()=>{hideSuggestions();const exact=companies.find(c=>c[0].toLocaleLowerCase()===input.value.trim().toLocaleLowerCase());if(exact){selectedCompany=exact[0];smartResults.hidden=true;draw();}else{selectedCompany='';runSmartDiscovery();}});
-  kind?.addEventListener('change',()=>{draw();showSuggestions();});
-  countryFilter?.addEventListener('change',()=>{selectedCompany='';cards.innerHTML='';smartResults.hidden=true;showSuggestions();});
+  kind?.addEventListener('change',()=>{activeSector=kind.value==='All industries'?'':canonicalSector(kind.value);activeSubcategory='';renderSectorChoices();renderSubcategories();selectedCompany='';draw();showSuggestions();});
+  countryFilter?.addEventListener('change',()=>{selectedCompany='';smartResults.hidden=true;draw();showSuggestions();});
   document.addEventListener('click',e=>{if(!e.target.closest('.directory-autocomplete'))hideSuggestions();});
   hero?.addEventListener('input',()=>{input.value=hero.value;selectedCompany='';cards.innerHTML='';showSuggestions();});
   cards.innerHTML='';
