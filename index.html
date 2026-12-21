@@ -1184,30 +1184,23 @@ const supportedLanguageOrder=['en','ar','fr','es','de','pt','zh','tr','it','ru',
 function renderLanguageOptions(query=''){
  if(!languageOptions)return;
  const q=String(query||'').trim().toLocaleLowerCase();
+ const languageNames={
+  en:'English',ar:'العربية',fr:'Français',es:'Español',de:'Deutsch',
+  pt:'Português',zh:'简体中文',tr:'Türkçe',it:'Italiano',ru:'Русский',ja:'日本語'
+ };
  const matches=supportedLanguageOrder
-  .filter(code=>languageCatalog[code])
-  .map(code=>[code,languageCatalog[code]])
-  .filter(([,lang])=>!q||lang.name.toLocaleLowerCase().includes(q));
- languageOptions.replaceChildren();
- if(!matches.length){
-  const empty=document.createElement('div');
-  empty.className='language-empty';
-  empty.textContent='No matching language found.';
-  languageOptions.appendChild(empty);
-  return;
- }
+  .map(code=>({code,lang:languageCatalog[code],name:languageNames[code]}))
+  .filter(item=>item.name&&(!q||item.name.toLocaleLowerCase().includes(q)));
  const fragment=document.createDocumentFragment();
- for(const [code,lang] of matches){
+ for(const item of matches){
   const option=document.createElement('button');
   option.type='button';
   option.className='language-option';
   option.setAttribute('role','option');
-  option.dataset.code=code;
-  option.setAttribute('aria-selected',String(code===activeLanguage));
-  const name=document.createElement('span');
-  name.textContent=lang.name;
-  option.appendChild(name);
-  if(code===activeLanguage){
+  option.dataset.code=item.code;
+  option.setAttribute('aria-selected',String(item.code===activeLanguage));
+  option.textContent=item.name;
+  if(item.code===activeLanguage){
    const check=document.createElement('span');
    check.setAttribute('aria-hidden','true');
    check.textContent='✓';
@@ -1215,7 +1208,13 @@ function renderLanguageOptions(query=''){
   }
   fragment.appendChild(option);
  }
- languageOptions.appendChild(fragment);
+ if(!matches.length){
+  const empty=document.createElement('div');
+  empty.className='language-empty';
+  empty.textContent='No matching language found.';
+  fragment.appendChild(empty);
+ }
+ languageOptions.replaceChildren(fragment);
 }
 function closeLanguagePanel(){if(languagePanel)languagePanel.hidden=true;if(languageToggle)languageToggle.setAttribute('aria-expanded','false');}
 function chooseLanguage(code){
