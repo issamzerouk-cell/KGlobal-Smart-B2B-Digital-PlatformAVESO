@@ -21,8 +21,10 @@ check('language selector visible styles', /select#languageSelect\{[^}]*display:b
 for (const id of ['directory', 'kind', 'countryFilter', 'search', 'directorySearchBtn', 'cards']) {
   check('directory element #' + id, html.includes('id="' + id + '"'), 'required element #' + id + ' is missing');
 }
-check('company website action', /data-company-website/.test(html), 'company cards must retain official website links');
-check('company map action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain map/directions links');
+check('company information action', /data-company-info/.test(html), 'company cards must retain a company information link');
+check('company location action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain company location links');
+check('alphabetical sector listing', /Press Search to display all companies in alphabetical order/.test(html) && /localeCompare\(b\[0\],undefined,\{sensitivity:'base'\}\)/.test(html), 'sector search must display alphabetically sorted company names');
+check('metal specialization', /Metals & Steel/.test(html) && /'Metals & Steel':\['metal'/.test(html), 'metal and steel companies must be discoverable by specialization');
 check('nearby hotels action', /data-nearby-hotels/.test(html), 'company cards must retain the Nearby Hotels action');
 check('standalone hotel search input', html.includes('id="hotelLocationSearch"'), 'dedicated hotel search input is missing');
 check('standalone hotel search button', html.includes('id="searchNearbyHotelsBtn"'), 'dedicated hotel search button is missing');
