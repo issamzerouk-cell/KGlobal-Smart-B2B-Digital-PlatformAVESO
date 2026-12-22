@@ -1216,21 +1216,7 @@ const languageSearch=document.querySelector('.language-panel input');
 const languageOptions=document.querySelector('.language-options');
 const selectedLanguage=document.querySelector('.selected-language');
 const languageStatus=document.querySelector('#languageStatus');
-let languageSelect=document.querySelector('#languageSelect');
-// Keep a real, usable language selector even if a future header edit omits it.
-if(!languageSelect){
- const wrap=document.querySelector('.language-wrap')||document.querySelector('header.top');
- if(wrap){
-  languageSelect=document.createElement('select');
-  languageSelect.id='languageSelect';
-  languageSelect.setAttribute('aria-label','Choose language');
-  Object.entries(languageCatalog).forEach(([code,lang])=>{
-   const option=document.createElement('option');
-   option.value=code;option.textContent=lang.name;languageSelect.appendChild(option);
-  });
-  wrap.prepend(languageSelect);
- }
-}
+const languageSelect=document.querySelector('#languageSelect');
 const originalTextNodes=new WeakMap();
 const lastTranslatedText=new WeakMap();
 const originalAttributes=new WeakMap();
