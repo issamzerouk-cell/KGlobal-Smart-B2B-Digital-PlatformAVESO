@@ -52,6 +52,7 @@ style.textContent = `
 @media(max-width:420px){.company-location-actions .company-action-link,.company-location-actions .nearby-hotels-button{flex:1 1 100%;min-height:42px}}
 `;
 
+style.textContent += ".hotel-search-cta>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;min-width:0}\n.hotel-search-cta>.nearby-hotels-results[hidden]{display:none}\n.company-location-actions>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box}\n.company-location-actions>.nearby-hotels-results[hidden]{display:none}\n";
 document.head.appendChild(style);
 // Capture clicks before other directory-card handlers can intercept them.
 window.addEventListener("click", async event => {
@@ -60,12 +61,13 @@ window.addEventListener("click", async event => {
   if(!button)return;
   event.preventDefault();
   event.stopPropagation();
-  const actions=button.closest(".company-location-actions") || button.parentElement;
+  const actions=button.closest(".company-location-actions") || button.closest(".hotel-search-cta") || button.parentElement;
   let panel=actions?.querySelector("[data-hotel-results]");
   if(!panel){
     panel=document.createElement("div");
     panel.className="nearby-hotels-results";
     panel.dataset.hotelResults="";
+    panel.setAttribute("aria-live","polite");
     panel.hidden=true;
     actions?.appendChild(panel);
   }
@@ -83,12 +85,26 @@ window.addEventListener("click", async event => {
   try {
     let place=cache.get(query);
     if(!place){
-      const geoUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
-      const geo=await fetch(geoUrl,{headers:{Accept:"application/json"}});
-      if(!geo.ok)throw new Error("Geocoding unavailable");
-      const matches=await geo.json();
-      if(!matches.length)throw new Error("Business location not found");
-      place={lat:Number(matches[0].lat),lon:Number(matches[0].lon),display:matches[0].display_name};
+      let matches=[];
+      // Nominatim is the primary geocoder; Photon is a separate fallback if it is throttled or unavailable.
+      try{
+        const geoUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
+        const geo=await fetch(geoUrl,{headers:{Accept:"application/json"}});
+        if(geo.ok)matches=await geo.json();
+      }catch(_error){}
+      if(!matches.length){
+        const photonUrl="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(query);
+        const photon=await fetch(photonUrl,{headers:{Accept:"application/json"}});
+        if(photon.ok){
+          const result=await photon.json();
+          const feature=result.features?.[0];
+          if(feature?.geometry?.coordinates){
+            matches=[{lat:feature.geometry.coordinates[1],lon:feature.geometry.coordinates[0],display:feature.properties?.name||query}];
+          }
+        }
+      }
+      if(!matches.length)throw new Error("Location not found");
+      place={lat:Number(matches[0].lat),lon:Number(matches[0].lon),display:matches[0].display_name||query};
       cache.set(query,place);
     }
     const around=5000;
@@ -102,7 +118,12 @@ window.addEventListener("click", async event => {
     let data=null,lastError=null;
     for(const endpoint of overpassServers){
       try{
-        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});
+        let response;
+        try{
+          response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});
+        }catch(_error){
+          response=await fetch(endpoint+"?data="+encodeURIComponent(overpassQuery),{headers:{Accept:"application/json"}});
+        }
         if(!response.ok)throw new Error("Overpass HTTP "+response.status);
         data=await response.json();
         if(Array.isArray(data.elements))break;
