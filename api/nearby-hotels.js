@@ -2,7 +2,7 @@
 // Uses public OpenStreetMap services; cached at the Vercel edge to reduce repeat requests.
 export const config = { maxDuration: 60 };
 
-const USER_AGENT = "KAVESO-Hotel-Discovery/1.0 (+https://kaveso.app)";
+const USER_AGENT = "KAVESO-Hotel-Discovery/1.0";
 const json = (res, status, body) => {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
