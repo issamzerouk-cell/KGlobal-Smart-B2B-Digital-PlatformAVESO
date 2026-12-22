@@ -13,6 +13,7 @@ const validCoordinate = value => value !== undefined && value !== null && value 
 
 export default async function handler(req, res) {
   if (req.method !== "GET") return json(res, 405, { error: "Method not allowed" });
+  if (req.query?.health === "1") return json(res, 200, { status: "ok", service: "KAVESO nearby hotels", provider: "OpenStreetMap" });
   const query = String(req.query?.q || "").trim().slice(0, 200);
   if (!query) return json(res, 400, { error: "A company, city or address is required." });
 
@@ -25,14 +26,14 @@ export default async function handler(req, res) {
       const geoUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(query);
       let geoResponse = await fetch(geoUrl, {
         headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
-        signal: AbortSignal.timeout(9000)
+        signal: AbortSignal.timeout(8000)
       });
       let matches = geoResponse.ok ? await geoResponse.json() : [];
       if (!Array.isArray(matches) || !matches.length) {
         const photonUrl = "https://photon.komoot.io/api/?limit=1&q=" + encodeURIComponent(query);
         const photonResponse = await fetch(photonUrl, {
           headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
-          signal: AbortSignal.timeout(12000)
+          signal: AbortSignal.timeout(8000)
         });
         if (photonResponse.ok) {
           const photon = await photonResponse.json();
@@ -74,7 +75,7 @@ export default async function handler(req, res) {
         if (!response.ok) {
           response = await fetch(endpoint + "?data=" + encodeURIComponent(overpassQuery), {
             headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
-            signal: AbortSignal.timeout(30000)
+            signal: AbortSignal.timeout(4000)
           });
         }
         if (!response.ok) throw new Error("Overpass HTTP " + response.status);
