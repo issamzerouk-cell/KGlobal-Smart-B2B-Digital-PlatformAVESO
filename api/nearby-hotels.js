@@ -1,5 +1,7 @@
 // Same-origin hotel lookup proxy for KAVESO.
 // Uses public OpenStreetMap services; cached at the Vercel edge to reduce repeat requests.
+export const config = { maxDuration: 60 };
+
 const USER_AGENT = "KAVESO-Hotel-Discovery/1.0 (+https://kaveso.app)";
 const json = (res, status, body) => {
   res.statusCode = status;
@@ -23,7 +25,7 @@ export default async function handler(req, res) {
       const geoUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(query);
       let geoResponse = await fetch(geoUrl, {
         headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
-        signal: AbortSignal.timeout(12000)
+        signal: AbortSignal.timeout(9000)
       });
       let matches = geoResponse.ok ? await geoResponse.json() : [];
       if (!Array.isArray(matches) || !matches.length) {
@@ -67,7 +69,7 @@ export default async function handler(req, res) {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": USER_AGENT, "Accept": "application/json" },
           body: "data=" + encodeURIComponent(overpassQuery),
-          signal: AbortSignal.timeout(30000)
+          signal: AbortSignal.timeout(12000)
         });
         if (!response.ok) {
           response = await fetch(endpoint + "?data=" + encodeURIComponent(overpassQuery), {
