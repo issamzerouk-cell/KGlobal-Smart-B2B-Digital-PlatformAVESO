@@ -23,6 +23,8 @@ jobs:
         run: npm ls --depth=0
       - name: Audit installed dependencies
         run: npm audit --audit-level=high
+      - name: Validate hotel API syntax
+        run: node --check api/nearby-hotels.js
       - name: Build production site
         run: npm run build
       - name: Check localization integrity
