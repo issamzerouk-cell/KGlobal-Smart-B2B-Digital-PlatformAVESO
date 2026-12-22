@@ -1,4 +1,5 @@
 // Optional nearby accommodation discovery for KAVESO company results.
+import { findShoppingMall } from './shopping-malls.js';
 // Uses OpenStreetMap Nominatim + Overpass; requests run only after the visitor clicks.
 const labels = {
   en:{searchHeading:"Search nearby hotels",searchHelp:"Enter a company, hotel area, city or address.",searchPlaceholder:"Company, city or address…",searchButton:"Search hotels",emptySearch:"Enter a company, city or address to search.",button:"Nearby hotels",approx:"Location is estimated from the company name and country; confirm the exact address before booking.",loading:"Finding nearby accommodation…",none:"No named hotels were found within 5 km.",error:"Nearby hotels are temporarily unavailable. Please try again.",distance:"away",map:"Map",attribution:"Hotel data © OpenStreetMap contributors",mapCompany:"Map & Directions",website:"Official website"},
@@ -83,7 +84,12 @@ window.addEventListener("click", async event => {
   if(!company){panel.innerHTML="<p>"+t("emptySearch")+"</p>";button.disabled=false;return;}
   const query=[company,city,country].filter(Boolean).join(", ");
   try {
+    const matchedMall=findShoppingMall(query);
     let place=cache.get(query);
+    if(!place && matchedMall){
+      place={lat:matchedMall.lat,lon:matchedMall.lon,display:matchedMall.address,mall:matchedMall};
+      cache.set(query,place);
+    }
     if(!place){
       let matches=[];
       // Nominatim is the primary geocoder; Photon is a separate fallback if it is throttled or unavailable.
@@ -148,7 +154,8 @@ window.addEventListener("click", async event => {
       panel.innerHTML="<p>"+t("none")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — search hotels ↗</a> <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p><p class='nearby-hotels-credit'>"+t("attribution")+"</p>";
     }
     else {
-      panel.innerHTML="<p>"+t("approx")+"</p>"+hotels.map(h=>{
+      const mallNote=place.mall?'<p><strong>Shopping mall:</strong> '+escapeHtml(place.mall.name)+' · '+escapeHtml(place.mall.city)+', '+escapeHtml(place.mall.country)+' · <a href="'+escapeHtml(place.mall.website)+'" target="_blank" rel="noopener noreferrer">Mall website ↗</a></p>':'';
+      panel.innerHTML=mallNote+"<p>"+t("approx")+"</p>"+hotels.map(h=>{
         const mapUrl="https://www.openstreetmap.org/?mlat="+h.lat+"&mlon="+h.lon+"#map=17/"+h.lat+"/"+h.lon;
         const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\/\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">Website</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'');
         return '<article class="nearby-hotel"><strong>'+escapeHtml(h.name)+'</strong><small>'+h.distance.toFixed(1)+' km '+t("distance")+(h.address?' · '+escapeHtml(h.address):'')+'</small>'+links+'</article>';
