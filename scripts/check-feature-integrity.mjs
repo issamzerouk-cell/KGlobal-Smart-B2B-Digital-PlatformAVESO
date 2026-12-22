@@ -33,6 +33,7 @@ check('standalone hotel search button', html.includes('id="searchNearbyHotelsBtn
 // Hotel search and shopping-mall directory integrity.
 check('same-origin hotel data endpoint', /\/api\/nearby-hotels\?/.test(hotels) && /export default async function handler/.test(hotelApi), 'browser module and Vercel API endpoint must be connected');
 check('hotel API caching and provider fallback', /s-maxage=1800/.test(hotelApi) && /overpass-api\.de/.test(hotelApi) && /nominatim\.openstreetmap\.org/.test(hotelApi), 'server endpoint must cache responses and retain geocoding/map-data fallbacks');
+check('hotel API health route', /health === "1"/.test(hotelApi) && /KAVESO nearby hotels/.test(hotelApi), 'the deployed hotel endpoint must expose a lightweight health check');
 check('hotel module loaded', /src=["']\/src\/nearby-hotels\.js["']/.test(html), 'nearby-hotels module must be loaded by the page');
 check('hotel click handler', /addEventListener\(['"]click['"]/.test(hotels) && /data-nearby-hotels/.test(hotels), 'hotel buttons must have an active click handler');
 check('company location geocoding', /nominatim\.openstreetmap\.org/.test(hotels), 'company name/country must be geocoded to coordinates');
