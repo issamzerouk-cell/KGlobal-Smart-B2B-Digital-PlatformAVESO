@@ -92,13 +92,24 @@ window.addEventListener("click", async event => {
   try {
     const matchedMall=findShoppingMall(query);
     let place=cache.get(query);
-    if(!place && matchedMall){
-      place={lat:matchedMall.lat,lon:matchedMall.lon,display:matchedMall.address,mall:matchedMall};
-      cache.set(query,place);
-    }
+    let data=null;
+    // Prefer KAVESO's same-origin endpoint: it avoids browser CORS failures and caches public map data.
+    try{
+      const proxyParams=new URLSearchParams({q:query});
+      if(matchedMall){proxyParams.set("lat",String(matchedMall.lat));proxyParams.set("lon",String(matchedMall.lon));}
+      const proxyResponse=await fetch("/api/nearby-hotels?"+proxyParams.toString(),{headers:{Accept:"application/json"}});
+      if(proxyResponse.ok){
+        const proxyData=await proxyResponse.json();
+        if(proxyData.place&&Array.isArray(proxyData.elements)){
+          place=proxyData.place;
+          data={elements:proxyData.elements};
+          cache.set(query,place);
+        }
+      }
+    }catch(_proxyError){}
+    // Browser-side geocoding remains as a fallback if the serverless endpoint is temporarily unavailable.
     if(!place){
       let matches=[];
-      // Nominatim is the primary geocoder; Photon is a separate fallback if it is throttled or unavailable.
       try{
         const geoUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
         const geo=await fetch(geoUrl,{headers:{Accept:"application/json"}});
@@ -110,41 +121,35 @@ window.addEventListener("click", async event => {
         if(photon.ok){
           const result=await photon.json();
           const feature=result.features?.[0];
-          if(feature?.geometry?.coordinates){
-            matches=[{lat:feature.geometry.coordinates[1],lon:feature.geometry.coordinates[0],display:feature.properties?.name||query}];
-          }
+          if(feature?.geometry?.coordinates)matches=[{lat:feature.geometry.coordinates[1],lon:feature.geometry.coordinates[0],display_name:feature.properties?.name||query}];
         }
       }
       if(!matches.length)throw new Error("Location not found");
       place={lat:Number(matches[0].lat),lon:Number(matches[0].lon),display:matches[0].display_name||query};
       cache.set(query,place);
     }
-    const around=5000;
-    const overpassQuery='[out:json][timeout:25];(nwr["tourism"~"hotel|hostel|guest_house|motel|apartment|resort|chalet|alpine_hut"](around:'+around+','+place.lat+','+place.lon+');nwr["accommodation"](around:'+around+','+place.lat+','+place.lon+'););out center tags;';
-    // Try more than one public Overpass instance so a temporary outage does not hide all hotels.
-    const overpassServers=[
-      "https://overpass-api.de/api/interpreter",
-      "https://overpass.kumi.systems/api/interpreter",
-      "https://overpass.nchc.org.tw/api/interpreter"
-    ];
-    let data=null,lastError=null;
-    for(const endpoint of overpassServers){
-      try{
-        let response=null;
-        // Some public Overpass servers reject POST but accept the same query via GET.
+    if(!data){
+      const around=5000;
+      const overpassQuery='[out:json][timeout:25];(nwr["tourism"~"hotel|hostel|guest_house|motel|apartment|resort|chalet|alpine_hut"](around:'+around+','+place.lat+','+place.lon+');nwr["accommodation"](around:'+around+','+place.lat+','+place.lon+'););out center tags;';
+      const overpassServers=[
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.nchc.org.tw/api/interpreter"
+      ];
+      let lastError=null;
+      for(const endpoint of overpassServers){
         try{
-          response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});
-        }catch(_error){}
-        if(!response?.ok){
-          response=await fetch(endpoint+"?data="+encodeURIComponent(overpassQuery),{headers:{Accept:"application/json"}});
-        }
-        if(!response.ok)throw new Error("Overpass HTTP "+response.status);
-        const candidate=await response.json();
-        if(Array.isArray(candidate.elements)){data=candidate;break;}
-        throw new Error("Invalid hotel response");
-      }catch(error){lastError=error;}
+          let response=null;
+          try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});}catch(_error){}
+          if(!response?.ok)response=await fetch(endpoint+"?data="+encodeURIComponent(overpassQuery),{headers:{Accept:"application/json"}});
+          if(!response.ok)throw new Error("Overpass HTTP "+response.status);
+          const candidate=await response.json();
+          if(Array.isArray(candidate.elements)){data=candidate;break;}
+          throw new Error("Invalid hotel response");
+        }catch(error){lastError=error;}
+      }
+      if(!data||!Array.isArray(data.elements))throw lastError||new Error("Hotel search unavailable");
     }
-    if(!data||!Array.isArray(data.elements))throw lastError||new Error("Hotel search unavailable");
     const hotels=(data.elements||[]).map(item=>{
       const tags=item.tags||{},lat=Number(item.lat??item.center?.lat),lon=Number(item.lon??item.center?.lon);
       // OSM names may be stored in a language-specific tag or as brand/operator.
