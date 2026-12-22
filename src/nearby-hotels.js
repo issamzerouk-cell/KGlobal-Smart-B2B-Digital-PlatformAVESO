@@ -87,8 +87,8 @@ window.addEventListener("click", async event => {
   const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
   const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
   panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — hotels near this location ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
-  // Open the map search directly from the user's click (before any awaited network request).
-  try { window.open(mapsUrl,"_blank","noopener,noreferrer"); } catch(_error) {}
+  // Keep the visitor on KAVESO so the in-page hotel names and distances remain visible.
+  // External map links stay available as a manual fallback.
   try {
     const matchedMall=findShoppingMall(query);
     let place=cache.get(query);
@@ -120,7 +120,7 @@ window.addEventListener("click", async event => {
       cache.set(query,place);
     }
     const around=5000;
-    const overpassQuery='[out:json][timeout:25];(node["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+');way["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+');relation["tourism"~"hotel|hostel|guest_house|motel"](around:'+around+','+place.lat+','+place.lon+'););out center tags;';
+    const overpassQuery='[out:json][timeout:25];(nwr["tourism"~"hotel|hostel|guest_house|motel|apartment|resort|chalet|alpine_hut"](around:'+around+','+place.lat+','+place.lon+');nwr["accommodation"](around:'+around+','+place.lat+','+place.lon+'););out center tags;';
     // Try more than one public Overpass instance so a temporary outage does not hide all hotels.
     const overpassServers=[
       "https://overpass-api.de/api/interpreter",
@@ -148,7 +148,7 @@ window.addEventListener("click", async event => {
     const hotels=(data.elements||[]).map(item=>{
       const tags=item.tags||{},lat=Number(item.lat??item.center?.lat),lon=Number(item.lon??item.center?.lon);
       // OSM names may be stored in a language-specific tag or as brand/operator.
-      const name=tags.name||tags["name:en"]||tags["name:ar"]||tags["name:fr"]||tags.brand||tags.operator;
+      const name=tags.name||tags["name:en"]||tags["name:ar"]||tags["name:fr"]||tags["name:de"]||tags["name:es"]||tags["name:it"]||tags["name:pt"]||tags["name:ru"]||tags["name:zh"]||tags["name:ja"]||tags["name:tr"]||tags.official_name||tags.brand||tags.operator;
       if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
       const address=tags["addr:full"]||[tags["addr:housenumber"],tags["addr:street"],tags["addr:suburb"],tags["addr:city"]||tags["addr:town"]||tags["addr:village"]||tags["addr:place"],tags["addr:postcode"]].filter(Boolean).join(", ");
       return {name,lat,lon,distance:kmBetween(place.lat,place.lon,lat,lon),address,phone:tags.phone||tags["contact:phone"]||"",website:tags.website||tags["contact:website"]||"",type:tags.tourism};
