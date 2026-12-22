@@ -107,6 +107,11 @@ window.addEventListener("click", async event => {
         }
       }
     }catch(_proxyError){}
+    if(matchedMall){
+      if(!place)place={lat:matchedMall.lat,lon:matchedMall.lon,display:matchedMall.address,mall:matchedMall};
+      else place.mall=matchedMall;
+      cache.set(query,place);
+    }
     // Browser-side geocoding remains as a fallback if the serverless endpoint is temporarily unavailable.
     if(!place){
       let matches=[];
