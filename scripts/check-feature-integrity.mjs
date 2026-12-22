@@ -29,12 +29,17 @@ check('nearby hotels action', /data-nearby-hotels/.test(html), 'company cards mu
 check('standalone hotel search input', html.includes('id="hotelLocationSearch"'), 'dedicated hotel search input is missing');
 check('standalone hotel search button', html.includes('id="searchNearbyHotelsBtn"'), 'dedicated hotel search button is missing');
 
-// Hotel search: preserve the click handler, business geocoding and nearby-place lookup.
+// Hotel search and shopping-mall directory integrity.
 check('hotel module loaded', /src=["']\/src\/nearby-hotels\.js["']/.test(html), 'nearby-hotels module must be loaded by the page');
 check('hotel click handler', /addEventListener\(['"]click['"]/.test(hotels) && /data-nearby-hotels/.test(hotels), 'hotel buttons must have an active click handler');
 check('company location geocoding', /nominatim\.openstreetmap\.org/.test(hotels), 'company name/country must be geocoded to coordinates');
 check('nearby hotel lookup', /overpass-api\.de/.test(hotels) && /tourism/.test(hotels), 'nearby hotels must be queried from map data');
 check('hotel map links', /openstreetmap\.org\/\?mlat=/.test(hotels), 'hotel results must include map links');
 check('empty hotel results fallback', hotels.includes('if(!hotels.length)') && hotels.includes('google.com/maps/search'), 'a valid but empty map response must still offer an external hotel search');
+
+check('shopping mall directory module', /shopping-malls\.js/.test(hotels), 'nearby hotel search must load the mall directory');
+const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url), 'utf8');
+check('Park Mall Sétif seed', /park-mall-setif/.test(malls), 'the verified Park Mall Sétif record must be present');
+check('mall coordinates used for hotel search', /findShoppingMall\(query\)/.test(hotels) && /matchedMall\.lat/.test(hotels), 'known mall coordinates must take precedence over generic geocoding');
 
 console.log('KAVESO feature integrity checks passed.');
