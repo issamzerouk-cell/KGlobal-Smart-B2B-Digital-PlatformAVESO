@@ -54,7 +54,7 @@ export default async function handler(req, res) {
       return json(res, 422, { error: "The resolved location is invalid." });
     }
 
-    const radius = 5000;
+    const radius = 10000;
     const overpassQuery = '[out:json][timeout:25];(nwr["tourism"~"hotel|hostel|guest_house|motel|apartment|resort|chalet|alpine_hut"](around:' + radius + ',' + lat + ',' + lon + ');nwr["accommodation"](around:' + radius + ',' + lat + ',' + lon + '););out center tags;';
     const endpoints = [
       "https://overpass-api.de/api/interpreter",
