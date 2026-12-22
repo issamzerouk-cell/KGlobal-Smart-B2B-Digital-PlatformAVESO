@@ -141,7 +141,12 @@ window.addEventListener("click", async event => {
       const address=tags["addr:full"]||[tags["addr:housenumber"],tags["addr:street"],tags["addr:suburb"],tags["addr:city"]||tags["addr:town"]||tags["addr:village"]||tags["addr:place"],tags["addr:postcode"]].filter(Boolean).join(", ");
       return {name,lat,lon,distance:kmBetween(place.lat,place.lon,lat,lon),address,phone:tags.phone||tags["contact:phone"]||"",website:tags.website||tags["contact:website"]||"",type:tags.tourism};
     }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,15);
-    if(!hotels.length){panel.innerHTML="<p>"+t("none")+"</p>";}
+    if(!hotels.length){
+      // A successful map-data response can still contain no named hotels; never leave visitors at a dead end.
+      const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
+      const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
+      panel.innerHTML="<p>"+t("none")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — search hotels ↗</a> <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p><p class='nearby-hotels-credit'>"+t("attribution")+"</p>";
+    }
     else {
       panel.innerHTML="<p>"+t("approx")+"</p>"+hotels.map(h=>{
         const mapUrl="https://www.openstreetmap.org/?mlat="+h.lat+"&mlon="+h.lon+"#map=17/"+h.lat+"/"+h.lon;

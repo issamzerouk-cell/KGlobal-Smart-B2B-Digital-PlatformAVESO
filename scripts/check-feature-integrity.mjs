@@ -35,5 +35,6 @@ check('hotel click handler', /addEventListener\(['"]click['"]/.test(hotels) && /
 check('company location geocoding', /nominatim\.openstreetmap\.org/.test(hotels), 'company name/country must be geocoded to coordinates');
 check('nearby hotel lookup', /overpass-api\.de/.test(hotels) && /tourism/.test(hotels), 'nearby hotels must be queried from map data');
 check('hotel map links', /openstreetmap\.org\/\?mlat=/.test(hotels), 'hotel results must include map links');
+check('empty hotel results fallback', hotels.includes('if(!hotels.length)') && hotels.includes('google.com/maps/search'), 'a valid but empty map response must still offer an external hotel search');
 
 console.log('KAVESO feature integrity checks passed.');
