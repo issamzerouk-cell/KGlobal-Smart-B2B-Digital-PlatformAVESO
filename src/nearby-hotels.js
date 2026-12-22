@@ -76,9 +76,10 @@ window.addEventListener("click", async event => {
   button.disabled=true;
   const standalone=button.id==="searchNearbyHotelsBtn";
   const company=standalone?(document.getElementById("hotelLocationSearch")?.value||"").trim():button.dataset.nearbyHotels;
+  const city=standalone?"":(button.dataset.city||"");
   const country=standalone?"":(button.dataset.country||"");
   if(!company){panel.innerHTML="<p>"+t("emptySearch")+"</p>";button.disabled=false;return;}
-  const query=[company,country].filter(Boolean).join(", ");
+  const query=[company,city,country].filter(Boolean).join(", ");
   try {
     let place=cache.get(query);
     if(!place){
