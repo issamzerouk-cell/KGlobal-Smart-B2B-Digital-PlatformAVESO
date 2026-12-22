@@ -150,7 +150,11 @@ window.addEventListener("click", async event => {
       }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
     }
   } catch(error) {
-    panel.innerHTML="<p>"+t("error")+"</p>";
+    // Keep the action useful even when public geocoding/Overpass services are blocked or rate-limited.
+    const mapsQuery=encodeURIComponent("hotels near "+query);
+    const mapsUrl="https://www.google.com/maps/search/?api=1&query="+mapsQuery;
+    const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
+    panel.innerHTML="<p>"+t("error")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;margin:4px 6px 4px 0;padding:10px 13px;border-radius:8px;background:#574bc9;color:#fff;text-decoration:none;font-weight:700'>Google Maps — hotels near this location ↗</a><a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
   } finally { button.disabled=false; }
 }, true);
 const localizeButtons=()=>{
