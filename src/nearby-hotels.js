@@ -118,15 +118,17 @@ window.addEventListener("click", async event => {
     let data=null,lastError=null;
     for(const endpoint of overpassServers){
       try{
-        let response;
+        let response=null;
+        // Some public Overpass servers reject POST but accept the same query via GET.
         try{
           response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});
-        }catch(_error){
+        }catch(_error){}
+        if(!response?.ok){
           response=await fetch(endpoint+"?data="+encodeURIComponent(overpassQuery),{headers:{Accept:"application/json"}});
         }
         if(!response.ok)throw new Error("Overpass HTTP "+response.status);
-        data=await response.json();
-        if(Array.isArray(data.elements))break;
+        const candidate=await response.json();
+        if(Array.isArray(candidate.elements)){data=candidate;break;}
         throw new Error("Invalid hotel response");
       }catch(error){lastError=error;}
     }
