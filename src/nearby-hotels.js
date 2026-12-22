@@ -83,6 +83,12 @@ window.addEventListener("click", async event => {
   const country=standalone?"":(button.dataset.country||"");
   if(!company){panel.innerHTML="<p>"+t("emptySearch")+"</p>";button.disabled=false;return;}
   const query=[company,city,country].filter(Boolean).join(", ");
+  // Always provide a working external destination immediately; the in-app directory lookup continues below.
+  const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
+  const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
+  panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — hotels near this location ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+  // Open the map search directly from the user's click (before any awaited network request).
+  try { window.open(mapsUrl,"_blank","noopener,noreferrer"); } catch(_error) {}
   try {
     const matchedMall=findShoppingMall(query);
     let place=cache.get(query);
