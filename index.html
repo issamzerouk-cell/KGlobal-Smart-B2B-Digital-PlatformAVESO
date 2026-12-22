@@ -1210,13 +1210,27 @@ Object.assign(languageCatalog.tr.strings,{"Telecommunications":"Telekomünikasyo
 Object.assign(languageCatalog.it.strings,{"Telecommunications":"Telecomunicazioni","Mobile Network Operators":"Operatori di rete mobile","Fixed-line & Broadband":"Telefonia fissa e banda larga","Internet Service Providers":"Provider Internet","Satellite Communications":"Comunicazioni satellitari","Telecom Infrastructure":"Infrastruttura di telecomunicazioni"});
 Object.assign(languageCatalog.ru.strings,{"Telecommunications":"Телекоммуникации","Mobile Network Operators":"Операторы мобильной связи","Fixed-line & Broadband":"Фиксированная связь и широкополосный доступ","Internet Service Providers":"Интернет-провайдеры","Satellite Communications":"Спутниковая связь","Telecom Infrastructure":"Телекоммуникационная инфраструктура"});
 Object.assign(languageCatalog.ja.strings,{"Telecommunications":"通信","Mobile Network Operators":"移動体通信事業者","Fixed-line & Broadband":"固定電話・ブロードバンド","Internet Service Providers":"インターネットサービスプロバイダー","Satellite Communications":"衛星通信","Telecom Infrastructure":"通信インフラ"});
-const languageToggle=null;
-const languagePanel=null;
-const languageSearch=null;
-const languageOptions=null;
-const selectedLanguage=null;
-const languageStatus=null;
-const languageSelect=document.querySelector('#languageSelect');
+const languageToggle=document.querySelector('.language-toggle');
+const languagePanel=document.querySelector('.language-panel');
+const languageSearch=document.querySelector('.language-panel input');
+const languageOptions=document.querySelector('.language-options');
+const selectedLanguage=document.querySelector('.selected-language');
+const languageStatus=document.querySelector('#languageStatus');
+let languageSelect=document.querySelector('#languageSelect');
+// Keep a real, usable language selector even if a future header edit omits it.
+if(!languageSelect){
+ const wrap=document.querySelector('.language-wrap')||document.querySelector('header.top');
+ if(wrap){
+  languageSelect=document.createElement('select');
+  languageSelect.id='languageSelect';
+  languageSelect.setAttribute('aria-label','Choose language');
+  Object.entries(languageCatalog).forEach(([code,lang])=>{
+   const option=document.createElement('option');
+   option.value=code;option.textContent=lang.name;languageSelect.appendChild(option);
+  });
+  wrap.prepend(languageSelect);
+ }
+}
 const originalTextNodes=new WeakMap();
 const lastTranslatedText=new WeakMap();
 const originalAttributes=new WeakMap();
@@ -1907,5 +1921,15 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
 .inquiry-message{margin:0;color:#4e5b79;font-size:11px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
 .trade-inquiry-note{margin:13px 0 0;color:#8a93aa;font-size:10px;line-height:1.6}
 @media(max-width:620px){.trade-inquiry-section{padding:14px}.trade-inquiry-columns{grid-template-columns:1fr;gap:15px}}
+</style>
+
+<style id="kaveso-critical-header-visibility">
+/* Keep the primary navigation and all eleven language choices visible on phones. */
+header.top{display:flex!important;visibility:visible!important;opacity:1!important;position:sticky;top:0;z-index:1000;min-height:76px;height:auto;flex-wrap:wrap;align-items:center;gap:10px}
+header.top .language-wrap{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center;flex:1 1 100%;width:100%;min-width:0;flex-wrap:wrap;gap:8px}
+header.top #languageSelect{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 150px;width:auto;min-width:145px;max-width:240px;min-height:44px;padding:10px 12px;border:1px solid #7784ad;border-radius:10px;background:#202b50;color:#fff;font:600 13px 'DM Sans',sans-serif}
+header.top #languageSelect option{background:#fff;color:#192342}
+header.top .account-btn{display:block!important;visibility:visible!important;min-height:44px}
+@media(max-width:620px){header.top{padding:12px 16px!important}header.top .brand{flex:1 1 100%}header.top .nav{display:none}header.top .language-wrap{justify-content:stretch}header.top #languageSelect{flex:1 1 145px;max-width:none}}
 </style>
 </body></html>
