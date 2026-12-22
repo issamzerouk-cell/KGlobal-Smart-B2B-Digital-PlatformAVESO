@@ -30,6 +30,7 @@ check('standalone hotel search input', html.includes('id="hotelLocationSearch"')
 check('standalone hotel search button', html.includes('id="searchNearbyHotelsBtn"'), 'dedicated hotel search button is missing');
 
 // Hotel search and shopping-mall directory integrity.
+check('same-origin hotel data endpoint', /api\/nearby-hotels/.test(hotels) && /api\/nearby-hotels\.js/.test(html) === false, 'browser module must use the same-origin hotel endpoint');
 check('hotel module loaded', /src=["']\/src\/nearby-hotels\.js["']/.test(html), 'nearby-hotels module must be loaded by the page');
 check('hotel click handler', /addEventListener\(['"]click['"]/.test(hotels) && /data-nearby-hotels/.test(hotels), 'hotel buttons must have an active click handler');
 check('company location geocoding', /nominatim\.openstreetmap\.org/.test(hotels), 'company name/country must be geocoded to coordinates');
