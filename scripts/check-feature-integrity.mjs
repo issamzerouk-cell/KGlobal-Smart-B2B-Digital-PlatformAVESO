@@ -61,13 +61,13 @@ const hotelDirectory = readFileSync(new URL('../src/hotel-directory.js', import.
 check('curated hotel directory module is connected', /findCuratedHotels/.test(hotels) && /hotel-directory\.js/.test(hotels), 'hotel lookup must load the curated fallback directory');
 check('single Sétif hotel record', (hotelDirectory.match(/id:"[^"]+-setif"/g) || []).length === 1 && hotelDirectory.includes('park-mall-hotel-setif'), 'Park Mall must be the only Sétif record');
 check('Dubai DIFC business hotel records', ['four-seasons-difc-dubai','waldorf-astoria-difc-dubai','ritz-carlton-difc-dubai'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'three official DIFC hotel records must be available');
-check('Singapore CBD hotel records', ['raffles-singapore','mandarin-oriental-singapore'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'two official central Singapore hotel records must be available');
-check('London City business hotel records', ['yotel-london-city','leonardo-royal-london-city'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'two source-backed London business hotel records must be available');
+check('Singapore CBD hotel records', ['raffles-singapore','mandarin-oriental-singapore','westin-singapore','jw-marriott-singapore-south-beach'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'four official central Singapore hotel records must be available');
+check('London City business hotel records', ['yotel-london-city','leonardo-royal-london-city','london-marriott-canary-wharf'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'three source-backed London City and Canary Wharf business hotel records must be available');
 check('global business-hub hotel matching', /cityTokens[\s\S]*?dubai[\s\S]*?singapore/.test(hotelDirectory), 'curated directory must return matching records for Dubai and Singapore queries');
 check('source provenance on global hotel records', /source:"https:\/\//.test(hotelDirectory) && /four-seasons-difc-dubai[\s\S]*?source:"https:\/\//.test(hotelDirectory), 'global hotel entries must retain source URLs');
 check('Dubai hotel lookup returns curated results', findCuratedHotels('Dubai, United Arab Emirates').length === 3, 'Dubai searches must return the three DIFC hotels in-app');
-check('Singapore hotel lookup returns curated results', findCuratedHotels('Singapore').length === 2, 'Singapore searches must return both central business district hotels in-app');
-check('London hotel lookup returns curated results', findCuratedHotels('London, United Kingdom').length === 2, 'London searches must return two City business hotels in-app');
+check('Singapore hotel lookup returns curated results', findCuratedHotels('Singapore').length === 4, 'Singapore searches must return four central business district hotels in-app');
+check('London hotel lookup returns curated results', findCuratedHotels('London, United Kingdom').length === 3, 'London searches must return three City and Canary Wharf business hotels in-app');
 check('Sétif hotel lookup remains intact', findCuratedHotels('Sétif, Algeria').length === 1, 'Sétif must contain only Park Mall Hotel');
 check('single El Eulma hotel record', (hotelDirectory.match(/id:"[^"]+-el-eulma"/g) || []).length === 1 && hotelDirectory.includes('almanara-hotel-el-eulma'), 'exactly one El Eulma hotel must be listed');
 check('China hotel records', ['andaz-xintiandi-shanghai','alila-shanghai','hyatt-on-the-bund-shanghai','grand-hyatt-shanghai','park-hyatt-beijing','grand-hyatt-beijing'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'Shanghai and Beijing hotels must be listed');
@@ -112,7 +112,7 @@ check('all public companies have a hotel location hint', companyNames.length > 0
 check('hotel search panel receives results in place', /data-hotel-results hidden aria-live="polite"/.test(html) && /querySelector\("\[data-hotel-results\]"\)/.test(hotels), 'hotel results must render in the dedicated result panel');
 check('hotel endpoint health response is machine-readable', /health === "1"[\s\S]*?status: "ok"[\s\S]*?service: "KAVESO nearby hotels"/.test(hotelApi), 'health route must identify the live hotel service');
 
-check('Frankfurt commercial hotel lookup', findCuratedHotels('Frankfurt, Germany').length === 1, 'Frankfurt must return the Sofitel Frankfurt Opera listing');
+check('Frankfurt commercial hotel lookup', findCuratedHotels('Frankfurt, Germany').length === 2, 'Frankfurt must return both Sofitel Frankfurt Opera and Frankfurt Marriott Hotel listings');
 check('Riyadh financial district hotel lookup', findCuratedHotels('Riyadh, Saudi Arabia').length === 1, 'Riyadh must return the KAFD hotel listing');
 check('Doha West Bay hotel lookup', findCuratedHotels('Doha, Qatar').length === 1, 'Doha must return the West Bay hotel listing');
 check('Toronto commercial hotel lookup', findCuratedHotels('Toronto, Canada').length === 1, 'Toronto must return the Kimpton Saint George listing');
