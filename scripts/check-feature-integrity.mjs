@@ -61,6 +61,7 @@ check('Europe and Japan hotel records', hotelDirectory.includes('hyatt-regency-p
 check('China city lookups', findCuratedHotels('Shanghai, China').length === 4 && findCuratedHotels('Beijing, China').length === 2, 'China city searches must return matching curated hotels');
 check('New York, Paris and Tokyo lookups', findCuratedHotels('New York, USA').length === 1 && findCuratedHotels('Paris, France').length === 1 && findCuratedHotels('Tokyo, Japan').length === 1, 'US, Europe and Japan city searches must return matching records');
 check('curated hotels render on live lookup failure', /renderCuratedHotels\(panel, query\)/.test(hotels), 'the in-app results panel must show curated records when live providers fail');
+check('curated city results render before network lookup', /const curatedVisibleImmediately=renderCuratedHotels\(panel, query\);[\s\S]*?fetch\("\/api\/nearby-hotels\?"/.test(hotels), 'known city listings must appear in the results panel without waiting for external map services');
 check('shopping mall directory module', /shopping-malls\.js/.test(hotels), 'nearby hotel search must load the mall directory');
 const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url), 'utf8');
 check('Park Mall Sétif seed', /park-mall-setif/.test(malls), 'the verified Park Mall Sétif record must be present');
