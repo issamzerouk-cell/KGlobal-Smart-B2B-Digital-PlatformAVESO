@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { curatedHotels, findCuratedHotels } from '../src/hotel-directory.js';
 
-assert.equal(curatedHotels.length, 38, 'The curated hotel catalogue must contain exactly 38 source-referenced records after the verified Guangzhou expansion.');
+assert.equal(curatedHotels.length, 42, 'The curated hotel catalogue must contain exactly 42 source-referenced records after the verified Singapore, London and Frankfurt expansion.');
 
 const ids = curatedHotels.map(hotel => hotel.id);
 assert.equal(new Set(ids).size, ids.length, 'Hotel IDs must be unique.');
@@ -16,6 +16,10 @@ for (const city of ['Dubai','Singapore','London','Shanghai','Shenzhen','Guangzho
   assert.ok(findCuratedHotels(city).length > 0, 'Expected hotel lookup for ' + city);
 }
 
+
+assert.equal(findCuratedHotels('Singapore').length, 4, 'Singapore must expose four source-referenced central business-district hotels.');
+assert.equal(findCuratedHotels('London').length, 3, 'London must expose three source-referenced City and Canary Wharf business-district hotels.');
+assert.equal(findCuratedHotels('Frankfurt').length, 2, 'Frankfurt must expose two source-referenced business-district hotels.');
 
 assert.equal(findCuratedHotels('Shenzhen').length, 2, 'Shenzhen must expose both source-referenced Futian and Nanshan business-district hotels.');
 assert.equal(findCuratedHotels('Guangzhou').length, 2, 'Guangzhou must expose two source-referenced Tianhe / Zhujiang New Town business-district hotels.');
