@@ -45,6 +45,14 @@ export const curatedHotels = [
   {id:"zurich-marriott-hotel",name:"Zurich Marriott Hotel",city:"Zurich",country:"Switzerland",address:"Neumuehlequai 42, Zurich 8006, Switzerland",phone:"+41 44 360 7070",website:"https://www.marriott.com/en-us/hotels/zrhdt-zurich-marriott-hotel/overview/",source:"https://www.marriott.com/en-us/hotels/zrhdt-zurich-marriott-hotel/overview/"},
   // United States — Boston Back Bay business district.
   {id:"fairmont-copley-plaza-boston",name:"Fairmont Copley Plaza",city:"Boston",country:"United States",address:"138 St James Avenue, Boston, MA 02116, United States",phone:"+1 617 267 5300",website:"https://www.fairmont.com/en/hotels/boston/fairmont-copley-plaza.html",source:"https://www.fairmont.com/en/hotels/boston/fairmont-copley-plaza/location-contact.html"},
+  // Germany — Frankfurt financial district and Alte Oper.
+  {id:"sofitel-frankfurt-opera",name:"Sofitel Frankfurt Opera",city:"Frankfurt",country:"Germany",address:"Hochstrasse 44, 60313 Frankfurt am Main, Germany",phone:"+49 69 2566950",website:"https://sofitel.accor.com/en/hotels/8159.html",source:"https://sofitel.accor.com/en/hotels/8159.html"},
+  // Saudi Arabia — King Abdullah Financial District, Riyadh.
+  {id:"kimpton-kafd-riyadh",name:"Kimpton KAFD Riyadh",city:"Riyadh",country:"Saudi Arabia",address:"7422 Innovation Street 2, 2921 Al Aqeeq District, Riyadh 13519, Saudi Arabia",phone:"+966 11 440 9999",website:"https://www.ihg.com/kimptonhotels/hotels/us/en/riyadh/ruhka/hoteldetail",source:"https://www.ihg.com/kimptonhotels/hotels/us/en/riyadh/ruhka/hoteldetail"},
+  // Qatar — West Bay / Doha financial and convention district.
+  {id:"jw-marriott-marquis-doha",name:"JW Marriott Marquis City Center Doha",city:"Doha",country:"Qatar",address:"Conference Centre Street, West Bay, PO Box 9282, Doha, Qatar",phone:"+974 4429 5000",website:"https://www.marriott.com/en-us/hotels/dohjb-jw-marriott-marquis-city-center-doha/overview/",source:"https://www.marriott.com/en-us/hotels/dohjb-jw-marriott-marquis-city-center-doha/overview/"},
+  // Canada — Toronto / Bloor-Yorkville business and institutional corridor.
+  {id:"kimpton-saint-george-toronto",name:"Kimpton Saint George",city:"Toronto",country:"Canada",address:"280 Bloor Street West, Toronto, ON M5S 1V8, Canada",phone:"+1 416 968 0010",website:"https://www.kimptonsaintgeorge.com/",source:"https://www.kimptonsaintgeorge.com/things-to-do-in-toronto/maps-and-directions/"},
   // Japan — Tokyo / Nishi-Shinjuku commercial district.
   {id:"hyatt-regency-tokyo",name:"Hyatt Regency Tokyo",city:"Tokyo",country:"Japan",address:"2-7-2 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan",phone:"+81 3 3348 1234",website:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo",source:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo/hotel-info"}
 ];
@@ -66,7 +74,11 @@ const cityTokens = {
   mumbai:["mumbai","بومباي","مومباي"],
   seoul:["seoul","سيول"],
   zurich:["zurich","zürich","زيورخ"],
-  boston:["boston","بوسطن"]
+  boston:["boston","بوسطن"],
+  frankfurt:["frankfurt","فرانكفورت"],
+  riyadh:["riyadh","الرياض"],
+  doha:["doha","الدوحة"],
+  toronto:["toronto","تورونتو"]
 };
 
 export function findCuratedHotels(query) {
