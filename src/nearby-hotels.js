@@ -162,7 +162,7 @@ window.addEventListener("click", async event => {
     try{
       const proxyParams=new URLSearchParams({q:query});
       if(matchedMall){proxyParams.set("lat",String(matchedMall.lat));proxyParams.set("lon",String(matchedMall.lon));}
-      const proxyResponse=await fetchWithTimeout("/api/nearby-hotels?"+proxyParams.toString(),{headers:{Accept:"application/json"}},12000);
+      const proxyResponse=await fetchWithTimeout("/api/nearby-hotels?"+proxyParams.toString(),{headers:{Accept:"application/json"}},35000);
       if(proxyResponse.ok){
         const proxyData=await proxyResponse.json();
         if(proxyData.place&&Array.isArray(proxyData.elements)){
