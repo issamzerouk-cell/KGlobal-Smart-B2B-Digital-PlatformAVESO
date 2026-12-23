@@ -34,7 +34,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character =>
 const renderCuratedHotels = (panel, query) => {
   const hotels = findCuratedHotels(query);
   if (!hotels.length) return false;
-  panel.innerHTML = "<p><strong>Hotels from the KAVESO verified global directory</strong></p>" +
+  panel.innerHTML = "<p><strong>Hotels in the KAVESO global business directory</strong></p>" +
     hotels.map(h => {
       const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + ", " + h.address);
       const website = h.website ? '<a href="' + escapeHtml(h.website) + '" target="_blank" rel="noopener noreferrer">Website ↗</a>' : "";
@@ -43,7 +43,7 @@ const renderCuratedHotels = (panel, query) => {
         '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">Map ↗</a>' + website +
         '<small>Source: <a href="' + escapeHtml(h.source) + '" target="_blank" rel="noopener noreferrer">directory reference ↗</a></small></article>';
     }).join("") +
-    '<p class="nearby-hotels-credit">Starter directory entries compiled from published university accommodation listings and hotel-owned contact pages. Confirm details with each hotel.</p>';
+    '<p class="nearby-hotels-credit">Directory entries link to hotel, operator or destination references. Confirm the current address and availability with the property before booking.</p>';
   panel.hidden = false;
   return true;
 };
