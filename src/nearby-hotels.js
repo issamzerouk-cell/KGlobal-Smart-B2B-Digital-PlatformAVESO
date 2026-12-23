@@ -34,7 +34,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character =>
 const renderCuratedHotels = (panel, query) => {
   const hotels = findCuratedHotels(query);
   if (!hotels.length) return false;
-  panel.innerHTML = "<p><strong>Hotels listed in the KAVESO starter directory — Sétif</strong></p>" +
+  panel.innerHTML = "<p><strong>Hotels from the KAVESO verified global directory</strong></p>" +
     hotels.map(h => {
       const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + ", " + h.address);
       const website = h.website ? '<a href="' + escapeHtml(h.website) + '" target="_blank" rel="noopener noreferrer">Website ↗</a>' : "";
