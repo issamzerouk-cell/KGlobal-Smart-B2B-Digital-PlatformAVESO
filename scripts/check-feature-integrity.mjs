@@ -11,6 +11,10 @@ function check(name, condition, detail) {
   console.log('✓ ' + name);
 }
 
+const baseStyles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+check('dedicated base stylesheet', /<link rel="stylesheet" href="\/src\/styles\.css">/.test(html) && baseStyles.length > 60000, 'base and responsive styles must load from the dedicated stylesheet');
+check('no duplicate head style payload', !/<style>[\s\S]{10000,}<\/style>/.test(html.slice(0, html.indexOf('</head>'))), 'large base style blocks must not be embedded in the document head');
+
 // Language selector: all eleven supported languages must remain in the page.
 const languageSelect = html.match(/<select\b[^>]*id=["']languageSelect["'][^>]*>([\s\S]*?)<\/select>/i);
 assert.ok(languageSelect, '[KAVESO feature guard] Language selector #languageSelect is missing.');
