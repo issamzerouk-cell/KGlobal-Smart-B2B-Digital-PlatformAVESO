@@ -1,5 +1,5 @@
 // KAVESO curated global hotel directory.
-// Each record has a published hotel/operator source. This is an expandable verified
+// Each record has a published hotel/operator source. This is an expandable source-referenced
 // starter catalogue; live nearby discovery supplements it with OpenStreetMap data.
 export const curatedHotels = [
   // Algeria: preserve exactly one hotel in Sétif and one in El Eulma.
@@ -54,7 +54,13 @@ export const curatedHotels = [
   // Canada — Toronto / Bloor-Yorkville business and institutional corridor.
   {id:"kimpton-saint-george-toronto",name:"Kimpton Saint George",city:"Toronto",country:"Canada",address:"280 Bloor Street West, Toronto, ON M5S 1V8, Canada",phone:"+1 416 968 0010",website:"https://www.kimptonsaintgeorge.com/",source:"https://www.kimptonsaintgeorge.com/things-to-do-in-toronto/maps-and-directions/"},
   // Japan — Tokyo / Nishi-Shinjuku commercial district.
-  {id:"hyatt-regency-tokyo",name:"Hyatt Regency Tokyo",city:"Tokyo",country:"Japan",address:"2-7-2 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan",phone:"+81 3 3348 1234",website:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo",source:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo/hotel-info"}
+  {id:"hyatt-regency-tokyo",name:"Hyatt Regency Tokyo",city:"Tokyo",country:"Japan",address:"2-7-2 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan",phone:"+81 3 3348 1234",website:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo",source:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo/hotel-info"},
+  // Tokyo — Marunouchi business district / Tokyo Station.
+  {id:"four-seasons-tokyo-marunouchi",name:"Four Seasons Hotel Tokyo at Marunouchi",city:"Tokyo",country:"Japan",address:"1-11-1 Pacific Century Place, Marunouchi, Chiyoda-ku, Tokyo 100-6277, Japan",phone:"+81 3 5222 7222",website:"https://www.fourseasons.com/tokyo/",source:"https://www.fourseasons.com/tokyo/"},
+  // Australia — Sydney CBD / Circular Quay and World Square.
+  {id:"four-seasons-sydney",name:"Four Seasons Hotel Sydney",city:"Sydney",country:"Australia",address:"199 George Street, Sydney, NSW 2000, Australia",phone:"+61 2 9250 3100",website:"https://www.fourseasons.com/sydney/",source:"https://www.fourseasons.com/sydney/"},
+  {id:"rydges-world-square-sydney",name:"Rydges World Square",city:"Sydney",country:"Australia",address:"389 Pitt Street, Sydney, NSW 2000, Australia",phone:"",website:"https://www.rydges.com/accommodation/sydney-nsw/world-square-sydney-cbd/",source:"https://www.rydges.com/accommodation/sydney-nsw/world-square-sydney-cbd/"},
+  {id:"sydney-central-hotel",name:"Sydney Central Hotel",city:"Sydney",country:"Australia",address:"169–179 Thomas Street, Haymarket, NSW 2000, Australia",phone:"+61 2 9281 6888",website:"https://www.discoverasr.com/en/others/australia/sydney-central-hotel",source:"https://www.discoverasr.com/en/others/australia/sydney-central-hotel"}
 ];
 
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -78,7 +84,8 @@ const cityTokens = {
   frankfurt:["frankfurt","فرانكفورت"],
   riyadh:["riyadh","الرياض"],
   doha:["doha","الدوحة"],
-  toronto:["toronto","تورونتو"]
+  toronto:["toronto","تورونتو"],
+  sydney:["sydney","سيدني"]
 };
 
 export function findCuratedHotels(query) {
