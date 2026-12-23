@@ -61,32 +61,27 @@ export default async function handler(req, res) {
       "https://overpass.kumi.systems/api/interpreter",
       "https://overpass.nchc.org.tw/api/interpreter"
     ];
-    let elements = null;
-    let lastError = null;
-
-    for (const endpoint of endpoints) {
-      try {
-        let response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": USER_AGENT, "Accept": "application/json" },
-          body: "data=" + encodeURIComponent(overpassQuery),
-          signal: AbortSignal.timeout(12000)
+    // Query the public Overpass mirrors concurrently. Sequential retries could
+    // exceed the browser timeout and make a working hotel search look empty.
+    const results = await Promise.any(endpoints.map(async endpoint => {
+      let response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": USER_AGENT, "Accept": "application/json" },
+        body: "data=" + encodeURIComponent(overpassQuery),
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) {
+        response = await fetch(endpoint + "?data=" + encodeURIComponent(overpassQuery), {
+          headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
+          signal: AbortSignal.timeout(4000)
         });
-        if (!response.ok) {
-          response = await fetch(endpoint + "?data=" + encodeURIComponent(overpassQuery), {
-            headers: { "User-Agent": USER_AGENT, "Accept": "application/json" },
-            signal: AbortSignal.timeout(4000)
-          });
-        }
-        if (!response.ok) throw new Error("Overpass HTTP " + response.status);
-        const payload = await response.json();
-        if (!Array.isArray(payload.elements)) throw new Error("Invalid Overpass response");
-        elements = payload.elements;
-        break;
-      } catch (error) {
-        lastError = error;
       }
-    }
+      if (!response.ok) throw new Error("Overpass HTTP " + response.status);
+      const payload = await response.json();
+      if (!Array.isArray(payload.elements)) throw new Error("Invalid Overpass response");
+      return payload.elements;
+    }));
+    const elements = results;
 
     if (!elements) throw lastError || new Error("Hotel data is temporarily unavailable.");
     return json(res, 200, { place: { lat, lon, display }, elements, source: "OpenStreetMap" });
