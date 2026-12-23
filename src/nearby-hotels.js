@@ -185,7 +185,7 @@ window.addEventListener("click", async event => {
       if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
       const address=tags["addr:full"]||[tags["addr:housenumber"],tags["addr:street"],tags["addr:suburb"],tags["addr:city"]||tags["addr:town"]||tags["addr:village"]||tags["addr:place"],tags["addr:postcode"]].filter(Boolean).join(", ");
       return {name,lat,lon,distance:kmBetween(place.lat,place.lon,lat,lon),address,phone:tags.phone||tags["contact:phone"]||"",website:tags.website||tags["contact:website"]||"",type:tags.tourism};
-    }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,15);
+    }).filter(Boolean).filter(h=>!findCuratedHotels(query).some(curated=>curated.name.toLocaleLowerCase().trim()===h.name.toLocaleLowerCase().trim())).sort((a,b)=>a.distance-b.distance).slice(0,15);
     if(!hotels.length){
       if (!renderCuratedHotels(panel, query)) {
         const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
@@ -200,6 +200,10 @@ window.addEventListener("click", async event => {
         const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\/\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">Website</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'');
         return '<article class="nearby-hotel"><strong>'+escapeHtml(h.name)+'</strong><small>'+h.distance.toFixed(1)+' km '+t("distance")+(h.address?' · '+escapeHtml(h.address):'')+'</small>'+links+'</article>';
       }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
+      const curatedPanel=document.createElement("div");
+      if(renderCuratedHotels(curatedPanel,query)){
+        panel.insertAdjacentHTML("beforeend",'<section class="nearby-curated-additions"><strong>KAVESO verified directory listings</strong>'+curatedPanel.innerHTML+'</section>');
+      }
     }
   } catch(error) {
     // Keep the action useful even when public geocoding/Overpass services are blocked or rate-limited.
