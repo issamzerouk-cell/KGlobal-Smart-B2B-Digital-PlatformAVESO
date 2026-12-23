@@ -13,8 +13,8 @@ scripts.forEach(([, attributes, source], index) => {
   const type = (attributes.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1] || 'text/javascript';
   if (!['text/javascript', 'application/javascript', 'module'].includes(type)) return;
   // Syntax-only validation: browser globals are intentionally not executed here.
-  new vm.Script(source, { filename: \`index.html:inline-script-\${index + 1}\` });
-  console.log(\`✓ inline script \${index + 1} parses (\${source.length} characters)\`);
+  new vm.Script(source, { filename: 'index.html:inline-script-' + (index + 1) });
+  console.log('✓ inline script ' + (index + 1) + ' parses (' + source.length + ' characters)');
 });
 
-console.log(\`KAVESO inline script syntax checks passed (\${scripts.length} scripts).\`);
+console.log('KAVESO inline script syntax checks passed (' + scripts.length + ' scripts).');
