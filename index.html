@@ -1674,6 +1674,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
   let selectedCompany='';
   const hotelSearchGroup=document.getElementById('hotelSearchGroup');
   const hotelLocationInput=document.getElementById('hotelLocationSearch');
+  const hotelCompanyLocations={'Alibaba Group':'Hangzhou, China'};
   const syncHotelSearch=()=>{
    if(!hotelSearchGroup)return;
    const shouldShow=Boolean(selectedCompany||activeSubcategory);
@@ -1681,7 +1682,8 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
    if(hotelLocationInput){
     if(selectedCompany){
      const company=companies.find(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase());
-     hotelLocationInput.value=company?[company[0],company[4],company[2]].filter(Boolean).join(', '):selectedCompany;
+     const knownLocation=hotelCompanyLocations[selectedCompany]||hotelCompanyLocations[company?.[0]];
+     hotelLocationInput.value=knownLocation||(company?[company[0],company[2]].filter(Boolean).join(', '):selectedCompany);
      hotelLocationInput.placeholder='Search hotels near '+selectedCompany+' or enter another city/address...';
     }else{
      hotelLocationInput.value='';
