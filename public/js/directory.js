@@ -270,7 +270,7 @@
     if(selectedCompany){
      const company=companies.find(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase());
      const knownLocation=hotelCompanyLocations[selectedCompany]||hotelCompanyLocations[company?.[0]];
-     const companyFallback=company?[company[0],company[2]].filter(Boolean).join(', '):selectedCompany;
+     const companyFallback=company?[company[0],company[4],company[2]].filter(value=>String(value||'').trim()).join(', '):selectedCompany;
      hotelLocationInput.value=knownLocation||companyFallback;
      hotelLocationInput.placeholder='Search hotels near '+selectedCompany+' or enter another city/address...';
     }else{
