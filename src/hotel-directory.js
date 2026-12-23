@@ -19,7 +19,7 @@ export const curatedHotels = [
   {id:"el-mokhtar-setif",name:"Hôtel El Mokhtar",city:"Sétif",country:"Algeria",address:"39 Avenue du 08 Mai 1945, 19000 Sétif, Algeria",phone:"+213 36 45 30 21",website:"",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"}
 ];
 
-const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q || !/(setif|sétif|سطيف)/i.test(q)) return [];
