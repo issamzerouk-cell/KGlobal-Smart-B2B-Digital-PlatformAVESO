@@ -44,6 +44,10 @@ check('empty hotel results fallback', hotels.includes('if(!hotels.length)') && h
 const hotelDirectory = readFileSync(new URL('../src/hotel-directory.js', import.meta.url), 'utf8');
 check('curated hotel directory module is connected', /findCuratedHotels/.test(hotels) && /hotel-directory\.js/.test(hotels), 'hotel lookup must load the curated fallback directory');
 check('Sétif starter hotel records', (hotelDirectory.match(/id:"[^"]+-setif"/g) || []).length >= 10, 'at least ten source-listed Sétif hotels must be available as fallback records');
+check('Dubai DIFC business hotel records', ['four-seasons-difc-dubai','waldorf-astoria-difc-dubai','ritz-carlton-difc-dubai'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'three official DIFC hotel records must be available');
+check('Singapore CBD hotel records', ['raffles-singapore','mandarin-oriental-singapore'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'two official central Singapore hotel records must be available');
+check('global business-hub hotel matching', /cityTokens[\s\S]*?dubai[\s\S]*?singapore/.test(hotelDirectory), 'curated directory must return matching records for Dubai and Singapore queries');
+check('source provenance on global hotel records', /source:"https:\/\//.test(hotelDirectory) && /four-seasons-difc-dubai[\s\S]*?source:"https:\/\//.test(hotelDirectory), 'global hotel entries must retain source URLs');
 check('curated hotels render on live lookup failure', /renderCuratedHotels\(panel, query\)/.test(hotels), 'the in-app results panel must show curated records when live providers fail');
 check('shopping mall directory module', /shopping-malls\.js/.test(hotels), 'nearby hotel search must load the mall directory');
 const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url), 'utf8');
