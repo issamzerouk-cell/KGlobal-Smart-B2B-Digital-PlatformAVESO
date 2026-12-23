@@ -46,4 +46,15 @@ const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url),
 check('Park Mall Sétif seed', /park-mall-setif/.test(malls), 'the verified Park Mall Sétif record must be present');
 check('mall coordinates used for hotel search', /findShoppingMall\(query\)/.test(hotels) && /matchedMall\.lat/.test(hotels), 'known mall coordinates must take precedence over generic geocoding');
 
+// The hotel search must sit immediately after the company result surfaces, not inside cards or filters.
+const cardsPosition = html.indexOf('id="cards"');
+const savedPosition = html.indexOf('id="savedCompanyPanel"');
+const smartPosition = html.indexOf('id="smartDiscoveryResults"');
+const hotelGroupPosition = html.indexOf('id="hotelSearchGroup"');
+const filtersPosition = html.indexOf('class="filters directory-controls"');
+check('hotel search follows company results', cardsPosition >= 0 && savedPosition > cardsPosition && smartPosition > savedPosition && hotelGroupPosition > smartPosition && filtersPosition > hotelGroupPosition, 'hotel search must follow cards, saved companies and smart results, before directory filters');
+check('hotel search starts hidden until a company or specialization is chosen', /const shouldShow=Boolean\(selectedCompany\|\|activeSubcategory\);[\s\S]*?hotelSearchGroup\.hidden=!shouldShow/.test(html), 'hotel search must appear after a company or specialization selection');
+check('company card hotel action reveals and pre-fills hotel search', /data-select-hotel-company[\s\S]*?selectedCompany=hotelCompanyButton\.dataset\.selectHotelCompany[\s\S]*?draw\(\)[\s\S]*?hotelLocationInput\?\.focus/.test(html), 'company selection must reveal the hotel search and focus its location field');
+check('hotel search panel receives results in place', /data-hotel-results hidden aria-live="polite"/.test(html) && /querySelector\("\[data-hotel-results\]"\)/.test(hotels), 'hotel results must render in the dedicated result panel');
+check('hotel endpoint health response is machine-readable', /health === "1"[\s\S]*?status: "ok"[\s\S]*?service: "KAVESO nearby hotels"/.test(hotelApi), 'health route must identify the live hotel service');
 console.log('KAVESO feature integrity checks passed.');
