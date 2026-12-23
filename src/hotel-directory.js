@@ -1,6 +1,11 @@
 // Curated starter hotel directory for KAVESO.
 // Entries are sourced from University of Sétif accommodation listings and hotel-owned pages.
 // This is a verified starter dataset, not a complete list of every hotel in Sétif or Algeria.
+
+
+]; Curated starter hotel directory for KAVESO.
+// Entries are sourced from University of Sétif accommodation listings and hotel-owned pages.
+// This is a verified starter dataset, not a complete list of every hotel in Sétif or Algeria.
 export const curatedHotels = [
   {
     id: "park-mall-hotel-setif",
