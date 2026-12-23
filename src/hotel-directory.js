@@ -22,6 +22,12 @@ export const curatedHotels = [
   {id:"four-seasons-difc-dubai",name:"Four Seasons Hotel Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Gate Village, Building 9, DIFC, Dubai, United Arab Emirates",phone:"+971 4 506 0000",website:"https://www.fourseasons.com/dubaidifc/",source:"https://www.fourseasons.com/dubaidifc/contact-us/"},
   {id:"waldorf-astoria-difc-dubai",name:"Waldorf Astoria Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Burj Daman, Al Mustaqbal Street, DIFC, PO Box 507251, Dubai, United Arab Emirates",phone:"+971 4 515 9999",website:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financial-centre/",source:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financial-centre/"},
   {id:"ritz-carlton-difc-dubai",name:"The Ritz-Carlton, Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"DIFC, off Sheikh Zayed Road, PO Box 482032, Dubai, United Arab Emirates",phone:"+971 4 372 2222",website:"https://www.ritzcarlton.com/en/hotels/dxbif-the-ritz-carlton-dubai-international-financial-centre/overview/",source:"https://www.ritzcarlton.com/en/hotels/dxbif-the-ritz-carlton-dubai-international-financial-centre/overview/"},
+  // London — City of London financial district and nearby business core
+  {id:"clayton-city-of-london",name:"Clayton Hotel City of London",city:"London",country:"United Kingdom",address:"10 New Drum Street, London E1 7AT, United Kingdom",phone:"+44 20 3687 2777",website:"https://www.claytonhotels.com/city-of-london/",source:"https://www.claytonhotels.com/city-of-london/contact-us/"},
+  {id:"clayton-london-wall",name:"Clayton Hotel London Wall",city:"London",country:"United Kingdom",address:"7-9 Copthall Avenue, Moorgate, London EC2R 7NJ, United Kingdom",phone:"+44 20 7562 3030",website:"https://www.claytonhotels.com/london-wall/",source:"https://www.claytonhotels.com/london-wall/contact-us/"},
+  {id:"yotel-london-city",name:"YOTEL London City",city:"London",country:"United Kingdom",address:"96-100 Clerkenwell Road, London EC1M 5RJ, United Kingdom",phone:"+44 20 3146 1310",website:"https://www.yotel.com/en/hotels/yotel-london-city",source:"https://www.yotel.com/en/hotels/yotel-london-city"},
+  {id:"hyde-london-city",name:"Hyde London City",city:"London",country:"United Kingdom",address:"15 Old Bailey, London EC4M 7EF, United Kingdom",phone:"+44 20 3530 8100",website:"https://all.accor.com/hotel/B938/index.en.shtml",source:"https://all.accor.com/hotel/B938/index.en.shtml"},
+  {id:"leonardo-royal-london-city",name:"Leonardo Royal Hotel London City",city:"London",country:"United Kingdom",address:"8-14 Cooper's Row, London EC3N 2BQ, United Kingdom",phone:"+44 20 7863 3700",website:"https://www.leonardo-hotels.co.uk/london/leonardo-royal-hotel-london-city",source:"https://static.leonardo-hotels.com.s3.eu-central-1.amazonaws.com/image/29b40bfb74f4eb85d04527b2022e5e0d_Leonardo%20Royal%20Hotel%20London%20City%20Access%20Statement.pdf"},
   // Singapore central business district / Marina Bay
   {id:"raffles-singapore",name:"Raffles Singapore",city:"Singapore",country:"Singapore",address:"1 Beach Road, Singapore 189673",phone:"+65 6337 1886",website:"https://www.raffles.com/singapore/",source:"https://www.raffles.com/singapore/FAQs/"},
   {id:"mandarin-oriental-singapore",name:"Mandarin Oriental, Singapore",city:"Singapore",country:"Singapore",address:"5 Raffles Avenue, Singapore 039797",phone:"+65 6338 0066",website:"https://www.mandarinoriental.com/en/singapore/marina-bay",source:"https://cms.mandarinoriental.com/en/singapore/marina-bay/contact-us"}
@@ -34,7 +40,8 @@ export function findCuratedHotels(query) {
   const cityTokens = {
     setif: ["setif", "سطيف"],
     dubai: ["dubai", "uae", "united arab emirates", "دبي"],
-    singapore: ["singapore", "سنغافورة"]
+    singapore: ["singapore", "سنغافورة"],
+    london: ["london", "لندن", "united kingdom", "uk"]
   };
   const city = Object.keys(cityTokens).find(key => cityTokens[key].some(token => q.includes(normalize(token))));
   if (!city) return [];
