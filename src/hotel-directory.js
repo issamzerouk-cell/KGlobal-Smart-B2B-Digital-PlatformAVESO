@@ -1,37 +1,65 @@
-// Curated starter hotel directory for KAVESO.
-// Entries are sourced from University of Sétif accommodation listings and hotel-owned pages.
-// This is a verified starter dataset, not a complete list of every hotel in Sétif or Algeria.
+// KAVESO curated global hotel directory.
+// Each record has a published hotel/operator source. This is an expandable verified
+// starter catalogue; live nearby discovery supplements it with OpenStreetMap data.
 export const curatedHotels = [
+  // Algeria: preserve exactly one hotel in Sétif and one in El Eulma.
   {id:"park-mall-hotel-setif",name:"Park Mall Hotel & Conference Center",city:"Sétif",country:"Algeria",address:"Avenue de l’ALN, 19000 Sétif, Algeria",phone:"+213 36 81 41 41",website:"https://parkmallhotel.com/",source:"https://parkmallhotel.com/contact"},
-  {id:"almanara-hotel-el-eulma",name:"Al Manara Hotel",city:"El Eulma",country:"Algeria",address:"Rue du 1er Novembre 1954, 19600 El Eulma, Sétif, Algeria",phone:"+213 36 47 85 85",website:"https://almanarahotel-dz.com/",source:"https://almanarahotel-dz.com/"}
+  {id:"almanara-hotel-el-eulma",name:"Al Manara Hotel",city:"El Eulma",country:"Algeria",address:"Rue du 1er Novembre 1954, 19600 El Eulma, Sétif, Algeria",phone:"+213 36 47 85 85",website:"https://almanarahotel-dz.com/",source:"https://almanarahotel-dz.com/"},
+
+  // United Arab Emirates — Dubai International Financial Centre.
+  {id:"four-seasons-difc-dubai",name:"Four Seasons Hotel Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Gate Village, Building 9, DIFC, Dubai, United Arab Emirates",phone:"+971 4 506 0000",website:"https://www.fourseasons.com/dubaidifc/",source:"https://www.fourseasons.com/dubaidifc/contact-us/"},
+  {id:"waldorf-astoria-difc-dubai",name:"Waldorf Astoria Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Burj Daman, Al Mustaqbal Street, DIFC, PO Box 507251, Dubai, United Arab Emirates",phone:"+971 4 515 9999",website:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financial-centre/",source:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financial-centre/"},
+  {id:"ritz-carlton-difc-dubai",name:"The Ritz-Carlton, Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"DIFC, off Sheikh Zayed Road, PO Box 482032, Dubai, United Arab Emirates",phone:"+971 4 372 2222",website:"https://www.ritzcarlton.com/en/hotels/dxbif-the-ritz-carlton-dubai-international-financial-centre/overview/",source:"https://www.ritzcarlton.com/en/hotels/dxbif-the-ritz-carlton-dubai-international-financial-centre/overview/"},
+
+  // Singapore — central business district / Marina Bay.
+  {id:"raffles-singapore",name:"Raffles Singapore",city:"Singapore",country:"Singapore",address:"1 Beach Road, Singapore 189673",phone:"+65 6337 1886",website:"https://www.raffles.com/singapore/",source:"https://www.raffles.com/singapore/FAQs/"},
+  {id:"mandarin-oriental-singapore",name:"Mandarin Oriental, Singapore",city:"Singapore",country:"Singapore",address:"5 Raffles Avenue, Singapore 039797",phone:"+65 6338 0066",website:"https://www.mandarinoriental.com/en/singapore/marina-bay",source:"https://cms.mandarinoriental.com/en/singapore/marina-bay/contact-us"},
+
+  // United Kingdom — London commercial / City and Clerkenwell areas.
+  {id:"yotel-london-city",name:"YOTEL London City",city:"London",country:"United Kingdom",address:"96–100 Clerkenwell Road, London EC1M 5RJ, United Kingdom",phone:"+44 20 3146 1310",website:"https://www.yotel.com/en/hotels/yotel-london-city",source:"https://www.yotel.com/en/hotels/yotel-london-city"},
+  {id:"leonardo-royal-london-city",name:"Leonardo Royal Hotel London City",city:"London",country:"United Kingdom",address:"8–14 Cooper's Row, London EC3N 2BQ, United Kingdom",phone:"+44 20 7863 3700",website:"https://www.leonardo-hotels.com/london/leonardo-royal-hotel-london-city",source:"https://www.leonardo-hotels.com/london/leonardo-royal-hotel-london-city"},
+
+  // France — Paris / Palais des Congrès and La Défense business corridor.
+  {id:"hyatt-regency-paris-etoile",name:"Hyatt Regency Paris Étoile",city:"Paris",country:"France",address:"3 Place du Général Kœnig, 75017 Paris, France",phone:"+33 1 40 68 12 34",website:"https://www.hyatt.com/hyatt-regency/en-US/parhr-hyatt-regency-paris-etoile",source:"https://www.hyatt.com/hyatt-regency/en-US/parhr-hyatt-regency-paris-etoile"},
+
+  // United States — New York / Midtown Manhattan and Grand Central.
+  {id:"hyatt-grand-central-new-york",name:"Hyatt Grand Central New York",city:"New York",country:"United States",address:"109 East 42nd Street at Grand Central Terminal, New York, NY 10017, United States",phone:"+1 212 883 1234",website:"https://www.hyatt.com/hyatt-hotels/en-US/nycgh-hyatt-grand-central-new-york",source:"https://www.hyatt.com/hyatt-hotels/en-US/nycgh-hyatt-grand-central-new-york/hotel-info"},
+
+  // China — Shanghai / Pudong Lujiazui and central commercial districts.
+  {id:"andaz-xintiandi-shanghai",name:"Andaz Xintiandi, Shanghai",city:"Shanghai",country:"China",address:"88 Songshan Road, Shanghai 200021, China",phone:"",website:"https://www.hyatt.com/destinations/shanghai",source:"https://www.hyatt.com/destinations/shanghai"},
+  {id:"alila-shanghai",name:"Alila Shanghai",city:"Shanghai",country:"China",address:"500 Weihai Road, Jing’an District, Shanghai 200041, China",phone:"",website:"https://www.hyatt.com/destinations/shanghai",source:"https://www.hyatt.com/destinations/shanghai"},
+  {id:"hyatt-on-the-bund-shanghai",name:"Hyatt on the Bund, Shanghai",city:"Shanghai",country:"China",address:"199 Huang Pu Road, Shanghai 200080, China",phone:"",website:"https://www.hyatt.com/destinations/shanghai",source:"https://www.hyatt.com/destinations/shanghai"},
+  {id:"grand-hyatt-shanghai",name:"Grand Hyatt Shanghai",city:"Shanghai",country:"China",address:"Jin Mao Tower, 88 Century Avenue, Pudong, Shanghai 200121, China",phone:"",website:"https://www.hyatt.com/destinations/shanghai",source:"https://www.hyatt.com/destinations/shanghai"},
+  {id:"park-hyatt-beijing",name:"Park Hyatt Beijing",city:"Beijing",country:"China",address:"2 Jianguomenwai Street, Chaoyang District, Beijing 100022, China",phone:"",website:"https://www.hyatt.com/en-US/destinations/beijing",source:"https://www.hyatt.com/en-US/destinations/beijing"},
+  {id:"grand-hyatt-beijing",name:"Grand Hyatt Beijing",city:"Beijing",country:"China",address:"1 East Chang An Avenue, Beijing 100738, China",phone:"",website:"https://www.hyatt.com/en-US/destinations/beijing",source:"https://www.hyatt.com/en-US/destinations/beijing"},
+
+  // Japan — Tokyo / Nishi-Shinjuku commercial district.
+  {id:"hyatt-regency-tokyo",name:"Hyatt Regency Tokyo",city:"Tokyo",country:"Japan",address:"2-7-2 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan",phone:"+81 3 3348 1234",website:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo",source:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo/hotel-info"}
 ];
 
-const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const cityTokens = {
+  setif:["setif","sétif","سطيف"],
+  "el-eulma":["el eulma","el-eulma","العلمة"],
+  dubai:["dubai","دبي","difc"],
+  singapore:["singapore","سنغافورة"],
+  london:["london","لندن"],
+  paris:["paris","باريس"],
+  "new-york":["new york","newyork","nyc","نيويورك"],
+  shanghai:["shanghai","شنغهاي","شنغهاى"],
+  beijing:["beijing","بكين"],
+  tokyo:["tokyo","طوكيو"]
+};
+
 export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q) return [];
-  const cityTokens = {
-    setif: ["setif", "سطيف"],
-    "el-eulma": ["el eulma", "el-eulma", "العلمة"],
-    dubai: ["dubai", "uae", "united arab emirates", "دبي"],
-    london: ["london", "لندن", "united kingdom", "uk"],
-    singapore: ["singapore", "سنغافورة"],
-    newyork: ["new york", "نيويورك"],
-    tokyo: ["tokyo", "طوكيو"],
-    paris: ["paris", "باريس"],
-    frankfurt: ["frankfurt", "فرانكفورت"],
-    riyadh: ["riyadh", "الرياض"],
-    hongkong: ["hong kong", "هونغ كونغ"],
-    seoul: ["seoul", "سيول"],
-    mumbai: ["mumbai", "مومباي"],
-    shanghai: ["shanghai", "شنغهاي"],
-    sydney: ["sydney", "سيدني"],
-    casablanca: ["casablanca", "الدار البيضاء"]
-  };
-  const city = Object.keys(cityTokens).find(key => cityTokens[key].some(token => q.includes(normalize(token))));
+  const city = Object.keys(cityTokens).find(key =>
+    cityTokens[key].some(token => q.includes(normalize(token)))
+  );
   if (!city) return [];
   return curatedHotels.filter(hotel => {
-    const hotelCity = normalize(hotel.city).replace(/ /g, "");
-    return hotelCity === city.replace(/-/g, "");
+    const hotelCity = normalize(hotel.city).replace(/[\s-]/g, "");
+    return hotelCity === city.replace(/[\s-]/g, "");
   });
 }
