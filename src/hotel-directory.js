@@ -6,9 +6,32 @@ export const curatedHotels = [
   {id:"almanara-hotel-el-eulma",name:"Al Manara Hotel",city:"El Eulma",country:"Algeria",address:"Rue du 1er Novembre 1954, 19600 El Eulma, Sétif, Algeria",phone:"+213 36 47 85 85",website:"https://almanarahotel-dz.com/",source:"https://almanarahotel-dz.com/"}
 ];
 
-const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
 export function findCuratedHotels(query) {
   const q = normalize(query);
-  if (!q || !/(setif|sétif|سطيف)/i.test(q)) return [];
-  return curatedHotels;
+  if (!q) return [];
+  const cityTokens = {
+    setif: ["setif", "سطيف"],
+    "el-eulma": ["el eulma", "el-eulma", "العلمة"],
+    dubai: ["dubai", "uae", "united arab emirates", "دبي"],
+    london: ["london", "لندن", "united kingdom", "uk"],
+    singapore: ["singapore", "سنغافورة"],
+    newyork: ["new york", "نيويورك"],
+    tokyo: ["tokyo", "طوكيو"],
+    paris: ["paris", "باريس"],
+    frankfurt: ["frankfurt", "فرانكفورت"],
+    riyadh: ["riyadh", "الرياض"],
+    hongkong: ["hong kong", "هونغ كونغ"],
+    seoul: ["seoul", "سيول"],
+    mumbai: ["mumbai", "مومباي"],
+    shanghai: ["shanghai", "شنغهاي"],
+    sydney: ["sydney", "سيدني"],
+    casablanca: ["casablanca", "الدار البيضاء"]
+  };
+  const city = Object.keys(cityTokens).find(key => cityTokens[key].some(token => q.includes(normalize(token))));
+  if (!city) return [];
+  return curatedHotels.filter(hotel => {
+    const hotelCity = normalize(hotel.city).replace(/ /g, "");
+    return hotelCity === city.replace(/-/g, "");
+  });
 }
