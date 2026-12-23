@@ -61,8 +61,8 @@ check('hotel API health route', /health === "1"/.test(hotelApi) && /KAVESO nearb
 check('hotel module loaded', /src=["']\/src\/nearby-hotels\.js["']/.test(html), 'nearby-hotels module must be loaded by the page');
 check('hotel click handler', /addEventListener\(['"]click['"]/.test(hotels) && /data-nearby-hotels/.test(hotels), 'hotel buttons must have an active click handler');
 
-const extraLabelBlock = hotels.match(/const extraLabels = \{([\\s\\S]*?)\\n\};/);
-const extraLocales = extraLabelBlock ? [...extraLabelBlock[1].matchAll(/^\\s{2}([a-z]{2}):\\{/gm)].map(match => match[1]) : [];
+const extraLabelBlock = hotels.match(/const extraLabels = \{([\s\S]*?)\n\};/);
+const extraLocales = extraLabelBlock ? [...extraLabelBlock[1].matchAll(/^\s{2}([a-z]{2}):\{/gm)].map(match => match[1]) : [];
 check('hotel fallback labels cover all 11 languages', ['en','ar','fr','es','de','pt','zh','tr','it','ru','ja'].every(locale => extraLocales.includes(locale)) && extraLocales.length === 11, 'map, mall and directory fallback labels must be translated in every supported language');
 check('hotel fallback labels use localized helper', /const extra = key => \(extraLabels\[getLang\(\)\] \|\| extraLabels\.en\)\[key\]/.test(hotels), 'fallback labels must follow the selected KAVESO language');
 check('hotel fallback labels are not hardcoded in result markup', !hotels.includes('Google Maps — hotels near this location ↗') && !hotels.includes('Shopping mall:') && !hotels.includes('KAVESO directory listings</strong>'), 'result markup must use localized labels rather than English-only strings');
