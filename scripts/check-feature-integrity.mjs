@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { findCuratedHotels } from '../src/hotel-directory.js';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const htmlDocument = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const languageScript = readFileSync(new URL('../public/js/language.js', import.meta.url), 'utf8');
+const directoryScript = readFileSync(new URL('../public/js/directory.js', import.meta.url), 'utf8');
+// Keep the original static-page checks while also inspecting code moved out of index.html.
+const html = htmlDocument + '\\n' + languageScript + '\\n' + directoryScript;
 const hotels = readFileSync(new URL('../src/nearby-hotels.js', import.meta.url), 'utf8');
 const hotelApi = readFileSync(new URL('../api/nearby-hotels.js', import.meta.url), 'utf8');
 
