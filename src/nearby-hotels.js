@@ -103,6 +103,13 @@ window.addEventListener("click", async event => {
   const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
   const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
   panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — hotels near this location ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+  // Show curated city matches immediately; live OpenStreetMap results can replace them later.
+  const curatedVisibleImmediately=renderCuratedHotels(panel, query);
+  if(curatedVisibleImmediately){
+    panel.insertAdjacentHTML("afterbegin","<p><strong>KAVESO directory matches</strong> · Live nearby results are being checked.</p>");
+  }else{
+    panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — hotels near this location ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+  }
   // Keep the visitor on KAVESO so the in-page hotel names and distances remain visible.
   // External map links stay available as a manual fallback.
   try {
