@@ -16,7 +16,7 @@ export const curatedHotels = [
   {id:"rue-dor-setif",name:"Hôtel Rue d’Or",city:"Sétif",country:"Algeria",address:"32 Rue Colonel Amirouche, 19000 Sétif, Algeria",phone:"+213 36 66 55 56",website:"https://www.ruedorhotel.com",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"},
   {id:"bayazid-setif",name:"Hôtel Bayazid",city:"Sétif",country:"Algeria",address:"Lot 94, Sections 9, 10 et 13, Sétif 19000, Algeria",phone:"+213 44 75 25 02",website:"https://hotelbayazid.com/",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"},
   {id:"ferdi-setif",name:"Hôtel Ferdi",city:"Sétif",country:"Algeria",address:"115 Rue Kamli Hocine, Bab Biskra, 19000 Sétif, Algeria",phone:"+213 36 84 53 77",website:"",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"},
-  {id:"el-mokhtar-setif",name:"Hôtel El Mokhtar",city:"Sétif",country:"Algeria",address:"39 Avenue du 08 Mai 1945, 19000 Sétif, Algeria",phone:"+213 36 45 30 21",website:"",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"}
+  {id:"el-mokhtar-setif",name:"Hôtel El Mokhtar",city:"Sétif",country:"Algeria",address:"39 Avenue du 08 Mai 1945, 19000 Sétif, Algeria",phone:"+213 36 45 30 21",website:"",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"},
 
   // Dubai DIFC — official hotel contact/location pages
   {id:"four-seasons-difc-dubai",name:"Four Seasons Hotel Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Gate Village, Building 9, DIFC, Dubai, United Arab Emirates",phone:"+971 4 506 0000",website:"https://www.fourseasons.com/dubaidifc/",source:"https://www.fourseasons.com/dubaidifc/contact-us/"},
