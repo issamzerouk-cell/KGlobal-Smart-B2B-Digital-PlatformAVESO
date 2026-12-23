@@ -53,10 +53,10 @@ const renderCuratedHotels = (panel, query) => {
   panel.innerHTML = "<p><strong>" + escapeHtml(copy.title) + "</strong></p>" +
     hotels.map(h => {
       const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + ", " + h.address);
-      const website = h.website ? '<a href="' + escapeHtml(h.website) + '" target="_blank" rel="noopener noreferrer">Website ↗</a>' : "";
+      const website = h.website ? '<a href="' + escapeHtml(h.website) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.website) + ' ↗</a>' : "";
       const phone = h.phone ? '<small>' + escapeHtml(h.phone) + '</small>' : "";
       return '<article class="nearby-hotel"><strong>' + escapeHtml(h.name) + '</strong><small>' + escapeHtml(h.address) + '</small>' + phone +
-        '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">Map ↗</a>' + website +
+        '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.map) + ' ↗</a>' + website +
         '<small>' + escapeHtml(copy.source) + ': <a href="' + escapeHtml(h.source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.reference) + ' ↗</a></small></article>';
     }).join("") +
     '<p class="nearby-hotels-credit">' + escapeHtml(copy.disclaimer) + '</p>';
