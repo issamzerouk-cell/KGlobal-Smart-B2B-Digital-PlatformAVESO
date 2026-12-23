@@ -30,10 +30,10 @@ check('company information action', /data-company-info/.test(html), 'company car
    check('authentication element #' + id, html.includes('id="' + id + '"'), 'required authentication control #' + id + ' is missing');
  }
  const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
- check('email sign-in handler', /signInForm\?\.addEventListener\\(['"]submit['"]/.test(backend) && /supabase\.auth\.signInWithPassword/.test(backend), 'email sign-in form must submit through Supabase Auth');
- check('account registration handler', /signUpForm\?\.addEventListener\\(['"]submit['"]/.test(backend) && /supabase\.auth\.signUp/.test(backend), 'registration form must create a Supabase account');
+ check('email sign-in handler', backend.includes("signInForm?.addEventListener('submit'") && backend.includes('supabase.auth.signInWithPassword'), 'email sign-in form must submit through Supabase Auth');
+ check('account registration handler', backend.includes("signUpForm?.addEventListener('submit'") && backend.includes('supabase.auth.signUp'), 'registration form must create a Supabase account');
  check('password recovery handler', /forgotPasswordBtn.*addEventListener/.test(backend) && /resetPasswordForEmail/.test(backend), 'password recovery must request a secure Supabase email link');
- check('password update handler', /passwordResetForm.*addEventListener/.test(backend) && /updateUser\\(\\{ password \\}/.test(backend), 'password recovery must allow a verified session to set a new password');
+ check('password update handler', backend.includes("passwordResetForm')?.addEventListener('submit'") && backend.includes('supabase.auth.updateUser({ password })'), 'password recovery must allow a verified session to set a new password');
  check('session restoration', /supabase\.auth\.getSession/.test(backend) && /supabase\.auth\.onAuthStateChange/.test(backend), 'existing sessions must be restored and auth state changes observed');
  check('sign-out handler', /signOutBtn.*addEventListener/.test(backend) && /supabase\.auth\.signOut/.test(backend), 'sign-out control must call Supabase Auth');
  check('Pi verified-session bridge', /kaveso-pi-session/.test(backend) && /supabase\.auth\.setSession/.test(backend), 'Pi sessions must be activated only after server verification');
