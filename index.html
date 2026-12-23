@@ -1683,7 +1683,9 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
     if(selectedCompany){
      const company=companies.find(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase());
      const knownLocation=hotelCompanyLocations[selectedCompany]||hotelCompanyLocations[company?.[0]];
-     hotelLocationInput.value=knownLocation||(company?[company[0],company[2]].filter(Boolean).join(', '):selectedCompany);
+     const companyCityCountry=company?[company[4],company[2]].filter(Boolean).join(', '):'';
+     const companyFallback=company?[company[0],company[2]].filter(Boolean).join(', '):selectedCompany;
+     hotelLocationInput.value=knownLocation||companyCityCountry||companyFallback;
      hotelLocationInput.placeholder='Search hotels near '+selectedCompany+' or enter another city/address...';
     }else{
      hotelLocationInput.value='';
