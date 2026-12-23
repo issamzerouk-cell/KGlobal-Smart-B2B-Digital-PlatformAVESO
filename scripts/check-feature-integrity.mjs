@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { findCuratedHotels } from '../src/hotel-directory.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const hotels = readFileSync(new URL('../src/nearby-hotels.js', import.meta.url), 'utf8');
@@ -48,6 +49,9 @@ check('Dubai DIFC business hotel records', ['four-seasons-difc-dubai','waldorf-a
 check('Singapore CBD hotel records', ['raffles-singapore','mandarin-oriental-singapore'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'two official central Singapore hotel records must be available');
 check('global business-hub hotel matching', /cityTokens[\s\S]*?dubai[\s\S]*?singapore/.test(hotelDirectory), 'curated directory must return matching records for Dubai and Singapore queries');
 check('source provenance on global hotel records', /source:"https:\/\//.test(hotelDirectory) && /four-seasons-difc-dubai[\s\S]*?source:"https:\/\//.test(hotelDirectory), 'global hotel entries must retain source URLs');
+check('Dubai hotel lookup returns curated results', findCuratedHotels('Dubai, United Arab Emirates').length === 3, 'Dubai searches must return the three DIFC hotels in-app');
+check('Singapore hotel lookup returns curated results', findCuratedHotels('Singapore').length === 2, 'Singapore searches must return both central business district hotels in-app');
+check('Sétif hotel lookup remains intact', findCuratedHotels('Sétif, Algeria').length >= 10, 'global additions must not break the existing Sétif directory');
 check('curated hotels render on live lookup failure', /renderCuratedHotels\(panel, query\)/.test(hotels), 'the in-app results panel must show curated records when live providers fail');
 check('shopping mall directory module', /shopping-malls\.js/.test(hotels), 'nearby hotel search must load the mall directory');
 const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url), 'utf8');
