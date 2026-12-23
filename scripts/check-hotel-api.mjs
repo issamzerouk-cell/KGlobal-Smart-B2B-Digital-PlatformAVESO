@@ -100,6 +100,28 @@ try {
   assert.equal(JSON.parse(fallbackLookup.body).elements[0].tags.name, 'Fallback Hotel');
   assert.ok(providerCalls.some(url => url.includes('overpass.kumi.systems')));
 
+  // An empty but healthy mirror must not hide hotels found by another mirror.
+  const emptyMirrorCalls = [];
+  globalThis.fetch = async (url) => {
+    const endpoint = String(url);
+    emptyMirrorCalls.push(endpoint);
+    if (endpoint.includes('overpass-api.de')) {
+      return { ok: true, async json() { return { elements: [] }; } };
+    }
+    if (endpoint.includes('overpass.kumi.systems')) {
+      return { ok: true, async json() { return { elements: [{ type: 'node', id: 4, lat: 1, lon: 2, tags: { name: 'Second Mirror Hotel', tourism: 'hotel' } }] }; } };
+    }
+    if (endpoint.includes('overpass.nchc.org.tw')) {
+      return { ok: true, async json() { return { elements: [] }; } };
+    }
+    throw new Error('Unexpected provider URL: ' + endpoint);
+  };
+  const emptyMirrorLookup = responseRecorder();
+  await handler({ method: 'GET', query: { q: 'Test City', lat: '1', lon: '2' } }, emptyMirrorLookup);
+  assert.equal(emptyMirrorLookup.statusCode, 200);
+  assert.equal(JSON.parse(emptyMirrorLookup.body).elements[0].tags.name, 'Second Mirror Hotel');
+  assert.ok(emptyMirrorCalls.some(url => url.includes('overpass.nchc.org.tw')));
+
   // All geocoders failing must return a controlled error, not an unhandled exception.
   globalThis.fetch = async () => ({ ok: false, status: 503, async json() { return []; } });
   const unresolved = responseRecorder();
