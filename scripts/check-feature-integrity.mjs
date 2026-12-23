@@ -24,6 +24,21 @@ for (const id of ['directory', 'kind', 'countryFilter', 'search', 'directorySear
   check('directory element #' + id, html.includes('id="' + id + '"'), 'required element #' + id + ' is missing');
 }
 check('company information action', /data-company-info/.test(html), 'company cards must retain a company information link');
+
+ // Account and authentication UI: guard the actual forms and their handlers.
+ for (const id of ['authBackdrop','accountBtn','piLoginBtn','signInForm','signUpForm','passwordResetForm','signOutBtn','forgotPasswordBtn']) {
+   check('authentication element #' + id, html.includes('id="' + id + '"'), 'required authentication control #' + id + ' is missing');
+ }
+ const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
+ check('email sign-in handler', /signInForm\\?\.addEventListener\\(['"]submit['"]/.test(backend) && /supabase\.auth\.signInWithPassword/.test(backend), 'email sign-in form must submit through Supabase Auth');
+ check('account registration handler', /signUpForm\\?\.addEventListener\\(['"]submit['"]/.test(backend) && /supabase\.auth\.signUp/.test(backend), 'registration form must create a Supabase account');
+ check('password recovery handler', /forgotPasswordBtn.*addEventListener/.test(backend) && /resetPasswordForEmail/.test(backend), 'password recovery must request a secure Supabase email link');
+ check('password update handler', /passwordResetForm.*addEventListener/.test(backend) && /updateUser\\(\\{ password \\}/.test(backend), 'password recovery must allow a verified session to set a new password');
+ check('session restoration', /supabase\.auth\.getSession/.test(backend) && /supabase\.auth\.onAuthStateChange/.test(backend), 'existing sessions must be restored and auth state changes observed');
+ check('sign-out handler', /signOutBtn.*addEventListener/.test(backend) && /supabase\.auth\.signOut/.test(backend), 'sign-out control must call Supabase Auth');
+ check('Pi verified-session bridge', /kaveso-pi-session/.test(backend) && /supabase\.auth\.setSession/.test(backend), 'Pi sessions must be activated only after server verification');
+ check('public-only browser Supabase key', /Only public browser keys belong here/.test(backend) && !/SUPABASE_SERVICE_ROLE_KEY/.test(backend), 'service-role credentials must never be included in browser backend code');
+
 check('company location action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain company location links');
 check('alphabetical sector listing', /Press Search to display all companies in alphabetical order/.test(html) && /localeCompare\(b\[0\],undefined,\{sensitivity:'base'\}\)/.test(html), 'sector search must display alphabetically sorted company names');
 check('metal specialization', /Metals & Steel/.test(html) && /'Metals & Steel':\['metal'/.test(html), 'metal and steel companies must be discoverable by specialization');
