@@ -21,7 +21,7 @@ assert.ok(languageSelect, '[KAVESO feature guard] Language selector #languageSel
 const languageOptions = [...languageSelect[1].matchAll(/<option\b[^>]*value=["']([a-z]{2})["']/gi)].map(match => match[1]);
 check('11 language options', languageOptions.length === 11, 'expected 11, found ' + languageOptions.length);
 check('language change handler', /languageSelect\.addEventListener\(['"]change['"]/.test(html), 'native language selector must call the translation flow');
-check('language selector visible styles', /select#languageSelect\{[^}]*display:block!important/s.test(html), 'mobile/desktop selector visibility rule is missing');
+check('language selector visible styles', /select#languageSelect\{[^}]*display:block!important/s.test(baseStyles), 'mobile/desktop selector visibility rule is missing from the extracted base stylesheet');
 
 // Directory: preserve the main discovery surface and generated company cards.
 for (const id of ['directory', 'kind', 'countryFilter', 'search', 'directorySearchBtn', 'cards']) {
