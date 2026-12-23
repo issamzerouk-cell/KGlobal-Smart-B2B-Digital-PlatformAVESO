@@ -30,6 +30,22 @@ const curatedLabels = {
   ja:{title:"KAVESOグローバルビジネスディレクトリのホテル",website:"ウェブサイト",map:"地図",source:"出典",reference:"ディレクトリ参照",disclaimer:"掲載情報はホテル、運営会社、目的地の参照先にリンクしています。予約前に住所と空室状況を施設へご確認ください。",matches:"KAVESOディレクトリの検索結果",checking:"近隣の最新結果を確認しています。"}
 };
 
+
+const extraLabels = {
+  en:{mapsSearch:"Google Maps — search hotels",mapsNear:"Google Maps — hotels near this location",osm:"OpenStreetMap",mall:"Shopping mall",mallWebsite:"Mall website",directory:"" + extra("directory") + ""},
+  ar:{mapsSearch:"خرائط Google — البحث عن الفنادق",mapsNear:"خرائط Google — فنادق قرب هذا الموقع",osm:"OpenStreetMap",mall:"مركز تجاري",mallWebsite:"موقع المركز التجاري",directory:"فنادق دليل KAVESO"},
+  fr:{mapsSearch:"Google Maps — rechercher des hôtels",mapsNear:"Google Maps — hôtels près de cet endroit",osm:"OpenStreetMap",mall:"Centre commercial",mallWebsite:"Site du centre commercial",directory:"Hôtels du répertoire KAVESO"},
+  es:{mapsSearch:"Google Maps — buscar hoteles",mapsNear:"Google Maps — hoteles cerca de esta ubicación",osm:"OpenStreetMap",mall:"Centro comercial",mallWebsite:"Web del centro comercial",directory:"Hoteles del directorio KAVESO"},
+  de:{mapsSearch:"Google Maps — Hotels suchen",mapsNear:"Google Maps — Hotels in der Nähe",osm:"OpenStreetMap",mall:"Einkaufszentrum",mallWebsite:"Website des Einkaufszentrums",directory:"KAVESO-Verzeichniseinträge"},
+  pt:{mapsSearch:"Google Maps — pesquisar hotéis",mapsNear:"Google Maps — hotéis perto deste local",osm:"OpenStreetMap",mall:"Centro comercial",mallWebsite:"Site do centro comercial",directory:"Hotéis do diretório KAVESO"},
+  zh:{mapsSearch:"Google 地图 — 搜索酒店",mapsNear:"Google 地图 — 此位置附近的酒店",osm:"OpenStreetMap",mall:"购物中心",mallWebsite:"购物中心网站",directory:"KAVESO目录酒店"},
+  tr:{mapsSearch:"Google Maps — otel ara",mapsNear:"Google Maps — bu konuma yakın oteller",osm:"OpenStreetMap",mall:"Alışveriş merkezi",mallWebsite:"Alışveriş merkezi web sitesi",directory:"KAVESO rehber kayıtları"},
+  it:{mapsSearch:"Google Maps — cerca hotel",mapsNear:"Google Maps — hotel vicino a questa posizione",osm:"OpenStreetMap",mall:"Centro commerciale",mallWebsite:"Sito del centro commerciale",directory:"Hotel nell’elenco KAVESO"},
+  ru:{mapsSearch:"Google Maps — поиск отелей",mapsNear:"Google Maps — отели рядом с этим местом",osm:"OpenStreetMap",mall:"Торговый центр",mallWebsite:"Сайт торгового центра",directory:"Отели каталога KAVESO"},
+  ja:{mapsSearch:"Google マップ — ホテルを検索",mapsNear:"Google マップ — この場所の近くのホテル",osm:"OpenStreetMap",mall:"ショッピングモール",mallWebsite:"モールのウェブサイト",directory:"KAVESOディレクトリ掲載ホテル"}
+};
+const extra = key => (extraLabels[getLang()] || extraLabels.en)[key] || extraLabels.en[key];
+
 const getLang = () => {
   try { const lang=localStorage.getItem("kaveso-language")||"en"; return labels[lang]?lang:"en"; }
   catch { return "en"; }
@@ -128,13 +144,13 @@ window.addEventListener("click", async event => {
   // Always provide a working external destination immediately; the in-app directory lookup continues below.
   const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
   const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
-  panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — hotels near this location ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+  panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>" + extra("mapsNear") + " ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>" + extra("osm") + " ↗</a></p>";
   // Show curated city matches immediately; live OpenStreetMap results can replace them later.
   const curatedVisibleImmediately=renderCuratedHotels(panel, query);
   if(curatedVisibleImmediately){
     panel.insertAdjacentHTML("afterbegin","<p><strong>"+escapeHtml((curatedLabels[getLang()]||curatedLabels.en).matches)+"</strong> · "+escapeHtml((curatedLabels[getLang()]||curatedLabels.en).checking)+"</p>");
   }else{
-    panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — hotels near this location ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+    panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>" + extra("mapsNear") + " ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>" + extra("osm") + " ↗</a></p>";
   }
   // Keep the visitor on KAVESO so the in-page hotel names and distances remain visible.
   // External map links stay available as a manual fallback.
@@ -216,19 +232,19 @@ window.addEventListener("click", async event => {
       if (!renderCuratedHotels(panel, query)) {
         const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
         const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
-        panel.innerHTML="<p>"+t("none")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — search hotels ↗</a> <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p><p class='nearby-hotels-credit'>"+t("attribution")+"</p>";
+        panel.innerHTML="<p>"+t("none")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>" + extra("mapsSearch") + " ↗</a> <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>" + extra("osm") + " ↗</a></p><p class='nearby-hotels-credit'>"+t("attribution")+"</p>";
       }
     }
     else {
-      const mallNote=place.mall?'<p><strong>Shopping mall:</strong> '+escapeHtml(place.mall.name)+' · '+escapeHtml(place.mall.city)+', '+escapeHtml(place.mall.country)+' · <a href="'+escapeHtml(place.mall.website)+'" target="_blank" rel="noopener noreferrer">Mall website ↗</a></p>':'';
+      const mallNote=place.mall?'<p><strong>" + extra("mall") + ":</strong> '+escapeHtml(place.mall.name)+' · '+escapeHtml(place.mall.city)+', '+escapeHtml(place.mall.country)+' · <a href="'+escapeHtml(place.mall.website)+'" target="_blank" rel="noopener noreferrer">" + extra("mallWebsite") + " ↗</a></p>':'';
       panel.innerHTML=mallNote+"<p>"+t("approx")+"</p>"+hotels.map(h=>{
         const mapUrl="https://www.openstreetmap.org/?mlat="+h.lat+"&mlon="+h.lon+"#map=17/"+h.lat+"/"+h.lon;
-        const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\/\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">Website</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'');
+        const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\/\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">' + t("website") + '</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'');
         return '<article class="nearby-hotel"><strong>'+escapeHtml(h.name)+'</strong><small>'+h.distance.toFixed(1)+' km '+t("distance")+(h.address?' · '+escapeHtml(h.address):'')+'</small>'+links+'</article>';
       }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
       const curatedPanel=document.createElement("div");
       if(renderCuratedHotels(curatedPanel,query)){
-        panel.insertAdjacentHTML("beforeend",'<section class="nearby-curated-additions"><strong>KAVESO directory listings</strong>'+curatedPanel.innerHTML+'</section>');
+        panel.insertAdjacentHTML("beforeend",'<section class="nearby-curated-additions"><strong>" + extra("directory") + "</strong>'+curatedPanel.innerHTML+'</section>');
       }
     }
   } catch(error) {
@@ -237,7 +253,7 @@ window.addEventListener("click", async event => {
     const mapsUrl="https://www.google.com/maps/search/?api=1&query="+mapsQuery;
     const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
     if (!renderCuratedHotels(panel, query)) {
-      panel.innerHTML="<p>"+t("error")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;margin:4px 6px 4px 0;padding:10px 13px;border-radius:8px;background:#574bc9;color:#fff;text-decoration:none;font-weight:700'>Google Maps — hotels near this location ↗</a><a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+      panel.innerHTML="<p>"+t("error")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;margin:4px 6px 4px 0;padding:10px 13px;border-radius:8px;background:#574bc9;color:#fff;text-decoration:none;font-weight:700'>" + extra("mapsNear") + " ↗</a><a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>" + extra("osm") + " ↗</a></p>";
     }
   } finally { button.disabled=false; }
 }, true);
