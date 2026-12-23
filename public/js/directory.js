@@ -271,9 +271,7 @@
      const company=companies.find(c=>c[0].toLocaleLowerCase()===selectedCompany.toLocaleLowerCase());
      const knownLocation=hotelCompanyLocations[selectedCompany]||hotelCompanyLocations[company?.[0]];
      const companyFallback=company?[company[0],company[2]].filter(Boolean).join(', '):selectedCompany;
-     // Use the selected directory record's published location first; otherwise use a curated HQ hint.
-     const searchLocation=(company?.[4]||'').trim()||knownLocation||companyFallback;
-     hotelLocationInput.value=searchLocation;
+     hotelLocationInput.value=knownLocation||companyFallback;
      hotelLocationInput.placeholder='Search hotels near '+selectedCompany+' or enter another city/address...';
     }else{
      hotelLocationInput.value='';
