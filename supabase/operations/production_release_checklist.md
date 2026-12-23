@@ -7,11 +7,11 @@ Use this checklist only after the code branch has passed GitHub Actions. A succe
 1. Open the intended Supabase project.
 2. Run `check_release_readiness.sql` in the SQL Editor as a project administrator.
 3. Compare the returned tables, columns, and RLS flags with the application queries and existing migrations.
-4. For a new project, apply the SQL files in the dependency order documented in the repository README: base schema, company management, monetization plans, dual-currency/owner registry, revenue channels, company review, notifications, owner audit log, then public directory seed. Run each file separately and confirm success before continuing.
+4. For a new project, apply the SQL files in the dependency order documented in the repository README: base schema, company management, monetization plans, dual-currency/owner registry, revenue channels, company review, notifications, owner audit log, then Pi identity links and the public directory migration. Run each file separately and confirm success before continuing.
 5. For an existing project, do not replay migrations blindly. Check current objects and apply only missing compatible changes. The owner-link operation expects the owner registry to contain both `owner_user_id` and `email`.
 6. Apply `supabase/migrations/20261220_pi_identity_links.sql` after confirming the `auth.users` table is available. It creates the private Pi UID mapping and grants table access only to `service_role`.
 7. Apply `supabase/migrations/20261222_public_directory.sql` to create and seed the read-only public directory. Do not run the older `supabase/public-directory-seed.sql` as a second setup path without comparing the current schema.
-6. Verify RLS and policies for company ownership, company review, trade inquiries, promotion requests, notifications, subscriptions, and owner audit records.
+8. Verify RLS and policies for company ownership, company review, trade inquiries, promotion requests, notifications, subscriptions, and owner audit records.
 
 ## 2. Configure authentication and the application owner
 
