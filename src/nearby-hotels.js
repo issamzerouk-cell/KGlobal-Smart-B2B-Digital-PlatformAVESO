@@ -1,5 +1,6 @@
 // Optional nearby accommodation discovery for KAVESO company results.
 import { findShoppingMall } from './shopping-malls.js';
+import { findCuratedHotels } from './hotel-directory.js';
 // Uses OpenStreetMap Nominatim + Overpass; requests run only after the visitor clicks.
 const labels = {
   en:{searchHeading:"Search nearby hotels",searchHelp:"Enter a company, hotel area, city or address.",searchPlaceholder:"Company, city or address…",searchButton:"Search hotels",emptySearch:"Enter a company, city or address to search.",button:"Nearby hotels",approx:"Location is estimated from the company name and country; confirm the exact address before booking.",loading:"Finding nearby accommodation…",none:"No named hotels were found within 10 km.",error:"Nearby hotels are temporarily unavailable. Please try again.",distance:"away",map:"Map",attribution:"Hotel data © OpenStreetMap contributors",mapCompany:"Map & Directions",website:"Official website"},
@@ -30,6 +31,22 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character =>
     default: return character;
   }
 });
+const renderCuratedHotels = (panel, query) => {
+  const hotels = findCuratedHotels(query);
+  if (!hotels.length) return false;
+  panel.innerHTML = "<p><strong>Hotels listed in the KAVESO starter directory — Sétif</strong></p>" +
+    hotels.map(h => {
+      const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + ", " + h.address);
+      const website = h.website ? '<a href="' + escapeHtml(h.website) + '" target="_blank" rel="noopener noreferrer">Website ↗</a>' : "";
+      const phone = h.phone ? '<small>' + escapeHtml(h.phone) + '</small>' : "";
+      return '<article class="nearby-hotel"><strong>' + escapeHtml(h.name) + '</strong><small>' + escapeHtml(h.address) + '</small>' + phone +
+        '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">Map ↗</a>' + website +
+        '<small>Source: <a href="' + escapeHtml(h.source) + '" target="_blank" rel="noopener noreferrer">directory reference ↗</a></small></article>';
+    }).join("") +
+    '<p class="nearby-hotels-credit">Starter directory entries compiled from published university accommodation listings and hotel-owned contact pages. Confirm details with each hotel.</p>';
+  panel.hidden = false;
+  return true;
+};
 const kmBetween = (a,b,c,d) => {
   const rad=x=>x*Math.PI/180, R=6371, dLat=rad(c-a), dLon=rad(d-b);
   const q=Math.sin(dLat/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLon/2)**2;
@@ -163,10 +180,11 @@ window.addEventListener("click", async event => {
       return {name,lat,lon,distance:kmBetween(place.lat,place.lon,lat,lon),address,phone:tags.phone||tags["contact:phone"]||"",website:tags.website||tags["contact:website"]||"",type:tags.tourism};
     }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,15);
     if(!hotels.length){
-      // A successful map-data response can still contain no named hotels; never leave visitors at a dead end.
-      const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
-      const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
-      panel.innerHTML="<p>"+t("none")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — search hotels ↗</a> <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p><p class='nearby-hotels-credit'>"+t("attribution")+"</p>";
+      if (!renderCuratedHotels(panel, query)) {
+        const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
+        const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
+        panel.innerHTML="<p>"+t("none")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — search hotels ↗</a> <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p><p class='nearby-hotels-credit'>"+t("attribution")+"</p>";
+      }
     }
     else {
       const mallNote=place.mall?'<p><strong>Shopping mall:</strong> '+escapeHtml(place.mall.name)+' · '+escapeHtml(place.mall.city)+', '+escapeHtml(place.mall.country)+' · <a href="'+escapeHtml(place.mall.website)+'" target="_blank" rel="noopener noreferrer">Mall website ↗</a></p>':'';
@@ -181,7 +199,9 @@ window.addEventListener("click", async event => {
     const mapsQuery=encodeURIComponent("hotels near "+query);
     const mapsUrl="https://www.google.com/maps/search/?api=1&query="+mapsQuery;
     const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
-    panel.innerHTML="<p>"+t("error")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;margin:4px 6px 4px 0;padding:10px 13px;border-radius:8px;background:#574bc9;color:#fff;text-decoration:none;font-weight:700'>Google Maps — hotels near this location ↗</a><a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+    if (!renderCuratedHotels(panel, query)) {
+      panel.innerHTML="<p>"+t("error")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;margin:4px 6px 4px 0;padding:10px 13px;border-radius:8px;background:#574bc9;color:#fff;text-decoration:none;font-weight:700'>Google Maps — hotels near this location ↗</a><a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
+    }
   } finally { button.disabled=false; }
 }, true);
 // Enter in the hotel location field performs the same search as the visible button.
