@@ -44,16 +44,22 @@ check('empty hotel results fallback', hotels.includes('if(!hotels.length)') && h
 
 const hotelDirectory = readFileSync(new URL('../src/hotel-directory.js', import.meta.url), 'utf8');
 check('curated hotel directory module is connected', /findCuratedHotels/.test(hotels) && /hotel-directory\.js/.test(hotels), 'hotel lookup must load the curated fallback directory');
-check('Sétif starter hotel records', (hotelDirectory.match(/id:"[^"]+-setif"/g) || []).length >= 10, 'at least ten source-listed Sétif hotels must be available as fallback records');
+check('single Sétif hotel record', (hotelDirectory.match(/id:"[^"]+-setif"/g) || []).length === 1 && hotelDirectory.includes('park-mall-hotel-setif'), 'Park Mall must be the only Sétif record');
 check('Dubai DIFC business hotel records', ['four-seasons-difc-dubai','waldorf-astoria-difc-dubai','ritz-carlton-difc-dubai'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'three official DIFC hotel records must be available');
 check('Singapore CBD hotel records', ['raffles-singapore','mandarin-oriental-singapore'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'two official central Singapore hotel records must be available');
-check('London City business hotel records', ['clayton-city-of-london','clayton-london-wall','yotel-london-city','hyde-london-city','leonardo-royal-london-city'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'five source-backed London business hotel records must be available');
+check('London City business hotel records', ['yotel-london-city','leonardo-royal-london-city'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'two source-backed London business hotel records must be available');
 check('global business-hub hotel matching', /cityTokens[\s\S]*?dubai[\s\S]*?singapore/.test(hotelDirectory), 'curated directory must return matching records for Dubai and Singapore queries');
 check('source provenance on global hotel records', /source:"https:\/\//.test(hotelDirectory) && /four-seasons-difc-dubai[\s\S]*?source:"https:\/\//.test(hotelDirectory), 'global hotel entries must retain source URLs');
 check('Dubai hotel lookup returns curated results', findCuratedHotels('Dubai, United Arab Emirates').length === 3, 'Dubai searches must return the three DIFC hotels in-app');
 check('Singapore hotel lookup returns curated results', findCuratedHotels('Singapore').length === 2, 'Singapore searches must return both central business district hotels in-app');
-check('London hotel lookup returns curated results', findCuratedHotels('London, United Kingdom').length === 5, 'London searches must return five City business hotels in-app');
-check('Sétif hotel lookup remains intact', findCuratedHotels('Sétif, Algeria').length >= 10, 'global additions must not break the existing Sétif directory');
+check('London hotel lookup returns curated results', findCuratedHotels('London, United Kingdom').length === 2, 'London searches must return two City business hotels in-app');
+check('Sétif hotel lookup remains intact', findCuratedHotels('Sétif, Algeria').length === 1, 'Sétif must contain only Park Mall Hotel');
+check('single El Eulma hotel record', (hotelDirectory.match(/id:"[^"]+-el-eulma"/g) || []).length === 1 && hotelDirectory.includes('almanara-hotel-el-eulma'), 'exactly one El Eulma hotel must be listed');
+check('China hotel records', ['andaz-xintiandi-shanghai','alila-shanghai','hyatt-on-the-bund-shanghai','grand-hyatt-shanghai','park-hyatt-beijing','grand-hyatt-beijing'].every(id => hotelDirectory.includes('id:"' + id + '"')), 'Shanghai and Beijing hotels must be listed');
+check('United States hotel records', hotelDirectory.includes('hyatt-grand-central-new-york'), 'New York business hotel must be listed');
+check('Europe and Japan hotel records', hotelDirectory.includes('hyatt-regency-paris-etoile') && hotelDirectory.includes('hyatt-regency-tokyo'), 'Paris and Tokyo records must be listed');
+check('China city lookups', findCuratedHotels('Shanghai, China').length === 4 && findCuratedHotels('Beijing, China').length === 2, 'China city searches must return matching curated hotels');
+check('New York, Paris and Tokyo lookups', findCuratedHotels('New York, USA').length === 1 && findCuratedHotels('Paris, France').length === 1 && findCuratedHotels('Tokyo, Japan').length === 1, 'US, Europe and Japan city searches must return matching records');
 check('curated hotels render on live lookup failure', /renderCuratedHotels\(panel, query\)/.test(hotels), 'the in-app results panel must show curated records when live providers fail');
 check('shopping mall directory module', /shopping-malls\.js/.test(hotels), 'nearby hotel search must load the mall directory');
 const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url), 'utf8');
