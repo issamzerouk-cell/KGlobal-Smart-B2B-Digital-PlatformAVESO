@@ -32,7 +32,7 @@ const curatedLabels = {
 
 
 const extraLabels = {
-  en:{mapsSearch:"Google Maps — search hotels",mapsNear:"Google Maps — hotels near this location",osm:"OpenStreetMap",mall:"Shopping mall",mallWebsite:"Mall website",directory:"" + extra("directory") + ""},
+  en:{mapsSearch:"Google Maps — search hotels",mapsNear:"Google Maps — hotels near this location",osm:"OpenStreetMap",mall:"Shopping mall",mallWebsite:"Mall website",directory:"KAVESO directory listings"},
   ar:{mapsSearch:"خرائط Google — البحث عن الفنادق",mapsNear:"خرائط Google — فنادق قرب هذا الموقع",osm:"OpenStreetMap",mall:"مركز تجاري",mallWebsite:"موقع المركز التجاري",directory:"فنادق دليل KAVESO"},
   fr:{mapsSearch:"Google Maps — rechercher des hôtels",mapsNear:"Google Maps — hôtels près de cet endroit",osm:"OpenStreetMap",mall:"Centre commercial",mallWebsite:"Site du centre commercial",directory:"Hôtels du répertoire KAVESO"},
   es:{mapsSearch:"Google Maps — buscar hoteles",mapsNear:"Google Maps — hoteles cerca de esta ubicación",osm:"OpenStreetMap",mall:"Centro comercial",mallWebsite:"Web del centro comercial",directory:"Hoteles del directorio KAVESO"},
@@ -236,7 +236,7 @@ window.addEventListener("click", async event => {
       }
     }
     else {
-      const mallNote=place.mall?'<p><strong>" + extra("mall") + ":</strong> '+escapeHtml(place.mall.name)+' · '+escapeHtml(place.mall.city)+', '+escapeHtml(place.mall.country)+' · <a href="'+escapeHtml(place.mall.website)+'" target="_blank" rel="noopener noreferrer">" + extra("mallWebsite") + " ↗</a></p>':'';
+      const mallNote=place.mall?'<p><strong>'+escapeHtml(extra("mall"))+':</strong> '+escapeHtml(place.mall.name)+' · '+escapeHtml(place.mall.city)+', '+escapeHtml(place.mall.country)+' · <a href="'+escapeHtml(place.mall.website)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(extra("mallWebsite"))+' ↗</a></p>':'';
       panel.innerHTML=mallNote+"<p>"+t("approx")+"</p>"+hotels.map(h=>{
         const mapUrl="https://www.openstreetmap.org/?mlat="+h.lat+"&mlon="+h.lon+"#map=17/"+h.lat+"/"+h.lon;
         const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\/\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">' + t("website") + '</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'');
@@ -244,7 +244,7 @@ window.addEventListener("click", async event => {
       }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
       const curatedPanel=document.createElement("div");
       if(renderCuratedHotels(curatedPanel,query)){
-        panel.insertAdjacentHTML("beforeend",'<section class="nearby-curated-additions"><strong>" + extra("directory") + "</strong>'+curatedPanel.innerHTML+'</section>');
+        panel.insertAdjacentHTML("beforeend",'<section class="nearby-curated-additions"><strong>'+escapeHtml(extra("directory"))+'</strong>'+curatedPanel.innerHTML+'</section>');
       }
     }
   } catch(error) {
