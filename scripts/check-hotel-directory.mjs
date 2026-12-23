@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { curatedHotels, findCuratedHotels } from '../src/hotel-directory.js';
+
+assert.ok(curatedHotels.length >= 24, 'The curated hotel catalogue must retain its current minimum coverage.');
+
+const ids = curatedHotels.map(hotel => hotel.id);
+assert.equal(new Set(ids).size, ids.length, 'Hotel IDs must be unique.');
+
+for (const hotel of curatedHotels) {
+  assert.ok(hotel.name && hotel.city && hotel.country && hotel.address, 'Every hotel needs a name, city, country and address: ' + hotel.id);
+  assert.ok(/^https:\/\//i.test(hotel.website), 'Every hotel needs an HTTPS website: ' + hotel.id);
+  assert.ok(/^https:\/\//i.test(hotel.source), 'Every hotel needs an HTTPS provenance link: ' + hotel.id);
+}
+
+for (const city of ['Dubai','Singapore','London','Shanghai','Beijing','New York','Paris','Tokyo','Seattle','Hong Kong','Mumbai','Seoul','Zurich','Boston','Sétif','El Eulma']) {
+  assert.ok(findCuratedHotels(city).length > 0, 'Expected hotel lookup for ' + city);
+}
+
+assert.equal(findCuratedHotels('Sétif').length, 1, 'Sétif must retain exactly one curated hotel.');
+assert.equal(findCuratedHotels('El Eulma').length, 1, 'El Eulma must retain exactly one curated hotel.');
+
+console.log('KAVESO curated hotel directory integrity checks passed (' + curatedHotels.length + ' records).');
