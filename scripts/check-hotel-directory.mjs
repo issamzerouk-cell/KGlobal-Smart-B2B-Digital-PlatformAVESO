@@ -16,6 +16,8 @@ for (const city of ['Dubai','Singapore','London','Shanghai','Beijing','New York'
   assert.ok(findCuratedHotels(city).length > 0, 'Expected hotel lookup for ' + city);
 }
 
+assert.equal(findCuratedHotels('Sydney').length, 3, 'Sydney must expose all three source-referenced business-hub hotels.');
+assert.equal(findCuratedHotels('Tokyo').length, 2, 'Tokyo must expose both source-referenced business-hub hotels.');
 assert.equal(findCuratedHotels('Sétif').length, 1, 'Sétif must retain exactly one curated hotel.');
 assert.equal(findCuratedHotels('El Eulma').length, 1, 'El Eulma must retain exactly one curated hotel.');
 
