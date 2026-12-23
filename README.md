@@ -30,6 +30,8 @@ The browser client reads only these public environment variables:
 
 Never expose a Supabase `service_role` key in frontend code or any `VITE_*` variable.
 
+Pi sign-in also requires these server-only Vercel Production environment variables: `SUPABASE_URL` (or `VITE_SUPABASE_URL`), `SUPABASE_ANON_KEY` (or `VITE_SUPABASE_ANON_KEY`), `SUPABASE_SERVICE_ROLE_KEY`, and `KAVESO_PI_AUTH_SECRET` (at least 32 characters). The service-role key and Pi auth secret must never use a `VITE_` prefix or be exposed to browser code.
+
 The base schema is in `supabase/schema.sql`. For a new Supabase project, review and apply the SQL files in this dependency order, one at a time, verifying each succeeds before proceeding:
 
 1. `supabase/schema.sql` — profiles, companies, products and trade inquiries.
@@ -40,7 +42,8 @@ The base schema is in `supabase/schema.sql`. For a new Supabase project, review 
 6. `supabase/migrations/20261219_company_review_admin.sql` — owner-only verification; requires the owner registry from step 4.
 7. `supabase/migrations/20261219_kaveso_notifications.sql` — notification triggers; requires promotion requests and the owner registry.
 8. `supabase/migrations/20261219_owner_audit_log.sql` — owner audit trail; requires the owner-check function from step 6.
-9. `supabase/public-directory-seed.sql` — public reference listings (not verified KAVESO members).
+9. `supabase/migrations/20261220_pi_identity_links.sql` — private Pi UID-to-Supabase-user mapping; required for Pi sign-in and grants access only to `service_role`.
+10. `supabase/migrations/20261222_public_directory.sql` — public read-only company directory schema and starter listings. This migration includes the public-directory seed; do not also run `supabase/public-directory-seed.sql` unless you have checked the existing schema first.
 
 For an existing project, do not replay this sequence blindly. Compare its actual tables, columns, constraints, triggers and RLS policies first; apply only missing compatible changes. The owner registry must contain the authenticated application owner's user ID before owner-only dashboard actions can work. After the intended owner has registered, use `supabase/operations/link_kaveso_owner.sql`: replace its placeholder email, run it once in the Supabase SQL Editor as project administrator, and verify the returned owner row. The script intentionally fails if the account is not registered or the singleton registry row is missing. Do not assign owner access to an unverified account.
 
