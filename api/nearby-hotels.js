@@ -63,7 +63,7 @@ export default async function handler(req, res) {
     ];
     // Query the public Overpass mirrors concurrently. Sequential retries could
     // exceed the browser timeout and make a working hotel search look empty.
-    const results = await Promise.any(endpoints.map(async endpoint => {
+    const mirrorResults = await Promise.allSettled(endpoints.map(async endpoint => {
       let response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": USER_AGENT, "Accept": "application/json" },
@@ -81,9 +81,11 @@ export default async function handler(req, res) {
       if (!Array.isArray(payload.elements)) throw new Error("Invalid Overpass response");
       return payload.elements;
     }));
-    const elements = results;
-
-    if (!elements) throw lastError || new Error("Hotel data is temporarily unavailable.");
+    // Prefer a mirror that actually found accommodation. A fast but empty mirror
+    // must not hide results available from another healthy mirror.
+    const successful = mirrorResults.filter(result => result.status === "fulfilled");
+    if (!successful.length) throw new Error("All hotel data providers are temporarily unavailable.");
+    const elements = successful.find(result => result.value.length > 0)?.value || [];
     return json(res, 200, { place: { lat, lon, display }, elements, source: "OpenStreetMap" });
   } catch (error) {
     return json(res, 502, { error: "Nearby hotel data is temporarily unavailable.", detail: String(error?.message || error).slice(0, 180) });
