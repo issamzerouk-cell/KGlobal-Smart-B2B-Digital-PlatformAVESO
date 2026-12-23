@@ -27,7 +27,11 @@ export default async function handler(req, res) {
     return json(res, 503, { error: 'Pi sign-in is not configured. Check the server environment variables in Vercel.' });
   }
   try {
-    const piResponse = await fetch(PI_ME_URL, { method: 'GET', headers: { Authorization: 'Bearer ' + accessToken, Accept: 'application/json' } });
+    const piResponse = await fetch(PI_ME_URL, {
+      method: 'GET',
+      headers: { Authorization: 'Bearer ' + accessToken, Accept: 'application/json' },
+      signal: AbortSignal.timeout(12000)
+    });
     if (piResponse.status === 401) return json(res, 401, { error: 'Pi could not verify this access token. Please sign in again.' });
     if (!piResponse.ok) return json(res, 502, { error: 'Pi identity verification is temporarily unavailable.' });
     const identity = await piResponse.json();
