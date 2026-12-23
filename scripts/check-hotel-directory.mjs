@@ -20,6 +20,13 @@ for (const city of ['Dubai','Singapore','London','Shanghai','Shenzhen','Guangzho
 assert.equal(findCuratedHotels('Singapore').length, 4, 'Singapore must expose four source-referenced central business-district hotels.');
 assert.equal(findCuratedHotels('London').length, 3, 'London must expose three source-referenced City and Canary Wharf business-district hotels.');
 assert.equal(findCuratedHotels('Frankfurt').length, 2, 'Frankfurt must expose two source-referenced business-district hotels.');
+assert.equal(findCuratedHotels('DIFC, Dubai').length, 3, 'DIFC searches must resolve Dubai business-district hotels.');
+assert.equal(findCuratedHotels('Canary Wharf').length, 3, 'Canary Wharf searches must resolve London business-district hotels.');
+assert.equal(findCuratedHotels('Marina Bay').length, 4, 'Marina Bay searches must resolve Singapore business-district hotels.');
+assert.equal(findCuratedHotels('Lujiazui').length, 4, 'Lujiazui searches must resolve Shanghai financial-district hotels.');
+assert.equal(findCuratedHotels('Futian').length, 2, 'Futian searches must resolve Shenzhen business-district hotels.');
+assert.equal(findCuratedHotels('Tianhe').length, 2, 'Tianhe searches must resolve Guangzhou business-district hotels.');
+assert.equal(findCuratedHotels('KAFD').length, 1, 'KAFD searches must resolve Riyadh financial-district hotels.');
 
 assert.equal(findCuratedHotels('Shenzhen').length, 2, 'Shenzhen must expose both source-referenced Futian and Nanshan business-district hotels.');
 assert.equal(findCuratedHotels('Guangzhou').length, 2, 'Guangzhou must expose two source-referenced Tianhe / Zhujiang New Town business-district hotels.');
