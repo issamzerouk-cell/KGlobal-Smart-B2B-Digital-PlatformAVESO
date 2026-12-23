@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { curatedHotels, findCuratedHotels } from '../src/hotel-directory.js';
 
-assert.ok(curatedHotels.length >= 24, 'The curated hotel catalogue must retain its current minimum coverage.');
+assert.equal(curatedHotels.length, 28, 'The curated hotel catalogue must contain exactly 28 reviewed records until the next verified expansion.');
 
 const ids = curatedHotels.map(hotel => hotel.id);
 assert.equal(new Set(ids).size, ids.length, 'Hotel IDs must be unique.');
