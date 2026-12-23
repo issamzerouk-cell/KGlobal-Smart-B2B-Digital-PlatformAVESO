@@ -17,11 +17,26 @@ export const curatedHotels = [
   {id:"bayazid-setif",name:"Hôtel Bayazid",city:"Sétif",country:"Algeria",address:"Lot 94, Sections 9, 10 et 13, Sétif 19000, Algeria",phone:"+213 44 75 25 02",website:"https://hotelbayazid.com/",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"},
   {id:"ferdi-setif",name:"Hôtel Ferdi",city:"Sétif",country:"Algeria",address:"115 Rue Kamli Hocine, Bab Biskra, 19000 Sétif, Algeria",phone:"+213 36 84 53 77",website:"",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"},
   {id:"el-mokhtar-setif",name:"Hôtel El Mokhtar",city:"Sétif",country:"Algeria",address:"39 Avenue du 08 Mai 1945, 19000 Sétif, Algeria",phone:"+213 36 45 30 21",website:"",source:"https://events.univ-setif.dz/event/16/page/117-hotel-accommodation"}
+
+  // Dubai DIFC — official hotel contact/location pages
+  {id:"four-seasons-difc-dubai",name:"Four Seasons Hotel Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Gate Village, Building 9, DIFC, Dubai, United Arab Emirates",phone:"+971 4 506 0000",website:"https://www.fourseasons.com/dubaidifc/",source:"https://www.fourseasons.com/dubaidifc/contact-us/"},
+  {id:"waldorf-astoria-difc-dubai",name:"Waldorf Astoria Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Burj Daman, Al Mustaqbal Street, DIFC, PO Box 507251, Dubai, United Arab Emirates",phone:"+971 4 515 9999",website:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financ",source:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financ"},
+  {id:"ritz-carlton-difc-dubai",name:"The Ritz-Carlton, Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"DIFC, off Sheikh Zayed Road, PO Box 482032, Dubai, United Arab Emirates",phone:"+971 4 372 2222",website:"https://www.ritzcarlton.com/en/hotels/dxbif-the-ritz-carlton-dubai-international-financial-centre/overview/",source:"https://www.ritzcarlton.com/en/hotels/dxbif-the-ritz-carlton-dubai-international-financial-centre/overview/"},
+  // Singapore central business district / Marina Bay
+  {id:"raffles-singapore",name:"Raffles Singapore",city:"Singapore",country:"Singapore",address:"1 Beach Road, Singapore 189673",phone:"+65 6337 1886",website:"https://www.raffles.com/singapore/",source:"https://www.raffles.com/singapore/FAQs/"},
+  {id:"mandarin-oriental-singapore",name:"Mandarin Oriental, Singapore",city:"Singapore",country:"Singapore",address:"5 Raffles Avenue, Singapore 039797",phone:"+65 6338 0066",website:"https://www.mandarinoriental.com/en/singapore/marina-bay",source:"https://cms.mandarinoriental.com/en/singapore/marina-bay/contact-us"}
 ];
 
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 export function findCuratedHotels(query) {
   const q = normalize(query);
-  if (!q || !/(setif|sétif|سطيف)/i.test(q)) return [];
-  return curatedHotels;
+  if (!q) return [];
+  const cityTokens = {
+    setif: ["setif", "سطيف"],
+    dubai: ["dubai", "uae", "united arab emirates", "دبي"],
+    singapore: ["singapore", "سنغافورة"]
+  };
+  const city = Object.keys(cityTokens).find(key => cityTokens[key].some(token => q.includes(normalize(token))));
+  if (!city) return [];
+  return curatedHotels.filter(hotel => normalize(hotel.city) === city);
 }
