@@ -41,6 +41,10 @@ check('nearby hotel lookup', /overpass-api\.de/.test(hotels) && /tourism/.test(h
 check('hotel map links', /openstreetmap\.org\/\?mlat=/.test(hotels), 'hotel results must include map links');
 check('empty hotel results fallback', hotels.includes('if(!hotels.length)') && hotels.includes('google.com/maps/search'), 'a valid but empty map response must still offer an external hotel search');
 
+const hotelDirectory = readFileSync(new URL('../src/hotel-directory.js', import.meta.url), 'utf8');
+check('curated hotel directory module is connected', /findCuratedHotels/.test(hotels) && /hotel-directory\.js/.test(hotels), 'hotel lookup must load the curated fallback directory');
+check('Sétif starter hotel records', (hotelDirectory.match(/id:"[^"]+-setif"/g) || []).length >= 10, 'at least ten source-listed Sétif hotels must be available as fallback records');
+check('curated hotels render on live lookup failure', /renderCuratedHotels\(panel, query\)/.test(hotels), 'the in-app results panel must show curated records when live providers fail');
 check('shopping mall directory module', /shopping-malls\.js/.test(hotels), 'nearby hotel search must load the mall directory');
 const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url), 'utf8');
 check('Park Mall Sétif seed', /park-mall-setif/.test(malls), 'the verified Park Mall Sétif record must be present');
