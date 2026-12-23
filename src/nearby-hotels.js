@@ -202,7 +202,7 @@ window.addEventListener("click", async event => {
       }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
       const curatedPanel=document.createElement("div");
       if(renderCuratedHotels(curatedPanel,query)){
-        panel.insertAdjacentHTML("beforeend",'<section class="nearby-curated-additions"><strong>KAVESO verified directory listings</strong>'+curatedPanel.innerHTML+'</section>');
+        panel.insertAdjacentHTML("beforeend",'<section class="nearby-curated-additions"><strong>KAVESO directory listings</strong>'+curatedPanel.innerHTML+'</section>');
       }
     }
   } catch(error) {
