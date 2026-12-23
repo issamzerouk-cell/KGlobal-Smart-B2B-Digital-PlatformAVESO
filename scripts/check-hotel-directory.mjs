@@ -12,11 +12,11 @@ for (const hotel of curatedHotels) {
   assert.ok(/^https:\/\//i.test(hotel.source), 'Every hotel needs an HTTPS provenance link: ' + hotel.id);
 }
 
-for (const city of ['Dubai','Singapore','London','Shanghai','Beijing','New York','Paris','Tokyo','Seattle','Hong Kong','Mumbai','Seoul','Zurich','Boston','Sétif','El Eulma']) {
+for (const city of ['Dubai','Singapore','London','Shanghai','Beijing','New York','Paris','Tokyo','Seattle','Hong Kong','Mumbai','Seoul','Zurich','Boston','Frankfurt','Riyadh','Doha','Toronto','Sétif','El Eulma']) {
   assert.ok(findCuratedHotels(city).length > 0, 'Expected hotel lookup for ' + city);
 }
 
 assert.equal(findCuratedHotels('Sétif').length, 1, 'Sétif must retain exactly one curated hotel.');
 assert.equal(findCuratedHotels('El Eulma').length, 1, 'El Eulma must retain exactly one curated hotel.');
 
-console.log('KAVESO curated hotel directory integrity checks passed (' + curatedHotels.length + ' records).');
+console.log('KAVESO curated hotel directory integrity checks passed (' + curatedHotels.length + ' records across 20 city lookups).');
