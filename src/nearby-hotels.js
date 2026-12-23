@@ -15,6 +15,21 @@ const labels = {
   ru:{searchHeading:"Найти отели поблизости",searchHelp:"Введите компанию, район, город или адрес.",searchPlaceholder:"Компания, город или адрес…",searchButton:"Найти отели",emptySearch:"Введите компанию, город или адрес.",button:"Отели поблизости",approx:"Местоположение определено приблизительно по названию компании и стране; уточните адрес перед бронированием.",loading:"Поиск ближайшего жилья…",none:"В радиусе 10 км не найдено отелей с названием.",error:"Сервис временно недоступен. Попробуйте ещё раз.",distance:"от",map:"Карта",attribution:"Данные © участники OpenStreetMap",mapCompany:"Карта и маршрут",website:"Официальный сайт"},
   ja:{searchHeading:"近くのホテルを検索",searchHelp:"会社名、地域、都市、住所を入力してください。",searchPlaceholder:"会社名、都市、住所…",searchButton:"ホテルを検索",emptySearch:"検索する会社名、都市、住所を入力してください。",button:"近くのホテル",approx:"会社名と国から推定した位置です。予約前に正確な住所を確認してください。",loading:"近くの宿泊施設を検索中…",none:"10 km以内に名称のあるホテルは見つかりませんでした。",error:"サービスは一時的に利用できません。もう一度お試しください。",distance:"離れています",map:"地図",attribution:"ホテルデータ © OpenStreetMap 貢献者",mapCompany:"地図とルート",website:"公式サイト"}
 };
+
+const curatedLabels = {
+  en:{title:"Hotels in the KAVESO global business directory",website:"Website",map:"Map",source:"Source",reference:"directory reference",disclaimer:"Directory entries link to hotel, operator or destination references. Confirm the current address and availability with the property before booking.",matches:"KAVESO directory matches",checking:"Live nearby results are being checked."},
+  ar:{title:"فنادق دليل الأعمال العالمي KAVESO",website:"الموقع الإلكتروني",map:"الخريطة",source:"المصدر",reference:"مرجع الدليل",disclaimer:"ترتبط السجلات بمراجع الفنادق أو المشغلين أو الوجهات. يرجى تأكيد العنوان والتوافر مع الفندق قبل الحجز.",matches:"نتائج دليل KAVESO",checking:"يجري التحقق من النتائج القريبة المباشرة."},
+  fr:{title:"Hôtels de l’annuaire commercial mondial KAVESO",website:"Site web",map:"Carte",source:"Source",reference:"référence de l’annuaire",disclaimer:"Les fiches renvoient vers des références d’hôtels, d’exploitants ou de destinations. Confirmez l’adresse et la disponibilité auprès de l’établissement avant de réserver.",matches:"Résultats de l’annuaire KAVESO",checking:"Vérification des résultats à proximité en direct."},
+  es:{title:"Hoteles del directorio empresarial global de KAVESO",website:"Sitio web",map:"Mapa",source:"Fuente",reference:"referencia del directorio",disclaimer:"Las fichas enlazan a referencias de hoteles, operadores o destinos. Confirma la dirección y disponibilidad con el establecimiento antes de reservar.",matches:"Resultados del directorio KAVESO",checking:"Comprobando resultados cercanos en directo."},
+  de:{title:"Hotels im globalen Unternehmensverzeichnis von KAVESO",website:"Website",map:"Karte",source:"Quelle",reference:"Verzeichniseintrag",disclaimer:"Die Einträge verweisen auf Hotel-, Betreiber- oder Destinationsquellen. Bitte bestätigen Sie Adresse und Verfügbarkeit vor der Buchung direkt beim Hotel.",matches:"Treffer im KAVESO-Verzeichnis",checking:"Live-Ergebnisse in der Nähe werden geprüft."},
+  pt:{title:"Hotéis do diretório empresarial global KAVESO",website:"Site",map:"Mapa",source:"Fonte",reference:"referência do diretório",disclaimer:"Os registos ligam a referências de hotéis, operadores ou destinos. Confirme a morada e a disponibilidade com o estabelecimento antes de reservar.",matches:"Resultados do diretório KAVESO",checking:"A verificar resultados próximos em tempo real."},
+  zh:{title:"KAVESO全球商业目录酒店",website:"网站",map:"地图",source:"来源",reference:"目录参考",disclaimer:"目录条目链接至酒店、运营商或目的地参考资料。预订前请向酒店确认地址和房态。",matches:"KAVESO目录匹配结果",checking:"正在核查实时附近结果。"},
+  tr:{title:"KAVESO küresel iş rehberindeki oteller",website:"Web sitesi",map:"Harita",source:"Kaynak",reference:"rehber referansı",disclaimer:"Kayıtlar otel, işletmeci veya destinasyon kaynaklarına bağlantı verir. Rezervasyondan önce adresi ve müsaitliği tesisle doğrulayın.",matches:"KAVESO rehber sonuçları",checking:"Canlı yakındaki sonuçlar kontrol ediliyor."},
+  it:{title:"Hotel nell’elenco commerciale globale KAVESO",website:"Sito web",map:"Mappa",source:"Fonte",reference:"riferimento dell’elenco",disclaimer:"Le schede rimandano a riferimenti di hotel, gestori o destinazioni. Prima di prenotare, conferma indirizzo e disponibilità con la struttura.",matches:"Risultati dell’elenco KAVESO",checking:"Verifica dei risultati nelle vicinanze in corso."},
+  ru:{title:"Отели в глобальном деловом каталоге KAVESO",website:"Веб-сайт",map:"Карта",source:"Источник",reference:"ссылка на каталог",disclaimer:"Записи содержат ссылки на отели, операторов или направления. Перед бронированием уточните адрес и наличие мест непосредственно в отеле.",matches:"Результаты каталога KAVESO",checking:"Проверяются актуальные результаты поблизости."},
+  ja:{title:"KAVESOグローバルビジネスディレクトリのホテル",website:"ウェブサイト",map:"地図",source:"出典",reference:"ディレクトリ参照",disclaimer:"掲載情報はホテル、運営会社、目的地の参照先にリンクしています。予約前に住所と空室状況を施設へご確認ください。",matches:"KAVESOディレクトリの検索結果",checking:"近隣の最新結果を確認しています。"}
+};
+
 const getLang = () => {
   try { const lang=localStorage.getItem("kaveso-language")||"en"; return labels[lang]?lang:"en"; }
   catch { return "en"; }
@@ -34,16 +49,17 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character =>
 const renderCuratedHotels = (panel, query) => {
   const hotels = findCuratedHotels(query);
   if (!hotels.length) return false;
-  panel.innerHTML = "<p><strong>Hotels in the KAVESO global business directory</strong></p>" +
+  const copy = curatedLabels[getLang()] || curatedLabels.en;
+  panel.innerHTML = "<p><strong>" + escapeHtml(copy.title) + "</strong></p>" +
     hotels.map(h => {
       const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + ", " + h.address);
       const website = h.website ? '<a href="' + escapeHtml(h.website) + '" target="_blank" rel="noopener noreferrer">Website ↗</a>' : "";
       const phone = h.phone ? '<small>' + escapeHtml(h.phone) + '</small>' : "";
       return '<article class="nearby-hotel"><strong>' + escapeHtml(h.name) + '</strong><small>' + escapeHtml(h.address) + '</small>' + phone +
         '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">Map ↗</a>' + website +
-        '<small>Source: <a href="' + escapeHtml(h.source) + '" target="_blank" rel="noopener noreferrer">directory reference ↗</a></small></article>';
+        '<small>' + escapeHtml(copy.source) + ': <a href="' + escapeHtml(h.source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.reference) + ' ↗</a></small></article>';
     }).join("") +
-    '<p class="nearby-hotels-credit">Directory entries link to hotel, operator or destination references. Confirm the current address and availability with the property before booking.</p>';
+    '<p class="nearby-hotels-credit">' + escapeHtml(copy.disclaimer) + '</p>';
   panel.hidden = false;
   return true;
 };
@@ -106,7 +122,7 @@ window.addEventListener("click", async event => {
   // Show curated city matches immediately; live OpenStreetMap results can replace them later.
   const curatedVisibleImmediately=renderCuratedHotels(panel, query);
   if(curatedVisibleImmediately){
-    panel.insertAdjacentHTML("afterbegin","<p><strong>KAVESO directory matches</strong> · Live nearby results are being checked.</p>");
+    panel.insertAdjacentHTML("afterbegin","<p><strong>"+escapeHtml((curatedLabels[getLang()]||curatedLabels.en).matches)+"</strong> · "+escapeHtml((curatedLabels[getLang()]||curatedLabels.en).checking)+"</p>");
   }else{
     panel.innerHTML="<p>"+t("loading")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer'>Google Maps — hotels near this location ↗</a> · <a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
   }
