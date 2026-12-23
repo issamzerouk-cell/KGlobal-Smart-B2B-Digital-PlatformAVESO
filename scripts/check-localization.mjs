@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const htmlDocument = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const languageScript = readFileSync(new URL('../public/js/language.js', import.meta.url), 'utf8');
+const html = htmlDocument + '\n' + languageScript;
 const workflow = readFileSync(new URL('../.github/workflows/build.yml', import.meta.url), 'utf8');
 const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 for (const [name, version] of Object.entries({ '@vitejs/plugin-react': '6.3.1', 'vite': '8.4.4', 'react': '19.3.1', 'react-dom': '19.3.1', 'lucide-react': '1.94.0', '@supabase/supabase-js': '2.120.1' })) {
