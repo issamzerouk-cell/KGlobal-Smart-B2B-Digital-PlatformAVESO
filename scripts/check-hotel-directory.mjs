@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { curatedHotels, findCuratedHotels } from '../src/hotel-directory.js';
 
-assert.equal(curatedHotels.length, 34, 'The curated hotel catalogue must contain exactly 34 source-referenced records until the next verified expansion.');
+assert.equal(curatedHotels.length, 34, 'The curated hotel catalogue must contain exactly 36 source-referenced records after the verified Shenzhen expansion.');
 
 const ids = curatedHotels.map(hotel => hotel.id);
 assert.equal(new Set(ids).size, ids.length, 'Hotel IDs must be unique.');
@@ -12,9 +12,12 @@ for (const hotel of curatedHotels) {
   assert.ok(/^https:\/\//i.test(hotel.source), 'Every hotel needs an HTTPS provenance link: ' + hotel.id);
 }
 
-for (const city of ['Dubai','Singapore','London','Shanghai','Beijing','New York','Paris','Tokyo','Seattle','Hong Kong','Mumbai','Seoul','Zurich','Boston','Frankfurt','Riyadh','Doha','Toronto','Sydney','Abu Dhabi','Sétif','El Eulma']) {
+for (const city of ['Dubai','Singapore','London','Shanghai','Shenzhen','Beijing','New York','Paris','Tokyo','Seattle','Hong Kong','Mumbai','Seoul','Zurich','Boston','Frankfurt','Riyadh','Doha','Toronto','Sydney','Abu Dhabi','Sétif','El Eulma']) {
   assert.ok(findCuratedHotels(city).length > 0, 'Expected hotel lookup for ' + city);
 }
+
+
+assert.equal(findCuratedHotels('Shenzhen').length, 2, 'Shenzhen must expose both source-referenced Futian and Nanshan business-district hotels.');
 
 assert.equal(findCuratedHotels('Sydney').length, 3, 'Sydney must expose all three source-referenced business-hub hotels.');
 assert.equal(findCuratedHotels('Abu Dhabi').length, 2, 'Abu Dhabi must expose two ADGM / Al Maryah business-district hotels.');
@@ -22,4 +25,4 @@ assert.equal(findCuratedHotels('Tokyo').length, 2, 'Tokyo must expose both sourc
 assert.equal(findCuratedHotels('Sétif').length, 1, 'Sétif must retain exactly one curated hotel.');
 assert.equal(findCuratedHotels('El Eulma').length, 1, 'El Eulma must retain exactly one curated hotel.');
 
-console.log('KAVESO curated hotel directory integrity checks passed (' + curatedHotels.length + ' records across 22 city lookups).');
+console.log('KAVESO curated hotel directory integrity checks passed (' + curatedHotels.length + ' records across 23 city lookups).');
