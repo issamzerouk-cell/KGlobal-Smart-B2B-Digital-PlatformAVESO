@@ -12,14 +12,14 @@ if (positions.some(position => position < 0) || positions[0] >= positions[1]) {
   throw new Error('KAVESO language and directory scripts must be loaded in order.');
 }
 
-for (const [index, entry] of classicScripts.entries()) {
+for (const entry of classicScripts) {
   const source = await readFile(new URL(entry.url, import.meta.url), 'utf8');
   new vm.Script(source, { filename: entry.url });
   console.log('✓ ' + entry.url + ' parses (' + source.length + ' characters)');
 }
 
-const inlineApplicationScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter(([, attributes, source]) => !/\\bsrc\\s*=/.test(attributes) && source.trim());
+const inlineApplicationScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(([, attributes, source]) => !/\bsrc\s*=/.test(attributes) && source.trim());
 if (inlineApplicationScripts.length) {
   throw new Error('Unexpected inline application script remains in index.html.');
 }
