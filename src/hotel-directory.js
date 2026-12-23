@@ -33,6 +33,18 @@ export const curatedHotels = [
   {id:"park-hyatt-beijing",name:"Park Hyatt Beijing",city:"Beijing",country:"China",address:"2 Jianguomenwai Street, Chaoyang District, Beijing 100022, China",phone:"",website:"https://www.hyatt.com/en-US/destinations/beijing",source:"https://www.hyatt.com/en-US/destinations/beijing"},
   {id:"grand-hyatt-beijing",name:"Grand Hyatt Beijing",city:"Beijing",country:"China",address:"1 East Chang An Avenue, Beijing 100738, China",phone:"",website:"https://www.hyatt.com/en-US/destinations/beijing",source:"https://www.hyatt.com/en-US/destinations/beijing"},
 
+  // United States — Seattle, a major technology and trade hub.
+  {id:"hyatt-regency-seattle",name:"Hyatt Regency Seattle",city:"Seattle",country:"United States",address:"808 Howell Street, Seattle, WA 98101, United States",phone:"+1 206 973 1234",website:"https://www.hyatt.com/hyatt-regency/en-US/sears-hyatt-regency-seattle",source:"https://www.hyatt.com/hyatt-regency/en-US/sears-hyatt-regency-seattle"},
+  // Hong Kong — Admiralty / Central business district.
+  {id:"conrad-hong-kong",name:"Conrad Hong Kong",city:"Hong Kong",country:"Hong Kong",address:"Pacific Place, 88 Queensway, Hong Kong",phone:"+852 2521 3838",website:"https://www.hilton.com/en/hotels/hkghcci-conrad-hong-kong/",source:"https://www.hilton.com/en/hotels/hkghcci-conrad-hong-kong/"},
+  // India — Bandra Kurla Complex, Mumbai financial district.
+  {id:"trident-bandra-kurla-mumbai",name:"Trident, Bandra Kurla, Mumbai",city:"Mumbai",country:"India",address:"C 56, G Block, Bandra Kurla Complex, Mumbai 400 098, India",phone:"+91 22 6672 7777",website:"https://www.tridenthotels.com/hotels-in-mumbai-bandra-kurla/",source:"https://www.tridenthotels.com/hotels-in-mumbai-bandra-kurla/"},
+  // South Korea — Gangnam / COEX business district.
+  {id:"grand-intercontinental-seoul-parnas",name:"Grand InterContinental Seoul Parnas",city:"Seoul",country:"South Korea",address:"521, Teheran-ro, Gangnam-gu, Seoul 06164, South Korea",phone:"+82 2 555 5656",website:"https://seoul.intercontinental.com/en",source:"https://seoul.intercontinental.com/en/about-us/customer-service/directions"},
+  // Switzerland — Zurich central business district.
+  {id:"zurich-marriott-hotel",name:"Zurich Marriott Hotel",city:"Zurich",country:"Switzerland",address:"Neumuehlequai 42, Zurich 8006, Switzerland",phone:"+41 44 360 7070",website:"https://www.marriott.com/en-us/hotels/zrhdt-zurich-marriott-hotel/overview/",source:"https://www.marriott.com/en-us/hotels/zrhdt-zurich-marriott-hotel/overview/"},
+  // United States — Boston Back Bay business district.
+  {id:"fairmont-copley-plaza-boston",name:"Fairmont Copley Plaza",city:"Boston",country:"United States",address:"138 St James Avenue, Boston, MA 02116, United States",phone:"+1 617 267 5300",website:"https://www.fairmont.com/en/hotels/boston/fairmont-copley-plaza.html",source:"https://www.fairmont.com/en/hotels/boston/fairmont-copley-plaza/location-contact.html"},
   // Japan — Tokyo / Nishi-Shinjuku commercial district.
   {id:"hyatt-regency-tokyo",name:"Hyatt Regency Tokyo",city:"Tokyo",country:"Japan",address:"2-7-2 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan",phone:"+81 3 3348 1234",website:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo",source:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo/hotel-info"}
 ];
@@ -48,7 +60,13 @@ const cityTokens = {
   "new-york":["new york","newyork","nyc","نيويورك"],
   shanghai:["shanghai","شنغهاي","شنغهاى"],
   beijing:["beijing","بكين"],
-  tokyo:["tokyo","طوكيو"]
+  tokyo:["tokyo","طوكيو"],
+  seattle:["seattle","سياتل"],
+  "hong-kong":["hong kong","hongkong","香港"],
+  mumbai:["mumbai","بومباي","مومباي"],
+  seoul:["seoul","سيول"],
+  zurich:["zurich","zürich","زيورخ"],
+  boston:["boston","بوسطن"]
 };
 
 export function findCuratedHotels(query) {
