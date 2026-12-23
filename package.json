@@ -9,8 +9,9 @@
     "preview": "vite preview --host 0.0.0.0",
     "check:localization": "node scripts/check-localization.mjs",
     "check:features": "node scripts/check-feature-integrity.mjs",
-    "prebuild": "npm run check:localization && npm run check:features && npm run check:directory",
-    "check:directory": "node scripts/check-public-directory.mjs"
+    "prebuild": "npm run check:localization && npm run check:features && npm run check:directory && npm run check:hotel-api",
+    "check:directory": "node scripts/check-public-directory.mjs",
+    "check:hotel-api": "node scripts/check-hotel-api.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "6.3.1",
