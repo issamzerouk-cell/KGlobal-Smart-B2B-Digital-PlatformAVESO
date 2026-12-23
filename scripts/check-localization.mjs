@@ -35,6 +35,7 @@ assert.match(html, /src="\/src\/pi-auth.js"/, 'Pi authentication module is not l
 assert.match(backend, /kaveso-language-changed/, 'Locale-sensitive dashboards must refresh after a language change');
 assert.match(backend, /kaveso-pi-session/, 'Backend must accept only the verified Pi session event');
 assert.match(piAuth, /window\.Pi\.authenticate/, 'Pi SDK authentication handler is missing');
+assert.match(piAuth, /import\.meta\.env\.MODE !== 'production'/, 'Pi SDK must default to production mode on production builds unless sandbox is explicitly enabled');
 assert.match(piSession, /https:\/\/api\.minepi\.com\/v2\/me/, 'Server must verify the Pi identity with the official API');
 assert.match(viteConfig, /process\.env\.SUPABASE_URL/, 'Vite must read Vercel-injected Supabase URL variables');
 assert.match(viteConfig, /process\.env\.SUPABASE_ANON_KEY/, 'Vite must read Vercel-injected public anon-key variables');
