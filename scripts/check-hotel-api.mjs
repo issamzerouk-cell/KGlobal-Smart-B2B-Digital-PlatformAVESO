@@ -41,7 +41,7 @@ try {
   const lookup = responseRecorder();
   await handler({ method: 'GET', query: { q: 'Sétif, Algeria', lat: '36.19', lon: '5.41' } }, lookup);
   assert.equal(lookup.statusCode, 200);
-  assert.match(requestedUrl, /overpass-api\.de/);
+  assert.match(requestedUrl, /overpass[^/]*\/api\/interpreter/);
   const payload = JSON.parse(lookup.body);
   assert.equal(payload.place.lat, 36.19);
   assert.equal(payload.elements.length, 1);
