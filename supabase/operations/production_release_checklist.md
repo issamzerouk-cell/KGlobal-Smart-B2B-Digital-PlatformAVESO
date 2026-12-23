@@ -9,6 +9,8 @@ Use this checklist only after the code branch has passed GitHub Actions. A succe
 3. Compare the returned tables, columns, and RLS flags with the application queries and existing migrations.
 4. For a new project, apply the SQL files in the dependency order documented in the repository README: base schema, company management, monetization plans, dual-currency/owner registry, revenue channels, company review, notifications, owner audit log, then public directory seed. Run each file separately and confirm success before continuing.
 5. For an existing project, do not replay migrations blindly. Check current objects and apply only missing compatible changes. The owner-link operation expects the owner registry to contain both `owner_user_id` and `email`.
+6. Apply `supabase/migrations/20261220_pi_identity_links.sql` after confirming the `auth.users` table is available. It creates the private Pi UID mapping and grants table access only to `service_role`.
+7. Apply `supabase/migrations/20261222_public_directory.sql` to create and seed the read-only public directory. Do not run the older `supabase/public-directory-seed.sql` as a second setup path without comparing the current schema.
 6. Verify RLS and policies for company ownership, company review, trade inquiries, promotion requests, notifications, subscriptions, and owner audit records.
 
 ## 2. Configure authentication and the application owner
@@ -24,10 +26,11 @@ Use this checklist only after the code branch has passed GitHub Actions. A succe
 
 1. Confirm the GitHub pull request is reviewed and intentionally merged into `main`.
 2. In the Vercel project, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for the correct production environment.
-3. Never add a Supabase `service_role` key to frontend environment variables.
-4. Confirm the Vercel build command is `npm run build` and output directory is `dist`.
-5. Deploy only when the Vercel account's deployment quota permits it.
-6. Verify the deployment URL directly before changing domain settings.
+3. For Pi authentication, configure server-only `SUPABASE_URL` (or reuse `VITE_SUPABASE_URL`), `SUPABASE_ANON_KEY` (or reuse `VITE_SUPABASE_ANON_KEY`), `SUPABASE_SERVICE_ROLE_KEY`, and `KAVESO_PI_AUTH_SECRET` (minimum 32 characters). Never prefix service-role or Pi auth secrets with `VITE_`.
+4. Never add a Supabase `service_role` key to frontend environment variables.
+5. Confirm the Vercel build command is `npm run build` and output directory is `dist`.
+6. Deploy only when the Vercel account's deployment quota permits it.
+7. Verify the deployment URL directly before changing domain settings.
 
 ## 4. Run real browser and database acceptance tests
 
