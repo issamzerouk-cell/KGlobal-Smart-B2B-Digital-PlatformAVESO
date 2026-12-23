@@ -57,6 +57,9 @@ export const curatedHotels = [
   {id:"hyatt-regency-tokyo",name:"Hyatt Regency Tokyo",city:"Tokyo",country:"Japan",address:"2-7-2 Nishi-Shinjuku, Shinjuku-ku, Tokyo 160-0023, Japan",phone:"+81 3 3348 1234",website:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo",source:"https://www.hyatt.com/hyatt-regency/en-US/tyoty-hyatt-regency-tokyo/hotel-info"},
   // Tokyo — Marunouchi business district / Tokyo Station.
   {id:"four-seasons-tokyo-marunouchi",name:"Four Seasons Hotel Tokyo at Marunouchi",city:"Tokyo",country:"Japan",address:"1-11-1 Pacific Century Place, Marunouchi, Chiyoda-ku, Tokyo 100-6277, Japan",phone:"+81 3 5222 7222",website:"https://www.fourseasons.com/tokyo/",source:"https://www.fourseasons.com/tokyo/"},
+  // United Arab Emirates — Abu Dhabi Global Market / Al Maryah Island financial district.
+  {id:"four-seasons-abu-dhabi",name:"Four Seasons Hotel Abu Dhabi at Al Maryah Island",city:"Abu Dhabi",country:"United Arab Emirates",address:"Abu Dhabi Global Market St. – Second, Al Maryah Island, Abu Dhabi, United Arab Emirates",phone:"+971 2 333 2222",website:"https://www.fourseasons.com/abudhabi/",source:"https://www.fourseasons.com/abudhabi/contact-us/"},
+  {id:"rosewood-abu-dhabi",name:"Rosewood Abu Dhabi",city:"Abu Dhabi",country:"United Arab Emirates",address:"Al Maryah Island, P.O. Box 41184, Abu Dhabi, United Arab Emirates",phone:"+971 2 813 5550",website:"https://www.rosewoodhotels.com/en/abu-dhabi",source:"https://www.rosewoodhotels.com/en/abu-dhabi"},
   // Australia — Sydney CBD / Circular Quay and World Square.
   {id:"four-seasons-sydney",name:"Four Seasons Hotel Sydney",city:"Sydney",country:"Australia",address:"199 George Street, Sydney, NSW 2000, Australia",phone:"+61 2 9250 3100",website:"https://www.fourseasons.com/sydney/",source:"https://www.fourseasons.com/sydney/"},
   {id:"rydges-world-square-sydney",name:"Rydges World Square",city:"Sydney",country:"Australia",address:"389 Pitt Street, Sydney, NSW 2000, Australia",phone:"",website:"https://www.rydges.com/accommodation/sydney-nsw/world-square-sydney-cbd/",source:"https://www.rydges.com/accommodation/sydney-nsw/world-square-sydney-cbd/"},
@@ -85,7 +88,8 @@ const cityTokens = {
   riyadh:["riyadh","الرياض"],
   doha:["doha","الدوحة"],
   toronto:["toronto","تورونتو"],
-  sydney:["sydney","سيدني"]
+  sydney:["sydney","سيدني"],
+  "abu-dhabi":["abu dhabi","abu-dhabi","أبوظبي","أبو ظبي"]
 };
 
 export function findCuratedHotels(query) {
