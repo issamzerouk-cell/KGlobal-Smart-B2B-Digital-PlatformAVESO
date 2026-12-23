@@ -1798,7 +1798,7 @@ kavesoLanguageObserver.observe(document.body,{childList:true,subtree:true,charac
   cards.addEventListener('click',e=>{
    const hotelCompanyButton=e.target.closest('[data-select-company]');
    if(hotelCompanyButton){
-    selectedCompany=hotelCompanyButton.dataset.selectHotelCompany||'';
+    selectedCompany=hotelCompanyButton.dataset.selectCompany||'';
     input.value=selectedCompany;
     if(smartResults)smartResults.hidden=true;
     hideSuggestions();
