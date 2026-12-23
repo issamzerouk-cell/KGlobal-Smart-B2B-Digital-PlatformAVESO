@@ -65,6 +65,7 @@ check('commercial hub city lookups', ['Seattle','Hong Kong','Mumbai','Seoul','Zu
 check('honest curated hotel source note', hotels.includes('Hotels in the KAVESO global business directory') && hotels.includes('Directory entries link to hotel, operator or destination references.'), 'hotel listings must not claim every source is a hotel-owned page');
 check('curated hotels render on live lookup failure', /renderCuratedHotels\(panel, query\)/.test(hotels), 'the in-app results panel must show curated records when live providers fail');
 check('curated city results render before network lookup', /const curatedVisibleImmediately=renderCuratedHotels\(panel, query\);[\s\S]*?fetch\("\/api\/nearby-hotels\?"/.test(hotels), 'known city listings must appear in the results panel without waiting for external map services');
+check('live results preserve curated directory records', /filter\(h=>!findCuratedHotels\(query\)\.some\(curated=>curated\.name\.toLocaleLowerCase\(\)\.trim\(\)===h\.name\.toLocaleLowerCase\(\)\.trim\(\)\)\)/.test(hotels) && /nearby-curated-additions/.test(hotels), 'live map results must not replace source-backed KAVESO hotel records');
 check('shopping mall directory module', /shopping-malls\.js/.test(hotels), 'nearby hotel search must load the mall directory');
 const malls = readFileSync(new URL('../src/shopping-malls.js', import.meta.url), 'utf8');
 check('Park Mall Sétif seed', /park-mall-setif/.test(malls), 'the verified Park Mall Sétif record must be present');
