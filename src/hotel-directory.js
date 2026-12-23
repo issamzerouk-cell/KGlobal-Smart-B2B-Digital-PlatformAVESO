@@ -33,6 +33,10 @@ export const curatedHotels = [
   {id:"park-hyatt-beijing",name:"Park Hyatt Beijing",city:"Beijing",country:"China",address:"2 Jianguomenwai Street, Chaoyang District, Beijing 100022, China",phone:"",website:"https://www.hyatt.com/en-US/destinations/beijing",source:"https://www.hyatt.com/en-US/destinations/beijing"},
   {id:"grand-hyatt-beijing",name:"Grand Hyatt Beijing",city:"Beijing",country:"China",address:"1 East Chang An Avenue, Beijing 100738, China",phone:"",website:"https://www.hyatt.com/en-US/destinations/beijing",source:"https://www.hyatt.com/en-US/destinations/beijing"},
 
+  // China — Guangzhou Zhujiang New Town / Guangzhou International Finance Center.
+  {id:"four-seasons-guangzhou",name:"Four Seasons Hotel Guangzhou",city:"Guangzhou",country:"China",address:"5 Zhujiang West Road, Zhujiang New Town, Tianhe District, Guangzhou 510623, China",phone:"+86 20 8883 3888",website:"https://www.fourseasons.com/guangzhou/",source:"https://www.fourseasons.com/guangzhou/contact-us/"},
+  // China — Guangzhou Tianhe central business district.
+  {id:"guangzhou-marriott-tianhe",name:"Guangzhou Marriott Hotel Tianhe",city:"Guangzhou",country:"China",address:"228 Tianhe Road, Tianhe District, Guangzhou, Guangdong 510620, China",phone:"+86 20 8992 8888",website:"https://www.marriott.com/en-us/hotels/canti-guangzhou-marriott-hotel-tianhe/overview/",source:"https://www.marriott.com/en-us/hotels/canti-guangzhou-marriott-hotel-tianhe/overview/"},
   // China — Shenzhen Futian CBD / Convention and Exhibition Centre.
   {id:"four-seasons-shenzhen",name:"Four Seasons Hotel Shenzhen",city:"Shenzhen",country:"China",address:"138 Fuhua Third Road, Futian District, Shenzhen, Guangdong 518048, China",phone:"+86 755 8826 8888",website:"https://www.fourseasons.com/shenzhen/",source:"https://www.fourseasons.com/shenzhen/contact-us/"},
   // China — Shenzhen Nanshan CBD / technology and innovation district.
@@ -81,6 +85,7 @@ const cityTokens = {
   "new-york":["new york","newyork","nyc","نيويورك"],
   shanghai:["shanghai","شنغهاي","شنغهاى"],
   shenzhen:["shenzhen","شنزن","شنتشن"],
+  guangzhou:["guangzhou","canton","قوانغتشو","غوانزو"],
   beijing:["beijing","بكين"],
   tokyo:["tokyo","طوكيو"],
   seattle:["seattle","سياتل"],
