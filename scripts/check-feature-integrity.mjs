@@ -78,6 +78,11 @@ check('Alibaba hotel search uses headquarters city', /hotelCompanyLocations=\{'A
 check('company card hotel action reveals and pre-fills hotel search', /data-select-hotel-company[\s\S]*?selectedCompany=hotelCompanyButton\.dataset\.selectHotelCompany[\s\S]*?draw\(\)[\s\S]*?hotelLocationInput\?\.focus/.test(html), 'company selection must reveal the hotel search and focus its location field');
 check('company headquarters lookup map', /hotelCompanyLocations=\{[\s\S]*?Microsoft':'Redmond, United States'[\s\S]*?Siemens':'Munich, Germany'[\s\S]*?Alibaba Group':'Hangzhou, China'[\s\S]*?Amazon':'Seattle, United States'/.test(html), 'selected company must resolve to its configured headquarters or principal hub');
 check('company hotel search uses mapped city before country', /hotelLocationInput\.value=knownLocation\|\|companyFallback/.test(html) && !/company\[4\]/.test(html), 'company lookup must use a configured city or a safe company-country fallback');
+const companyBlock = html.match(/let companies=\[([\s\S]*?)\n \];/);
+const locationBlock = html.match(/const hotelCompanyLocations=\{([\s\S]*?)\n  \};/);
+const companyNames = companyBlock ? [...companyBlock[1].matchAll(/^\s*\["([^"]+)"/gm)].map(match => match[1]) : [];
+const mappedCompanyNames = locationBlock ? [...locationBlock[1].matchAll(/'([^']+)':/g)].map(match => match[1]) : [];
+check('all public companies have a hotel location hint', companyNames.length > 0 && companyNames.every(name => mappedCompanyNames.includes(name)), 'every company card must resolve to a city/country hint for nearby hotel search');
 check('hotel search panel receives results in place', /data-hotel-results hidden aria-live="polite"/.test(html) && /querySelector\("\[data-hotel-results\]"\)/.test(hotels), 'hotel results must render in the dedicated result panel');
 check('hotel endpoint health response is machine-readable', /health === "1"[\s\S]*?status: "ok"[\s\S]*?service: "KAVESO nearby hotels"/.test(hotelApi), 'health route must identify the live hotel service');
 console.log('KAVESO feature integrity checks passed.');
