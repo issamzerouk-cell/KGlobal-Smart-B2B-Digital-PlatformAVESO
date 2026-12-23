@@ -73,7 +73,6 @@ window.addEventListener("click", async event => {
     actions?.appendChild(panel);
   }
   if(!panel)return;
-  if(!panel.hidden){panel.hidden=true;return;}
   panel.hidden=false;
   panel.innerHTML="<p>"+t("loading")+"</p>";
   button.disabled=true;
@@ -185,6 +184,13 @@ window.addEventListener("click", async event => {
     panel.innerHTML="<p>"+t("error")+"</p><p><a href='"+mapsUrl+"' target='_blank' rel='noopener noreferrer' style='display:inline-flex;align-items:center;justify-content:center;margin:4px 6px 4px 0;padding:10px 13px;border-radius:8px;background:#574bc9;color:#fff;text-decoration:none;font-weight:700'>Google Maps — hotels near this location ↗</a><a href='"+osmUrl+"' target='_blank' rel='noopener noreferrer'>OpenStreetMap ↗</a></p>";
   } finally { button.disabled=false; }
 }, true);
+// Enter in the hotel location field performs the same search as the visible button.
+document.getElementById("hotelLocationSearch")?.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    document.getElementById("searchNearbyHotelsBtn")?.click();
+  }
+});
 const localizeButtons=()=>{
  document.querySelectorAll("[data-nearby-hotels]").forEach(button=>{const label=t("button");if(button.textContent!==label)button.textContent=label;});
  document.querySelectorAll("[data-company-map]").forEach(link=>link.textContent=t("mapCompany"));
