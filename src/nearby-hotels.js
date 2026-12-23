@@ -36,6 +36,16 @@ const getLang = () => {
 };
 const t = key => labels[getLang()][key] || labels.en[key];
 const cache = new Map();
+// Bound public-network requests so a slow map provider cannot leave the hotel button spinning forever.
+const fetchWithTimeout = async (url, options = {}, timeoutMs = 12000) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+};
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => {
   switch (character) {
     case "&": return "&amp;";
@@ -136,7 +146,7 @@ window.addEventListener("click", async event => {
     try{
       const proxyParams=new URLSearchParams({q:query});
       if(matchedMall){proxyParams.set("lat",String(matchedMall.lat));proxyParams.set("lon",String(matchedMall.lon));}
-      const proxyResponse=await fetch("/api/nearby-hotels?"+proxyParams.toString(),{headers:{Accept:"application/json"}});
+      const proxyResponse=await fetchWithTimeout("/api/nearby-hotels?"+proxyParams.toString(),{headers:{Accept:"application/json"}},12000);
       if(proxyResponse.ok){
         const proxyData=await proxyResponse.json();
         if(proxyData.place&&Array.isArray(proxyData.elements)){
@@ -156,12 +166,12 @@ window.addEventListener("click", async event => {
       let matches=[];
       try{
         const geoUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
-        const geo=await fetch(geoUrl,{headers:{Accept:"application/json"}});
+        const geo=await fetchWithTimeout(geoUrl,{headers:{Accept:"application/json"}},9000);
         if(geo.ok)matches=await geo.json();
       }catch(_error){}
       if(!matches.length){
         const photonUrl="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(query);
-        const photon=await fetch(photonUrl,{headers:{Accept:"application/json"}});
+        const photon=await fetchWithTimeout(photonUrl,{headers:{Accept:"application/json"}},9000);
         if(photon.ok){
           const result=await photon.json();
           const feature=result.features?.[0];
@@ -184,8 +194,8 @@ window.addEventListener("click", async event => {
       for(const endpoint of overpassServers){
         try{
           let response=null;
-          try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)});}catch(_error){}
-          if(!response?.ok)response=await fetch(endpoint+"?data="+encodeURIComponent(overpassQuery),{headers:{Accept:"application/json"}});
+          try{response=await fetchWithTimeout(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(overpassQuery)},15000);}catch(_error){}
+          if(!response?.ok)response=await fetchWithTimeout(endpoint+"?data="+encodeURIComponent(overpassQuery),{headers:{Accept:"application/json"}},15000);
           if(!response.ok)throw new Error("Overpass HTTP "+response.status);
           const candidate=await response.json();
           if(Array.isArray(candidate.elements)){data=candidate;break;}
