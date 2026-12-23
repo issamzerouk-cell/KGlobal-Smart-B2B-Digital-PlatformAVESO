@@ -105,4 +105,13 @@ const mappedCompanyNames = locationBlock ? [...locationBlock[1].matchAll(/'([^']
 check('all public companies have a hotel location hint', companyNames.length > 0 && companyNames.every(name => mappedCompanyNames.includes(name)), 'every company card must resolve to a city/country hint for nearby hotel search');
 check('hotel search panel receives results in place', /data-hotel-results hidden aria-live="polite"/.test(html) && /querySelector\("\[data-hotel-results\]"\)/.test(hotels), 'hotel results must render in the dedicated result panel');
 check('hotel endpoint health response is machine-readable', /health === "1"[\s\S]*?status: "ok"[\s\S]*?service: "KAVESO nearby hotels"/.test(hotelApi), 'health route must identify the live hotel service');
+
+check('Frankfurt commercial hotel lookup', findCuratedHotels('Frankfurt, Germany').length === 1, 'Frankfurt must return the Sofitel Frankfurt Opera listing');
+check('Riyadh financial district hotel lookup', findCuratedHotels('Riyadh, Saudi Arabia').length === 1, 'Riyadh must return the KAFD hotel listing');
+check('Doha West Bay hotel lookup', findCuratedHotels('Doha, Qatar').length === 1, 'Doha must return the West Bay hotel listing');
+check('Toronto commercial hotel lookup', findCuratedHotels('Toronto, Canada').length === 1, 'Toronto must return the Kimpton Saint George listing');
+check('hotel result panel supports accessible live updates', /aria-live",\s*"polite"/.test(hotels) && /data-hotel-results/.test(hotels), 'hotel search results must update in an accessible in-page panel');
+check('hotel result panel exposes direct map fallbacks', /Google Maps — hotels near this location/.test(hotels) && /openstreetmap\.org\/search\?query=/.test(hotels), 'visitors must retain map search links if hotel APIs return no records');
+check('hotel records are not falsely labelled verified', !hotels.includes('KAVESO verified directory listings'), 'source-linked directory records must not be presented as independently verified properties');
+check('hotel search handles keyboard submission', /hotelLocationSearch[\s\S]*?event\.key === "Enter"[\s\S]*?searchNearbyHotelsBtn/.test(hotels), 'pressing Enter in the hotel location field must submit the search');
 console.log('KAVESO feature integrity checks passed.');
