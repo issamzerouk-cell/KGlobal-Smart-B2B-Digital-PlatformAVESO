@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { curatedHotels, findCuratedHotels } from '../src/hotel-directory.js';
 
-assert.equal(curatedHotels.length, 47, 'The curated hotel catalogue must contain exactly 44 source-referenced records, including the two official Annaba business hotels.');
+assert.equal(curatedHotels.length, 47, 'The curated hotel catalogue must contain exactly 47 source-referenced records, including the five newly added Algeria hotel records.');
 
 const ids = curatedHotels.map(hotel => hotel.id);
 assert.equal(new Set(ids).size, ids.length, 'Hotel IDs must be unique.');
