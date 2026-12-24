@@ -6,6 +6,13 @@ export const curatedHotels = [
   {id:"park-mall-hotel-setif",name:"Park Mall Hotel & Conference Center",city:"Sétif",country:"Algeria",address:"Avenue de l’ALN, 19000 Sétif, Algeria",phone:"+213 36 81 41 41",website:"https://parkmallhotel.com/",source:"https://parkmallhotel.com/contact"},
   {id:"almanara-hotel-el-eulma",name:"Al Manara Hotel",city:"El Eulma",country:"Algeria",address:"Rue du 1er Novembre 1954, 19600 El Eulma, Sétif, Algeria",phone:"+213 36 47 85 85",website:"https://almanarahotel-dz.com/",source:"https://almanarahotel-dz.com/"},
 
+  // Algeria — Algiers commercial and airport business districts.
+  {id:"algiers-marriott-bab-ezzouar",name:"Algiers Marriott Hotel Bab Ezzouar",city:"Algiers",country:"Algeria",address:"Trust Complex Buildings, Nouveau Quartier des Affaires, Bab Ezzouar, Algiers, Algeria, 16311",phone:"+213 0 23741313",website:"https://www.marriott.com/en-us/hotels/algmc-algiers-marriott-hotel-bab-ezzouar/overview/",source:"https://www.marriott.com/en-us/hotels/algmc-algiers-marriott-hotel-bab-ezzouar/overview/"},
+  {id:"hyatt-regency-algiers-airport",name:"Hyatt Regency Algiers Airport",city:"Algiers",country:"Algeria",address:"Houari Boumediene Airport, 16033 Algiers, Algeria",phone:"+213 23 55 12 34",website:"https://www.hyatt.com/hyatt-regency/en-US/algra-hyatt-regency-algiers-airport",source:"https://www.hyatt.com/hyatt-regency/en-US/algra-hyatt-regency-algiers-airport/hotel-info"},
+
+  // Algeria — Constantine commercial and conference hotel.
+  {id:"constantine-marriott-hotel",name:"Constantine Marriott Hotel",city:"Constantine",country:"Algeria",address:"Oued Rhumel Street, Cite des Arcades Romaines, Constantine, Algeria",phone:"+213 31 731073",website:"https://www.marriott.com/en-us/hotels/czlmc-constantine-marriott-hotel/overview/",source:"https://www.marriott.com/en-us/hotels/czlmc-constantine-marriott-hotel/overview/"},
+
   // Algeria — Annaba city-centre business district.
   {id:"sheraton-annaba-hotel",name:"Sheraton Annaba Hotel",city:"Annaba",country:"Algeria",address:"Boulevard Victor Hugo, 123, Annaba, Algeria, 23000",phone:"+213 38 45 20 00",website:"https://www.marriott.com/en-us/hotels/aaesi-sheraton-annaba-hotel/overview/",source:"https://www.marriott.com/en-us/hotels/aaesi-sheraton-annaba-hotel/overview/"},
   {id:"seybouse-international-annaba",name:"Hôtel Seybouse International",city:"Annaba",country:"Algeria",address:"Boulevard du 1er Novembre 1954, Annaba 23000, Algeria",phone:"+213 38 59 42 70",website:"https://hotel-seybouse.dz/",source:"https://hotel-seybouse.dz/contact.php"},
@@ -89,7 +96,7 @@ export const curatedHotels = [
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const cityTokens = {
   setif:["setif","sétif","سطيف"],
-  annaba:["annaba","عنابة"],
+  annaba:["annaba","عنابة"],\n  algiers:["algiers","alger","الجزائر","bab ezzouar","dar el beida"],\n  constantine:["constantine","قسنطينة","قسطنطينة"],
   "el-eulma":["el eulma","el-eulma","العلمة"],
   dubai:["dubai","دبي","difc","business bay"],
   singapore:["singapore","سنغافورة","marina bay","asia square","downtown core"],
