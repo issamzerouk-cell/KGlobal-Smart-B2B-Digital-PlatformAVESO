@@ -97,7 +97,8 @@ const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300
 const cityTokens = {
   setif:["setif","sétif","سطيف"],
   annaba:["annaba","عنابة"],
-  algiers:["algiers","alger","الجزائر","bab ezzouar","dar el beida"],\n  constantine:["constantine","قسنطينة","قسطنطينة"],
+  algiers:["algiers","alger","الجزائر","bab ezzouar","dar el beida"],
+  constantine:["constantine","قسنطينة","قسطنطينة"],
   "el-eulma":["el eulma","el-eulma","العلمة"],
   dubai:["dubai","دبي","difc","business bay"],
   singapore:["singapore","سنغافورة","marina bay","asia square","downtown core"],
