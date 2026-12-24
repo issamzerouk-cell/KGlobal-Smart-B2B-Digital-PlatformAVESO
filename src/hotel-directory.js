@@ -6,6 +6,10 @@ export const curatedHotels = [
   {id:"park-mall-hotel-setif",name:"Park Mall Hotel & Conference Center",city:"Sétif",country:"Algeria",address:"Avenue de l’ALN, 19000 Sétif, Algeria",phone:"+213 36 81 41 41",website:"https://parkmallhotel.com/",source:"https://parkmallhotel.com/contact"},
   {id:"almanara-hotel-el-eulma",name:"Al Manara Hotel",city:"El Eulma",country:"Algeria",address:"Rue du 1er Novembre 1954, 19600 El Eulma, Sétif, Algeria",phone:"+213 36 47 85 85",website:"https://almanarahotel-dz.com/",source:"https://almanarahotel-dz.com/"},
 
+  // Algeria — Annaba city-centre business district.
+  {id:"sheraton-annaba-hotel",name:"Sheraton Annaba Hotel",city:"Annaba",country:"Algeria",address:"Boulevard Victor Hugo, 123, Annaba, Algeria, 23000",phone:"+213 38 45 20 00",website:"https://www.marriott.com/en-us/hotels/aaesi-sheraton-annaba-hotel/overview/",source:"https://www.marriott.com/en-us/hotels/aaesi-sheraton-annaba-hotel/overview/"},
+  {id:"seybouse-international-annaba",name:"Hôtel Seybouse International",city:"Annaba",country:"Algeria",address:"Boulevard du 1er Novembre 1954, Annaba 23000, Algeria",phone:"+213 38 59 42 70",website:"https://hotel-seybouse.dz/",source:"https://hotel-seybouse.dz/contact.php"},
+
   // United Arab Emirates — Dubai International Financial Centre.
   {id:"four-seasons-difc-dubai",name:"Four Seasons Hotel Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Gate Village, Building 9, DIFC, Dubai, United Arab Emirates",phone:"+971 4 506 0000",website:"https://www.fourseasons.com/dubaidifc/",source:"https://www.fourseasons.com/dubaidifc/contact-us/"},
   {id:"waldorf-astoria-difc-dubai",name:"Waldorf Astoria Dubai International Financial Centre",city:"Dubai",country:"United Arab Emirates",address:"Burj Daman, Al Mustaqbal Street, DIFC, PO Box 507251, Dubai, United Arab Emirates",phone:"+971 4 515 9999",website:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financial-centre/",source:"https://www.hilton.com/en/hotels/dxbwawa-waldorf-astoria-dubai-international-financial-centre/"},
@@ -85,6 +89,7 @@ export const curatedHotels = [
 const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const cityTokens = {
   setif:["setif","sétif","سطيف"],
+  annaba:["annaba","عنابة"],
   "el-eulma":["el eulma","el-eulma","العلمة"],
   dubai:["dubai","دبي","difc","business bay"],
   singapore:["singapore","سنغافورة","marina bay","asia square","downtown core"],
