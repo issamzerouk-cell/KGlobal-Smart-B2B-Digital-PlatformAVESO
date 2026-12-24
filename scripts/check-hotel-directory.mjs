@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { curatedHotels, findCuratedHotels } from '../src/hotel-directory.js';
 
-assert.equal(curatedHotels.length, 44, 'The curated hotel catalogue must contain exactly 42 source-referenced records including the two source-referenced Annaba business hotels.');
+assert.equal(curatedHotels.length, 44, 'The curated hotel catalogue must contain exactly 44 source-referenced records, including the two official Annaba business hotels.');
 
 const ids = curatedHotels.map(hotel => hotel.id);
 assert.equal(new Set(ids).size, ids.length, 'Hotel IDs must be unique.');
@@ -36,6 +36,8 @@ assert.equal(findCuratedHotels('Abu Dhabi').length, 2, 'Abu Dhabi must expose tw
 assert.equal(findCuratedHotels('Tokyo').length, 2, 'Tokyo must expose both source-referenced business-hub hotels.');
 assert.equal(findCuratedHotels('Annaba').length, 2, 'Annaba must expose the two official city-centre business hotels.');
 assert.equal(findCuratedHotels('عنابة').length, 2, 'Arabic Annaba searches must resolve both hotels.');
+assert.ok(findCuratedHotels('Annaba').some(hotel => hotel.source.includes('marriott.com')), 'Annaba results must retain the official Sheraton source.');
+assert.ok(findCuratedHotels('Annaba').some(hotel => hotel.source.includes('hotel-seybouse.dz')), 'Annaba results must retain the official Seybouse source.');
 assert.equal(findCuratedHotels('Sétif').length, 1, 'Sétif must retain exactly one curated hotel.');
 assert.equal(findCuratedHotels('El Eulma').length, 1, 'El Eulma must retain exactly one curated hotel.');
 
