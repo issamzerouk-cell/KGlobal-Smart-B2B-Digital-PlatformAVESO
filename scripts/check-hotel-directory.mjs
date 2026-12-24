@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { curatedHotels, findCuratedHotels } from '../src/hotel-directory.js';
 
-assert.equal(curatedHotels.length, 44, 'The curated hotel catalogue must contain exactly 44 source-referenced records, including the two official Annaba business hotels.');
+assert.equal(curatedHotels.length, 47, 'The curated hotel catalogue must contain exactly 44 source-referenced records, including the two official Annaba business hotels.');
 
 const ids = curatedHotels.map(hotel => hotel.id);
 assert.equal(new Set(ids).size, ids.length, 'Hotel IDs must be unique.');
@@ -12,7 +12,7 @@ for (const hotel of curatedHotels) {
   assert.ok(/^https:\/\//i.test(hotel.source), 'Every hotel needs an HTTPS provenance link: ' + hotel.id);
 }
 
-for (const city of ['Dubai','Singapore','London','Shanghai','Shenzhen','Guangzhou','Beijing','New York','Paris','Tokyo','Seattle','Hong Kong','Mumbai','Seoul','Zurich','Boston','Frankfurt','Riyadh','Doha','Toronto','Sydney','Abu Dhabi','Sétif','El Eulma','Annaba']) {
+for (const city of ['Dubai','Singapore','London','Shanghai','Shenzhen','Guangzhou','Beijing','New York','Paris','Tokyo','Seattle','Hong Kong','Mumbai','Seoul','Zurich','Boston','Frankfurt','Riyadh','Doha','Toronto','Sydney','Abu Dhabi','Sétif','El Eulma','Annaba','Algiers','Constantine']) {
   assert.ok(findCuratedHotels(city).length > 0, 'Expected hotel lookup for ' + city);
 }
 
@@ -36,9 +36,13 @@ assert.equal(findCuratedHotels('Abu Dhabi').length, 2, 'Abu Dhabi must expose tw
 assert.equal(findCuratedHotels('Tokyo').length, 2, 'Tokyo must expose both source-referenced business-hub hotels.');
 assert.equal(findCuratedHotels('Annaba').length, 2, 'Annaba must expose the two official city-centre business hotels.');
 assert.equal(findCuratedHotels('عنابة').length, 2, 'Arabic Annaba searches must resolve both hotels.');
+assert.equal(findCuratedHotels('Algiers').length, 2, 'Algiers must expose the two source-referenced business and airport hotels.');
+assert.equal(findCuratedHotels('الجزائر').length, 2, 'Arabic Algiers searches must resolve both hotels.');
+assert.equal(findCuratedHotels('Constantine').length, 1, 'Constantine must expose its source-referenced Marriott business hotel.');
+assert.equal(findCuratedHotels('قسنطينة').length, 1, 'Arabic Constantine searches must resolve its hotel.');
 assert.ok(findCuratedHotels('Annaba').some(hotel => hotel.source.includes('marriott.com')), 'Annaba results must retain the official Sheraton source.');
 assert.ok(findCuratedHotels('Annaba').some(hotel => hotel.source.includes('hotel-seybouse.dz')), 'Annaba results must retain the official Seybouse source.');
 assert.equal(findCuratedHotels('Sétif').length, 1, 'Sétif must retain exactly one curated hotel.');
 assert.equal(findCuratedHotels('El Eulma').length, 1, 'El Eulma must retain exactly one curated hotel.');
 
-console.log('KAVESO curated hotel directory integrity checks passed (' + curatedHotels.length + ' records across 25 city lookups).');
+console.log('KAVESO curated hotel directory integrity checks passed (' + curatedHotels.length + ' records across 27 city lookups).');
