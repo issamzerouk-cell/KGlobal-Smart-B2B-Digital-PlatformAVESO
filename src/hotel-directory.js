@@ -136,9 +136,9 @@ export function findCuratedHotels(query) {
   if (!q) return [];
 
   // Resolve known cities first so city-and-country searches are deterministic.
-  const paddedQuery = \` \${q} \`;
+  const paddedQuery = ` ${q} `;
   const city = Object.keys(cityTokens).find(key =>
-    cityTokens[key].some(token => paddedQuery.includes(\` \${normalize(token)} \`))
+    cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
   );
   if (city) {
     const cityAliases = new Set([
