@@ -135,7 +135,17 @@ export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q) return [];
 
-  // Resolve known cities first so city-and-country searches are deterministic.
+  // Prefer a direct hotel-name or sufficiently specific address match.
+  // This prevents a hotel name containing a city token (e.g. Sheraton Annaba)
+  // from being mistaken for a city-wide search.
+  const directMatches = curatedHotels.filter(hotel => {
+    const name = normalize(hotel.name);
+    const address = normalize(hotel.address);
+    return name === q || name.includes(q) || (q.length >= 8 && address.includes(q));
+  });
+  if (directMatches.length) return directMatches;
+
+  // Resolve known cities and business districts for broader destination searches.
   const paddedQuery = ` ${q} `;
   const city = Object.keys(cityTokens).find(key =>
     cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
@@ -144,17 +154,11 @@ export function findCuratedHotels(query) {
     const cityAliases = new Set([
       normalize(city),
       ...cityTokens[city].map(normalize)
-    ].map(value => value.replace(/\s/g, "")));
+    ].map(value => value.replace(/\\s/g, "")));
     return curatedHotels.filter(hotel => {
-      const hotelCity = normalize(hotel.city).replace(/\s/g, "");
+      const hotelCity = normalize(hotel.city).replace(/\\s/g, "");
       return cityAliases.has(hotelCity);
     });
   }
-
-  // Fall back to direct hotel-name/address matching for non-city queries.
-  return curatedHotels.filter(hotel => {
-    const name = normalize(hotel.name);
-    const address = normalize(hotel.address);
-    return name === q || name.includes(q) || (q.length >= 8 && address.includes(q));
-  });
+  return [];
 }
