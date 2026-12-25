@@ -36,6 +36,10 @@ assert.equal(findCuratedHotels('Abu Dhabi').length, 2, 'Abu Dhabi must expose tw
 assert.equal(findCuratedHotels('Tokyo').length, 2, 'Tokyo must expose both source-referenced business-hub hotels.');
 assert.equal(findCuratedHotels('Annaba').length, 2, 'Annaba must expose the two official city-centre business hotels.');
 assert.equal(findCuratedHotels('عنابة').length, 2, 'Arabic Annaba searches must resolve both hotels.');
+assert.equal(findCuratedHotels('Sheraton Annaba Hotel').length, 1, 'Direct hotel-name searches must return only the matching hotel.');
+assert.equal(findCuratedHotels('Hôtel Seybouse International').length, 1, 'Accented direct hotel-name searches must resolve one matching record.');
+assert.equal(findCuratedHotels('عَنَّابَة').length, 2, 'Arabic searches with diacritics must resolve Annaba hotels.');
+assert.equal(findCuratedHotels('Boulevard Victor Hugo, 123').length, 1, 'A sufficiently specific hotel address search must resolve its matching record.');
 assert.equal(findCuratedHotels('Algiers').length, 2, 'Algiers must expose the two source-referenced business and airport hotels.');
 assert.equal(findCuratedHotels('الجزائر').length, 2, 'Arabic Algiers searches must resolve both hotels.');
 assert.equal(findCuratedHotels('Constantine').length, 1, 'Constantine must expose its source-referenced Marriott business hotel.');
