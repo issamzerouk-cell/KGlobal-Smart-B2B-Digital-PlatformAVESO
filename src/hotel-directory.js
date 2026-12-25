@@ -93,7 +93,14 @@ export const curatedHotels = [
   {id:"sydney-central-hotel",name:"Sydney Central Hotel",city:"Sydney",country:"Australia",address:"169–179 Thomas Street, Haymarket, NSW 2000, Australia",phone:"+61 2 9281 6888",website:"https://www.discoverasr.com/en/others/australia/sydney-central-hotel",source:"https://www.discoverasr.com/en/others/australia/sydney-central-hotel"}
 ];
 
-const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const normalize = value => String(value || "")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+  .replace(/[’'".,،؛:()\[\]{}\-_/\\]+/g, " ")
+  .replace(/\s+/g, " ")
+  .trim()
+  .toLowerCase();
 const cityTokens = {
   setif:["setif","sétif","سطيف"],
   annaba:["annaba","عنابة"],
@@ -127,12 +134,22 @@ const cityTokens = {
 export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q) return [];
+
+  // Direct hotel-name/address searches should return matching records,
+  // rather than every hotel in the city.
+  const directMatches = curatedHotels.filter(hotel => {
+    const name = normalize(hotel.name);
+    const address = normalize(hotel.address);
+    return name === q || name.includes(q) || (q.length >= 8 && address.includes(q));
+  });
+  if (directMatches.length) return directMatches;
+
   const city = Object.keys(cityTokens).find(key =>
     cityTokens[key].some(token => q.includes(normalize(token)))
   );
   if (!city) return [];
-  return curatedHotels.filter(hotel => {
-    const hotelCity = normalize(hotel.city).replace(/[\s-]/g, "");
-    return hotelCity === city.replace(/[\s-]/g, "");
-  });
+  const normalizedCity = normalize(city).replace(/\s/g, "");
+  return curatedHotels.filter(hotel =>
+    normalize(hotel.city).replace(/\s/g, "") === normalizedCity
+  );
 }
