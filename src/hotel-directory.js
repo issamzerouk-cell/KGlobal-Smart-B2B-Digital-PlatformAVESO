@@ -135,28 +135,26 @@ export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q) return [];
 
-  // Direct hotel-name/address searches should return matching records,
-  // rather than every hotel in the city.
-  const directMatches = curatedHotels.filter(hotel => {
+  // Resolve known cities first so city-and-country searches are deterministic.
+  const paddedQuery = \` \${q} \`;
+  const city = Object.keys(cityTokens).find(key =>
+    cityTokens[key].some(token => paddedQuery.includes(\` \${normalize(token)} \`))
+  );
+  if (city) {
+    const cityAliases = new Set([
+      normalize(city),
+      ...cityTokens[city].map(normalize)
+    ].map(value => value.replace(/\s/g, "")));
+    return curatedHotels.filter(hotel => {
+      const hotelCity = normalize(hotel.city).replace(/\s/g, "");
+      return cityAliases.has(hotelCity);
+    });
+  }
+
+  // Fall back to direct hotel-name/address matching for non-city queries.
+  return curatedHotels.filter(hotel => {
     const name = normalize(hotel.name);
     const address = normalize(hotel.address);
     return name === q || name.includes(q) || (q.length >= 8 && address.includes(q));
-  });
-  if (directMatches.length) return directMatches;
-
-  // Match complete normalized place names, not substrings inside country names
-  // (for example, "Algeria" must not be mistaken for "Alger").
-  const paddedQuery = ` ${q} `;
-  const city = Object.keys(cityTokens).find(key =>
-    cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
-  );
-  if (!city) return [];
-  const cityAliases = new Set([
-    normalize(city),
-    ...cityTokens[city].map(normalize)
-  ].map(value => value.replace(/\s/g, "")));
-  return curatedHotels.filter(hotel => {
-    const hotelCity = normalize(hotel.city).replace(/\s/g, "");
-    return cityAliases.has(hotelCity);
   });
 }
