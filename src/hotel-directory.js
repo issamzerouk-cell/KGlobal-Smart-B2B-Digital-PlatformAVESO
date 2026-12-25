@@ -144,8 +144,11 @@ export function findCuratedHotels(query) {
   });
   if (directMatches.length) return directMatches;
 
+  // Match complete normalized place names, not substrings inside country names
+  // (for example, "Algeria" must not be mistaken for "Alger").
+  const paddedQuery = ` ${q} `;
   const city = Object.keys(cityTokens).find(key =>
-    cityTokens[key].some(token => q.includes(normalize(token)))
+    cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
   );
   if (!city) return [];
   const cityAliases = new Set([
