@@ -148,8 +148,12 @@ export function findCuratedHotels(query) {
     cityTokens[key].some(token => q.includes(normalize(token)))
   );
   if (!city) return [];
-  const normalizedCity = normalize(city).replace(/\s/g, "");
-  return curatedHotels.filter(hotel =>
-    normalize(hotel.city).replace(/\s/g, "") === normalizedCity
-  );
+  const cityAliases = new Set([
+    normalize(city),
+    ...cityTokens[city].map(normalize)
+  ].map(value => value.replace(/\s/g, "")));
+  return curatedHotels.filter(hotel => {
+    const hotelCity = normalize(hotel.city).replace(/\s/g, "");
+    return cityAliases.has(hotelCity);
+  });
 }
