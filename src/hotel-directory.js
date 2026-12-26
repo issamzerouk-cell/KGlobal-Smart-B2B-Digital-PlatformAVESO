@@ -135,27 +135,41 @@ export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q) return [];
 
-  // Direct hotel-name searches take priority over destination matching.
-  const nameMatches = curatedHotels.filter(hotel => normalize(hotel.name).includes(q));
-  if (nameMatches.length) return nameMatches;
+  // Exact hotel names are unambiguous, even when the name contains a city.
+  const exactNameMatches = curatedHotels.filter(hotel => normalize(hotel.name) === q);
+  if (exactNameMatches.length) return exactNameMatches;
 
-  // Match known destinations before addresses, because a nearby town's
-  // address can mention its wider administrative region (El Eulma / Setif).
-  const paddedQuery = ` ${q} `;
+  // Treat a query as a destination only when it is a known city/district
+  // token, optionally followed by its country. This avoids interpreting
+  // "Sheraton Annaba Hotel" as a city search while keeping "Canary Wharf".
+  const countryWords = new Set([
+    "algeria","united","kingdom","states","state","usa","uae","emirates",
+    "china","singapore","france","germany","japan","south","korea",
+    "switzerland","india","saudi","arabia","qatar","canada","australia",
+    "turkey","italy","russia","portugal","spain","hong","kong"
+  ]);
+  const tokens = q.split(" ");
   const city = Object.keys(cityTokens).find(key =>
-    cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
+    cityTokens[key].some(token => {
+      const normalizedToken = normalize(token);
+      if (q === normalizedToken) return true;
+      if (!q.startsWith(normalizedToken + " ")) return false;
+      const remainder = q.slice(normalizedToken.length).trim().split(" ");
+      return remainder.length > 0 && remainder.every(word => countryWords.has(word));
+    })
   );
   if (city) {
     const cityAliases = new Set([
       normalize(city),
       ...cityTokens[city].map(normalize)
     ].map(value => value.split(" ").join("")));
-    return curatedHotels.filter(hotel => {
-      const hotelCity = normalize(hotel.city).split(" ").join("");
-      return cityAliases.has(hotelCity);
-    });
+    return curatedHotels.filter(hotel => cityAliases.has(normalize(hotel.city).split(" ").join("")));
   }
 
-  // Address lookup is a fallback only when no known city matched.
+  // Partial hotel-name matching follows destination matching so district
+  // searches return the full city collection, not one hotel whose name matches.
+  const nameMatches = curatedHotels.filter(hotel => normalize(hotel.name).includes(q));
+  if (nameMatches.length) return nameMatches;
+
   return curatedHotels.filter(hotel => normalize(hotel.address).includes(q));
 }
