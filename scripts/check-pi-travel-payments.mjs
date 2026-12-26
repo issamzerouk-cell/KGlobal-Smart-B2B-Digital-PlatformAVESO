@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import approve from '../api/payments/approve.js';
 import complete from '../api/payments/complete.js';
+import recover from '../api/payments/recover.js';
 
 function recorder() {
   return {
@@ -14,7 +15,7 @@ const names = ['SUPABASE_URL','VITE_SUPABASE_URL','SUPABASE_ANON_KEY','VITE_SUPA
 const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
 try {
   names.forEach(name => delete process.env[name]);
-  for (const handler of [approve, complete]) {
+  for (const handler of [approve, complete, recover]) {
     const method = recorder();
     await handler({ method: 'GET', headers: {} }, method);
     assert.equal(method.statusCode, 405);
