@@ -667,3 +667,6 @@ button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-sh
 .travel-quote-controls button{min-height:36px;padding:8px 12px;border:0;border-radius:8px;background:#6655df;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
 .travel-quote-controls button.secondary{background:#edf0f8;color:#35405f}
 @media(max-width:520px){.travel-quote-controls{align-items:stretch;flex-direction:column}.travel-quote-controls label,.travel-quote-controls input,.travel-quote-controls select{width:100%;max-width:none}}
+
+.nearby-hotel-request{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;border:0;border-radius:8px;background:linear-gradient(110deg,#6554df,#497be8);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.nearby-hotel-request:hover{filter:brightness(1.08);transform:translateY(-1px)}
