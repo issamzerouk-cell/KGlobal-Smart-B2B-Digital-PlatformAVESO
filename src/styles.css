@@ -618,3 +618,41 @@ button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-sh
  #directory .sector-search-cta .directory-search-btn{width:100%;min-height:48px}
  #directory .sector-chip{min-height:64px}
 }
+
+/* KAVESO travel and traveler community */
+.travel-community{background:linear-gradient(180deg,#f8f9ff 0%,#fff 100%);border-top:1px solid #e8eafb}
+.travel-hub-grid,.travel-community-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px;align-items:start}
+.travel-panel{min-width:0;padding:22px;border:1px solid #e3e7f4;border-radius:18px;background:#fff;box-shadow:0 12px 32px rgba(33,47,96,.06)}
+.travel-panel h3{margin:0;font:800 19px Manrope,sans-serif;color:#202b55}
+.travel-panel form{display:grid;gap:10px;margin-top:16px}
+.travel-panel label{font-size:12px;font-weight:750;color:#4b5678}
+.travel-panel input,.travel-panel textarea,.travel-panel select{width:100%;min-width:0;border:1px solid #dce2f0;border-radius:10px;padding:11px 12px;background:#fbfcff;color:#202b55;font:500 13px 'DM Sans',sans-serif}
+.travel-panel textarea{resize:vertical;min-height:94px}
+.travel-panel input:focus,.travel-panel textarea:focus,.travel-panel select:focus{outline:3px solid #e5e0ff;border-color:#7867e9}
+.travel-submit{min-height:43px;margin-top:4px;border:0;border-radius:10px;background:linear-gradient(110deg,#6554df,#497be8);color:#fff;font-weight:800;cursor:pointer}
+.travel-submit:disabled,.travel-action:disabled{opacity:.5;cursor:not-allowed}
+.travel-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.travel-date-grid>div{display:grid;gap:8px;min-width:0}
+.travel-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.travel-panel-heading span,.travel-post-date,.travel-trip-card small{font-size:11px;color:#77809c}
+.travel-post-card,.travel-trip-card{padding:15px 0;border-top:1px solid #edf0f7}
+.travel-post-card:first-child,.travel-trip-card:first-child{border-top:0;padding-top:0}
+.travel-post-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.travel-author{color:#29345e;font-size:13px}
+.travel-destination-pill{display:inline-flex;margin:9px 0 0;padding:5px 9px;border-radius:999px;background:#f0edff;color:#5545c2;font-size:10px;font-weight:800}
+.travel-post-body{margin:10px 0;color:#3c4667;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.travel-post-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.travel-action{border:1px solid #e0e4f1;border-radius:8px;background:#fff;color:#4d5780;padding:7px 10px;font-size:11px;font-weight:750;cursor:pointer}
+.travel-action:hover{border-color:#9a8df1;background:#f7f5ff}
+.travel-comment-count{font-size:10px;color:#858da5}
+.travel-comment-form{display:flex!important;grid-template-columns:1fr auto!important;gap:7px!important;margin-top:10px!important}
+.travel-comment-form input{flex:1;min-width:0;padding:8px 10px}
+.travel-empty{padding:14px;border-radius:10px;background:#f7f8fc;color:#78819c;font-size:12px;line-height:1.6}
+.travel-trip-card{display:grid;gap:6px}
+.travel-trip-card strong{color:#29345e;font-size:13px}
+.travel-trip-destination{color:#6554df;font-size:12px;font-weight:750}
+.travel-trip-status{color:#7b849d;font-size:10px;text-transform:capitalize}
+.travel-status{min-height:20px;margin:16px 2px 4px;color:#5a4bc4;font-size:12px;font-weight:700}
+.travel-payment-note{margin:8px 2px 0;color:#78819a;font-size:11px;line-height:1.6}
+@media(max-width:760px){.travel-hub-grid,.travel-community-columns{grid-template-columns:1fr}.travel-panel{padding:17px}}
+@media(max-width:420px){.travel-date-grid{grid-template-columns:1fr}.travel-panel-heading{align-items:flex-start;flex-direction:column}}
