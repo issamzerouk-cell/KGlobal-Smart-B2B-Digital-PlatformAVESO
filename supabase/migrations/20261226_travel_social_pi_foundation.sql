@@ -223,8 +223,12 @@ create policy "Saved places owner only" on public.kaveso_travel_saved_places
 for all to authenticated using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
 
 drop policy if exists "Booking requests owner only" on public.kaveso_travel_booking_requests;
-create policy "Booking requests owner only" on public.kaveso_travel_booking_requests
-for select to authenticated using (auth.uid() = owner_id);
+drop policy if exists "Booking requests owner or KAVESO admin read" on public.kaveso_travel_booking_requests;
+create policy "Booking requests owner or KAVESO admin read" on public.kaveso_travel_booking_requests
+for select to authenticated using (
+  auth.uid() = owner_id
+  or exists (select 1 from public.kaveso_app_owner o where o.singleton = true and o.owner_user_id = auth.uid())
+);
 drop policy if exists "Booking requests owner create" on public.kaveso_travel_booking_requests;
 create policy "Booking requests owner create" on public.kaveso_travel_booking_requests
 for insert to authenticated with check (auth.uid() = owner_id);
@@ -232,6 +236,14 @@ drop policy if exists "Booking requests owner cancel" on public.kaveso_travel_bo
 create policy "Booking requests owner cancel" on public.kaveso_travel_booking_requests
 for update to authenticated using (auth.uid() = owner_id and status = 'pending')
 with check (auth.uid() = owner_id and status = 'cancelled');
+drop policy if exists "KAVESO owner manages travel quotes" on public.kaveso_travel_booking_requests;
+create policy "KAVESO owner manages travel quotes" on public.kaveso_travel_booking_requests
+for update to authenticated
+using (exists (select 1 from public.kaveso_app_owner o where o.singleton = true and o.owner_user_id = auth.uid()))
+with check (
+  exists (select 1 from public.kaveso_app_owner o where o.singleton = true and o.owner_user_id = auth.uid())
+  and status in ('pending','quoted','accepted','rejected','cancelled')
+);
 
 drop policy if exists "Pi travel payments owner read" on public.kaveso_pi_travel_payments;
 create policy "Pi travel payments owner read" on public.kaveso_pi_travel_payments
