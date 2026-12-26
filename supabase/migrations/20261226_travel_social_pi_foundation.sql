@@ -87,6 +87,7 @@ create table if not exists public.kaveso_travel_booking_requests (
   guests integer not null default 1 check (guests between 1 and 20),
   message text not null default '',
   status text not null default 'pending' check (status in ('pending','quoted','accepted','rejected','cancelled')),
+  payment_status text not null default 'unpaid' check (payment_status in ('unpaid','pending','paid','failed')),
   quoted_amount numeric(18,8),
   quoted_currency text,
   created_at timestamptz not null default now(),
