@@ -433,6 +433,26 @@
       </form>
     </article>
   </div>
+  <article class="travel-panel travel-booking-panel">
+    <h3>Request a hotel reservation</h3>
+    <p class="muted">Send a request to the hotel or travel provider. It is not a confirmed reservation until the provider accepts it.</p>
+    <form id="travelBookingForm">
+      <label for="travelHotelName">Hotel name</label>
+      <input id="travelHotelName" required maxlength="180" placeholder="Choose a hotel from the directory">
+      <label for="travelHotelRef">Hotel reference (optional)</label>
+      <input id="travelHotelRef" maxlength="100" placeholder="Hotel listing reference">
+      <div class="travel-date-grid">
+        <div><label for="travelCheckIn">Check-in</label><input id="travelCheckIn" type="date" required></div>
+        <div><label for="travelCheckOut">Check-out</label><input id="travelCheckOut" type="date" required></div>
+      </div>
+      <label for="travelGuests">Guests</label>
+      <input id="travelGuests" type="number" min="1" max="20" value="1" required>
+      <label for="travelBookingMessage">Message to provider (optional)</label>
+      <textarea id="travelBookingMessage" maxlength="2000" rows="3" placeholder="Room type, accessibility or other requirements"></textarea>
+      <button class="travel-submit" type="submit">Send hotel request</button>
+    </form>
+    <div id="travelBookingRequests" class="travel-booking-requests"><p class="travel-empty">Your hotel requests will appear here.</p></div>
+  </article>
   <div class="travel-community-columns">
     <article class="travel-panel travel-feed-panel">
       <div class="travel-panel-heading"><h3>Traveler community</h3><span>Public travel feed</span></div>
