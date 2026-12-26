@@ -241,7 +241,7 @@ window.addEventListener("click", async event => {
       panel.innerHTML=mallNote+"<p>"+t("approx")+"</p>"+hotels.map(h=>{
         const mapUrl="https://www.openstreetmap.org/?mlat="+h.lat+"&mlon="+h.lon+"#map=17/"+h.lat+"/"+h.lon;
         const requestButton='<button type="button" class="nearby-hotel-request" data-hotel-request data-hotel-name="'+escapeHtml(h.name)+'" data-hotel-ref="osm">'+t("request")+'</button>';
-        const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\\/\\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">' + t("website") + '</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'')+requestButton;
+        const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&(h.website.startsWith('http://')||h.website.startsWith('https://'))?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">' + t("website") + '</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'')+requestButton;
         return '<article class="nearby-hotel"><strong>'+escapeHtml(h.name)+'</strong><small>'+h.distance.toFixed(1)+' km '+t("distance")+(h.address?' · '+escapeHtml(h.address):'')+'</small>'+links+'</article>';
       }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
       const curatedPanel=document.createElement("div");
