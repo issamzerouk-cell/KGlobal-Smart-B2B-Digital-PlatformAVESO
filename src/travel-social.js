@@ -4,6 +4,7 @@
   const tripsList = $('#travelTripsList');
   const postForm = $('#travelPostForm');
   const tripForm = $('#travelTripForm');
+  const bookingForm = $('#travelBookingForm');
   const status = $('#travelStatus');
   if (!feed || !postForm || !tripForm) return;
 
