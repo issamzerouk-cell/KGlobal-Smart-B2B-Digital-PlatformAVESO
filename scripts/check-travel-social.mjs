@@ -7,6 +7,7 @@ const translations = readFileSync(new URL('../public/js/language.js', import.met
 const migration = readFileSync(new URL('../supabase/migrations/20261226_travel_social_pi_foundation.sql', import.meta.url), 'utf8');
 const approve = readFileSync(new URL('../api/payments/approve.js', import.meta.url), 'utf8');
 const complete = readFileSync(new URL('../api/payments/complete.js', import.meta.url), 'utf8');
+const recover = readFileSync(new URL('../api/payments/recover.js', import.meta.url), 'utf8');
 
 for (const id of ['travel-community','travelPostForm','travelTripForm','travelBookingForm','travelFeed','travelTripsList','travelBookingRequests']) {
   assert.ok(html.includes('id="' + id + '"'), 'Travel interface must contain #' + id);
@@ -28,4 +29,6 @@ assert.ok(approve.includes('payment.user_uid !== session.piUid'), 'Payment appro
 assert.ok(approve.includes('request.quoted_amount') && approve.includes('request.quoted_currency'), 'Payment approval must validate supplier quote on server');
 assert.ok(complete.includes('transaction_verified') && complete.includes('developer_completed'), 'Payment completion must require Pi server and blockchain verification');
 assert.ok(complete.includes("payment_status: 'paid'"), 'Travel request can be marked paid only after verified Pi completion');
+assert.ok(recover.includes('transaction_verified') && recover.includes('developer_completed'), 'Incomplete payments must be recovered only after Pi verification');
+assert.ok(migration.includes('KAVESO owner manages travel quotes'), 'Only the designated KAVESO owner can manage hotel quotes');
 console.log('KAVESO travel and social integrity checks passed.');
