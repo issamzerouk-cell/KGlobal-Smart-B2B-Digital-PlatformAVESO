@@ -245,6 +245,11 @@ with check (
   and status in ('pending','quoted','accepted','rejected','cancelled')
 );
 
+-- Authenticated users may cancel their own pending requests; only trusted server code
+-- may change payment_status after Pi confirms blockchain completion.
+revoke update on public.kaveso_travel_booking_requests from authenticated;
+grant update (status, quoted_amount, quoted_currency, updated_at) on public.kaveso_travel_booking_requests to authenticated;
+
 drop policy if exists "Pi travel payments owner read" on public.kaveso_pi_travel_payments;
 create policy "Pi travel payments owner read" on public.kaveso_pi_travel_payments
 for select to authenticated using (auth.uid() = owner_id);
