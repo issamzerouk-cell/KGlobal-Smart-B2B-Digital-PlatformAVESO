@@ -135,12 +135,12 @@ export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q) return [];
 
-  // Exact/partial hotel-name matches must win over city matching.
+  // Direct hotel-name searches take priority over destination matching.
   const nameMatches = curatedHotels.filter(hotel => normalize(hotel.name).includes(q));
   if (nameMatches.length) return nameMatches;
 
-  // Resolve destination searches before address matching: a nearby town may
-  // mention its larger region in the address (e.g. El Eulma, Sétif, Algeria).
+  // Match known destinations before addresses, because a nearby town's
+  // address can mention its wider administrative region (El Eulma / Setif).
   const paddedQuery = ` ${q} `;
   const city = Object.keys(cityTokens).find(key =>
     cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
@@ -149,13 +149,13 @@ export function findCuratedHotels(query) {
     const cityAliases = new Set([
       normalize(city),
       ...cityTokens[city].map(normalize)
-    ].map(value => value.replace(/\s/g, "")));
+    ].map(value => value.split(" ").join("")));
     return curatedHotels.filter(hotel => {
-      const hotelCity = normalize(hotel.city).replace(/\s/g, "");
+      const hotelCity = normalize(hotel.city).split(" ").join("");
       return cityAliases.has(hotelCity);
     });
   }
 
-  // Only use address matching when no known destination was identified.
+  // Address lookup is a fallback only when no known city matched.
   return curatedHotels.filter(hotel => normalize(hotel.address).includes(q));
 }
