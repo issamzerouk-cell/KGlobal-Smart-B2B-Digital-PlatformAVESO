@@ -34,6 +34,9 @@ let authMode = 'signin';
 const companyDialog = $('#companyDialog');
 const companyForm = $('#companyForm');
 let currentUser = null;
+// Read-only bridge for companion modules; this exposes only the public Supabase client and current session user.
+window.kavesoGetSupabase = () => supabase;
+window.kavesoGetCurrentUser = () => currentUser;
 let kavesoReviewRows = [];
 let kavesoReviewFilter = 'all';
 let kavesoReviewSearch = '';
@@ -238,6 +241,7 @@ async function loadProfileIdentity(user) {
 
 function showSession(user) {
   currentUser = user || null;
+  window.dispatchEvent(new CustomEvent('kaveso-auth-state-changed', { detail: { user: currentUser } }));
   if (!accountBtn) return;
   const signedIn = Boolean(user);
   accountBtn.textContent = signedIn ? (user.email || 'My account') : 'Sign in / Register';
