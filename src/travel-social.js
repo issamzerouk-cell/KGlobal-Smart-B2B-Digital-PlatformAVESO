@@ -348,6 +348,37 @@
     await loadBookingRequests();
   });
 
+  async function recoverIncompletePiPayment() {
+    const incomplete = window.__KAVESO_INCOMPLETE_PI_PAYMENT__;
+    const client = supabase();
+    if (!incomplete?.identifier || !client || !currentUser()?.app_metadata?.pi_uid) return;
+    const { data, error } = await client.auth.getSession();
+    const token = data?.session?.access_token;
+    if (error || !token) return;
+    try {
+      const response = await fetch('/api/payments/recover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, Accept: 'application/json' },
+        body: JSON.stringify({ paymentId: incomplete.identifier })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (result.completed) {
+        delete window.__KAVESO_INCOMPLETE_PI_PAYMENT__;
+        say('An interrupted Pi payment was securely recovered and verified. The hotel provider must still confirm the reservation.');
+        await loadBookingRequests();
+      } else if (result.cancelled) {
+        delete window.__KAVESO_INCOMPLETE_PI_PAYMENT__;
+        say('The interrupted Pi payment was cancelled. No hotel reservation was confirmed.');
+      } else if (result.pending) {
+        say('An earlier Pi payment is still awaiting blockchain verification. Do not submit another payment.');
+      } else if (!response.ok) {
+        say(result.error || 'The interrupted Pi payment could not yet be recovered. Do not pay again.');
+      }
+    } catch {
+      say('The interrupted Pi payment could not be checked because the connection was interrupted. Do not pay again.');
+    }
+  }
+
   async function refresh() {
     const user = currentUser();
     if (user) await ensureTravelProfile(user);
@@ -360,6 +391,6 @@
   }
 
   window.addEventListener('kaveso-auth-state-changed', refresh);
-  window.addEventListener('kaveso-pi-session-result', event => { if (event.detail?.ok) refresh(); });
+  window.addEventListener('kaveso-pi-session-result', event => { if (event.detail?.ok) { refresh(); recoverIncompletePiPayment(); } });
   refresh();
 })();
