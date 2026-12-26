@@ -32,7 +32,7 @@ The browser client reads only these public environment variables:
 
 Never expose a Supabase `service_role` key in frontend code or any `VITE_*` variable.
 
-Pi sign-in also requires these server-only Vercel Production environment variables: `SUPABASE_URL` (or `VITE_SUPABASE_URL`), `SUPABASE_ANON_KEY` (or `VITE_SUPABASE_ANON_KEY`), `SUPABASE_SERVICE_ROLE_KEY`, and `KAVESO_PI_AUTH_SECRET` (at least 32 characters). The service-role key and Pi auth secret must never use a `VITE_` prefix or be exposed to browser code.
+Pi sign-in also requires these server-only Vercel Production environment variables: `SUPABASE_URL` (or `VITE_SUPABASE_URL`), `SUPABASE_ANON_KEY` (or `VITE_SUPABASE_ANON_KEY`), `SUPABASE_SERVICE_ROLE_KEY`, and `KAVESO_PI_AUTH_SECRET` (at least 32 characters). Pi travel checkout additionally requires the Pi Developer Portal Server API Key as `PI_API_KEY`. `PI_API_KEY`, the service-role key and the Pi auth secret must never use a `VITE_` prefix or be exposed to browser code.
 
 The base schema is in `supabase/schema.sql`. For a new Supabase project, review and apply the SQL files in this dependency order, one at a time, verifying each succeeds before proceeding:
 
