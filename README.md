@@ -21,6 +21,8 @@ The current AI matching experience is a transparent keyword/sector discovery pro
 
 The current business directory also includes demonstration/public directory entries. Those entries are not verified KAVESO members.
 
+The travel/social database foundation is being added incrementally. Until supplier inventory and server-verified Pi payment completion are connected, KAVESO must label hotel actions as booking requests or inquiries—not confirmed reservations—and must never show a request as paid before Pi server-side completion.
+
 ## Supabase configuration
 
 The browser client reads only these public environment variables:
@@ -44,6 +46,7 @@ The base schema is in `supabase/schema.sql`. For a new Supabase project, review 
 8. `supabase/migrations/20261219_owner_audit_log.sql` — owner audit trail; requires the owner-check function from step 6.
 9. `supabase/migrations/20261220_pi_identity_links.sql` — private Pi UID-to-Supabase-user mapping; required for Pi sign-in and grants access only to `service_role`.
 10. `supabase/migrations/20261222_public_directory.sql` — public read-only company directory schema and starter listings. This migration includes the public-directory seed; do not also run `supabase/public-directory-seed.sql` unless you have checked the existing schema first.
+11. `supabase/migrations/20261226_travel_social_pi_foundation.sql` — traveler profiles, follow relationships, trip plans, social posts/comments/likes, saved destinations, hotel booking requests, and private Pi payment audit records. Booking requests are inquiries only; they are not confirmed hotel reservations. Apply only after reviewing existing objects and RLS policies.
 
 For an existing project, do not replay this sequence blindly. Compare its actual tables, columns, constraints, triggers and RLS policies first; apply only missing compatible changes. The owner registry must contain the authenticated application owner's user ID before owner-only dashboard actions can work. After the intended owner has registered, use `supabase/operations/link_kaveso_owner.sql`: replace its placeholder email, run it once in the Supabase SQL Editor as project administrator, and verify the returned owner row. The script intentionally fails if the account is not registered or the singleton registry row is missing. Do not assign owner access to an unverified account.
 
