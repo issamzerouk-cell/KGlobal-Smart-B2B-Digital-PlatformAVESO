@@ -135,17 +135,12 @@ export function findCuratedHotels(query) {
   const q = normalize(query);
   if (!q) return [];
 
-  // Prefer a direct hotel-name or sufficiently specific address match.
-  // This prevents a hotel name containing a city token (e.g. Sheraton Annaba)
-  // from being mistaken for a city-wide search.
-  const directMatches = curatedHotels.filter(hotel => {
-    const name = normalize(hotel.name);
-    const address = normalize(hotel.address);
-    return name === q || name.includes(q) || (q.length >= 8 && address.includes(q));
-  });
-  if (directMatches.length) return directMatches;
+  // Exact/partial hotel-name matches must win over city matching.
+  const nameMatches = curatedHotels.filter(hotel => normalize(hotel.name).includes(q));
+  if (nameMatches.length) return nameMatches;
 
-  // Resolve known cities and business districts for broader destination searches.
+  // Resolve destination searches before address matching: a nearby town may
+  // mention its larger region in the address (e.g. El Eulma, Sétif, Algeria).
   const paddedQuery = ` ${q} `;
   const city = Object.keys(cityTokens).find(key =>
     cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
@@ -154,11 +149,13 @@ export function findCuratedHotels(query) {
     const cityAliases = new Set([
       normalize(city),
       ...cityTokens[city].map(normalize)
-    ].map(value => value.replace(/\\s/g, "")));
+    ].map(value => value.replace(/\s/g, "")));
     return curatedHotels.filter(hotel => {
-      const hotelCity = normalize(hotel.city).replace(/\\s/g, "");
+      const hotelCity = normalize(hotel.city).replace(/\s/g, "");
       return cityAliases.has(hotelCity);
     });
   }
-  return [];
+
+  // Only use address matching when no known destination was identified.
+  return curatedHotels.filter(hotel => normalize(hotel.address).includes(q));
 }
