@@ -10,10 +10,12 @@
     "check:localization": "node scripts/check-localization.mjs",
     "check:features": "node scripts/check-feature-integrity.mjs",
     "check:inline": "node scripts/check-inline-scripts.mjs",
-    "prebuild": "npm run check:localization && npm run check:inline && npm run check:features && npm run check:directory && npm run check:hotel-api && npm run check:hotel-directory && npm run check:pi-auth",
+    "prebuild": "npm run check:localization && npm run check:inline && npm run check:features && npm run check:directory && npm run check:hotel-api && npm run check:hotel-directory && npm run check:pi-auth && npm run check:travel-social && npm run check:pi-payments",
     "check:directory": "node scripts/check-public-directory.mjs",
     "check:hotel-api": "node scripts/check-hotel-api.mjs",
     "check:pi-auth": "node scripts/check-pi-auth-api.mjs",
+    "check:travel-social": "node scripts/check-travel-social.mjs",
+    "check:pi-payments": "node scripts/check-pi-travel-payments.mjs",
     "check:hotel-directory": "node scripts/check-hotel-directory.mjs"
   },
   "dependencies": {
