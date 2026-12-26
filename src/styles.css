@@ -656,3 +656,7 @@ button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-sh
 .travel-payment-note{margin:8px 2px 0;color:#78819a;font-size:11px;line-height:1.6}
 @media(max-width:760px){.travel-hub-grid,.travel-community-columns{grid-template-columns:1fr}.travel-panel{padding:17px}}
 @media(max-width:420px){.travel-date-grid{grid-template-columns:1fr}.travel-panel-heading{align-items:flex-start;flex-direction:column}}
+
+.travel-booking-panel{margin-top:18px}
+.travel-booking-requests{margin-top:15px;border-top:1px solid #edf0f7}
+.travel-booking-requests .travel-trip-card:last-child{padding-bottom:0}
