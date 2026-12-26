@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const social = readFileSync(new URL('../src/travel-social.js', import.meta.url), 'utf8');
+const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
 const translations = readFileSync(new URL('../public/js/language.js', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261226_travel_social_pi_foundation.sql', import.meta.url), 'utf8');
 const approve = readFileSync(new URL('../api/payments/approve.js', import.meta.url), 'utf8');
 const complete = readFileSync(new URL('../api/payments/complete.js', import.meta.url), 'utf8');
 const recover = readFileSync(new URL('../api/payments/recover.js', import.meta.url), 'utf8');
 
-for (const id of ['travel-community','travelPostForm','travelTripForm','travelBookingForm','travelFeed','travelTripsList','travelBookingRequests']) {
+for (const id of ['travel-community','travelPostForm','travelTripForm','travelBookingForm','travelFeed','travelTripsList','travelBookingRequests','ownerTravelRequestsPanel','ownerTravelRequestsList']) {
   assert.ok(html.includes('id="' + id + '"'), 'Travel interface must contain #' + id);
 }
 assert.ok(html.includes('/src/travel-social.js'), 'Travel community module must be loaded');
@@ -31,4 +32,5 @@ assert.ok(complete.includes('transaction_verified') && complete.includes('develo
 assert.ok(complete.includes("payment_status: 'paid'"), 'Travel request can be marked paid only after verified Pi completion');
 assert.ok(recover.includes('transaction_verified') && recover.includes('developer_completed'), 'Incomplete payments must be recovered only after Pi verification');
 assert.ok(migration.includes('KAVESO owner manages travel quotes'), 'Only the designated KAVESO owner can manage hotel quotes');
+assert.ok(backend.includes('loadOwnerTravelRequests') && backend.includes('data-save-travel-quote'), 'Owner must have a working supplier quote desk');
 console.log('KAVESO travel and social integrity checks passed.');
