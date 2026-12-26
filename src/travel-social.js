@@ -202,12 +202,80 @@
     await loadTrips();
   });
 
+  async function loadBookingRequests() {
+    const client = supabase();
+    const user = currentUser();
+    const target = $('#travelBookingRequests');
+    if (!target) return;
+    target.replaceChildren();
+    if (!client || !user) {
+      target.append(node('p', 'travel-empty', 'Sign in to view your hotel requests.'));
+      return;
+    }
+    const { data, error } = await client.from('kaveso_travel_booking_requests')
+      .select('id,hotel_name,check_in,check_out,guests,status,payment_status,quoted_amount,quoted_currency,created_at')
+      .eq('owner_id', user.id).order('created_at', { ascending: false }).limit(10);
+    if (error) {
+      target.append(node('p', 'travel-empty', 'Hotel request services are unavailable. Apply the travel migration first.'));
+      return;
+    }
+    if (!data?.length) {
+      target.append(node('p', 'travel-empty', 'Your hotel requests will appear here.'));
+      return;
+    }
+    data.forEach(request => {
+      const card = node('article', 'travel-trip-card');
+      card.append(node('strong', '', request.hotel_name));
+      card.append(node('span', 'travel-trip-destination', dateLabel(request.check_in) + ' – ' + dateLabel(request.check_out) + ' · ' + request.guests + ' guests'));
+      card.append(node('small', 'travel-trip-status', 'Request: ' + request.status + ' · Payment: ' + request.payment_status));
+      if (request.quoted_amount && request.quoted_currency) {
+        card.append(node('small', 'muted', 'Provider quote: ' + request.quoted_amount + ' ' + request.quoted_currency));
+      }
+      if (request.status === 'quoted' && request.quoted_amount && request.quoted_currency === 'Pi' && request.payment_status === 'unpaid') {
+        card.append(node('small', 'muted', 'Pi checkout will appear here once the secure payment service is configured.'));
+      }
+      target.append(card);
+    });
+  }
+
+  bookingForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const client = supabase();
+    const user = currentUser();
+    if (!client || !user) { say('Please sign in first.'); return; }
+    const checkIn = $('#travelCheckIn')?.value || '';
+    const checkOut = $('#travelCheckOut')?.value || '';
+    if (!checkIn || !checkOut || checkOut <= checkIn) {
+      say('Check-out must be later than check-in.');
+      return;
+    }
+    const button = $('button[type="submit"]', bookingForm);
+    button.disabled = true;
+    const hotelName = $('#travelHotelName')?.value.trim() || '';
+    const { error } = await client.from('kaveso_travel_booking_requests').insert({
+      owner_id: user.id,
+      hotel_ref: $('#travelHotelRef')?.value.trim() || hotelName,
+      hotel_name: hotelName,
+      check_in: checkIn,
+      check_out: checkOut,
+      guests: Number($('#travelGuests')?.value || 1),
+      message: $('#travelBookingMessage')?.value.trim() || ''
+    });
+    button.disabled = false;
+    if (error) { say('Hotel request could not be sent: ' + error.message); return; }
+    bookingForm.reset();
+    $('#travelGuests').value = '1';
+    say('Your hotel request was sent. It is not a confirmed reservation yet.');
+    await loadBookingRequests();
+  });
+
   async function refresh() {
     const user = currentUser();
     if (user) await ensureTravelProfile(user);
-    await Promise.all([loadFeed(), loadTrips()]);
+    await Promise.all([loadFeed(), loadTrips(), loadBookingRequests()]);
     postForm.querySelectorAll('input,textarea,select,button').forEach(el => { el.disabled = !user; });
     tripForm.querySelectorAll('input,textarea,select,button').forEach(el => { el.disabled = !user; });
+    bookingForm?.querySelectorAll('input,textarea,select,button').forEach(el => { el.disabled = !user; });
     if (!user) say('Sign in to share trips and posts.');
     else say('');
   }
