@@ -6,7 +6,8 @@ function setStatus(message) {
 }
 
 function incompletePaymentFound(payment) {
-  console.info('Pi reported an incomplete payment:', payment?.identifier || 'unknown');
+  const identifier = typeof payment?.identifier === 'string' ? payment.identifier : '';
+  if (identifier) window.__KAVESO_INCOMPLETE_PI_PAYMENT__ = { identifier };
 }
 
 window.addEventListener('kaveso-pi-session-result', (event) => {
