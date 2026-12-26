@@ -52,7 +52,7 @@ button?.addEventListener('click', async () => {
     const ready = await piInitialization;
     if (!ready || !window.Pi) throw new Error('Pi SDK is not ready. Reopen KAVESO in Pi Browser and try again.');
     setStatus('Waiting for Pi sign-in approval…');
-    const auth = await window.Pi.authenticate(['username'], incompletePaymentFound);
+    const auth = await window.Pi.authenticate(['username', 'payments'], incompletePaymentFound);
     if (!auth?.accessToken) throw new Error('Pi did not return an access token.');
     setStatus('Verifying your Pi identity securely…');
     const response = await fetch('/api/auth/pi-session', {
