@@ -203,6 +203,77 @@
     await loadTrips();
   });
 
+  async function startPiTravelPayment(request, button) {
+    const client = supabase();
+    const user = currentUser();
+    if (!client || !user) { say('Please sign in first.'); return; }
+    if (!user.app_metadata?.pi_uid) {
+      say('Sign in with Pi to pay.');
+      $('#piLoginBtn')?.click();
+      return;
+    }
+    if (!window.Pi || window.__KAVESO_PI_INITIALIZED__ !== true) {
+      say('Pi payment is available only after the Pi SDK is ready in Pi Browser.');
+      return;
+    }
+    const { data, error } = await client.auth.getSession();
+    const accessToken = data?.session?.access_token;
+    if (error || !accessToken) { say('Your secure KAVESO session has expired. Sign in again.'); return; }
+    button.disabled = true;
+    const paymentData = {
+      amount: Number(request.quoted_amount),
+      memo: 'KAVESO hotel request ' + request.id,
+      metadata: { kaveso_product: 'travel_booking_request', booking_request_id: request.id }
+    };
+    try {
+      window.Pi.createPayment(paymentData, {
+        onReadyForServerApproval: async paymentId => {
+          try {
+            const response = await fetch('/api/payments/approve', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken, Accept: 'application/json' },
+              body: JSON.stringify({ paymentId, bookingRequestId: request.id })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.approved) throw new Error(result.error || 'KAVESO could not approve this Pi payment.');
+            say('Pi payment approved. Waiting for blockchain confirmation.');
+          } catch (error) {
+            say(error?.message || 'Pi payment approval failed. No booking payment has been confirmed.');
+            button.disabled = false;
+            throw error;
+          }
+        },
+        onReadyForServerCompletion: async (paymentId, txid) => {
+          try {
+            const response = await fetch('/api/payments/complete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken, Accept: 'application/json' },
+              body: JSON.stringify({ paymentId, bookingRequestId: request.id, txid })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.completed) throw new Error(result.error || 'Pi has not verified the blockchain transaction.');
+            say('Pi payment completed and verified. The hotel provider must still confirm the reservation.');
+            await loadBookingRequests();
+          } catch (error) {
+            say(error?.message || 'Pi payment completion is still pending. Do not pay again.');
+            button.disabled = false;
+          }
+        },
+        onCancel: () => {
+          say('Pi payment cancelled.');
+          button.disabled = false;
+        },
+        onError: error => {
+          say(error?.message || 'Pi payment could not be completed.');
+          button.disabled = false;
+        }
+      });
+    } catch (error) {
+      say(error?.message || 'Could not open Pi payment.');
+      button.disabled = false;
+    }
+  }
+
   async function loadBookingRequests() {
     const client = supabase();
     const user = currentUser();
@@ -232,8 +303,15 @@
       if (request.quoted_amount && request.quoted_currency) {
         card.append(node('small', 'muted', 'Provider quote: ' + request.quoted_amount + ' ' + request.quoted_currency));
       }
-      if (request.status === 'quoted' && request.quoted_amount && request.quoted_currency === 'Pi' && request.payment_status === 'unpaid') {
-        card.append(node('small', 'muted', 'Pi checkout will appear here once the secure payment service is configured.'));
+      if (request.status === 'quoted' && Number(request.quoted_amount) > 0 && String(request.quoted_currency || '').toLowerCase() === 'pi' && request.payment_status === 'unpaid') {
+        const pay = node('button', 'travel-action travel-pay-button', 'Pay with Pi · ' + request.quoted_amount);
+        pay.type = 'button';
+        pay.addEventListener('click', () => startPiTravelPayment(request, pay));
+        card.append(pay);
+      } else if (request.payment_status === 'pending') {
+        card.append(node('small', 'muted', 'Pi payment awaiting confirmation.'));
+      } else if (request.payment_status === 'paid') {
+        card.append(node('small', 'travel-trip-status', 'Payment confirmed by Pi; hotel reservation still awaits provider confirmation.'));
       }
       target.append(card);
     });
