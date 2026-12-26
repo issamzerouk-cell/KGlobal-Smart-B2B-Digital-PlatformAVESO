@@ -81,8 +81,9 @@ const renderCuratedHotels = (panel, query) => {
       const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + ", " + h.address);
       const website = h.website ? '<a href="' + escapeHtml(h.website) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.website) + ' ↗</a>' : "";
       const phone = h.phone ? '<small>' + escapeHtml(h.phone) + '</small>' : "";
+      const requestButton = '<button type="button" class="nearby-hotel-request" data-hotel-request data-hotel-name="' + escapeHtml(h.name) + '" data-hotel-ref="' + escapeHtml(h.id) + '">' + escapeHtml(copy.request) + '</button>';
       return '<article class="nearby-hotel"><strong>' + escapeHtml(h.name) + '</strong><small>' + escapeHtml(h.address) + '</small>' + phone +
-        '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.map) + ' ↗</a>' + website +
+        '<a href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.map) + ' ↗</a>' + website + requestButton +
         '<small>' + escapeHtml(copy.source) + ': <a href="' + escapeHtml(h.source) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(copy.reference) + ' ↗</a></small></article>';
     }).join("") +
     '<p class="nearby-hotels-credit">' + escapeHtml(copy.disclaimer) + '</p>';
@@ -239,7 +240,8 @@ window.addEventListener("click", async event => {
       const mallNote=place.mall?'<p><strong>'+escapeHtml(extra("mall"))+':</strong> '+escapeHtml(place.mall.name)+' · '+escapeHtml(place.mall.city)+', '+escapeHtml(place.mall.country)+' · <a href="'+escapeHtml(place.mall.website)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(extra("mallWebsite"))+' ↗</a></p>':'';
       panel.innerHTML=mallNote+"<p>"+t("approx")+"</p>"+hotels.map(h=>{
         const mapUrl="https://www.openstreetmap.org/?mlat="+h.lat+"&mlon="+h.lon+"#map=17/"+h.lat+"/"+h.lon;
-        const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\/\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">' + t("website") + '</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'');
+        const requestButton='<button type="button" class="nearby-hotel-request" data-hotel-request data-hotel-name="'+escapeHtml(h.name)+'" data-hotel-ref="osm">'+t("request")+'</button>';
+        const links='<a href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">'+t("map")+'</a>'+(h.website&&/^https?:\\/\\//i.test(h.website)?'<a href="'+escapeHtml(h.website)+'" target="_blank" rel="noopener noreferrer">' + t("website") + '</a>':'')+(h.phone?'<small>'+escapeHtml(h.phone)+'</small>':'')+requestButton;
         return '<article class="nearby-hotel"><strong>'+escapeHtml(h.name)+'</strong><small>'+h.distance.toFixed(1)+' km '+t("distance")+(h.address?' · '+escapeHtml(h.address):'')+'</small>'+links+'</article>';
       }).join("")+'<p class="nearby-hotels-credit">'+t("attribution")+'</p>';
       const curatedPanel=document.createElement("div");
