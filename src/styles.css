@@ -660,3 +660,10 @@ button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-sh
 .travel-booking-panel{margin-top:18px}
 .travel-booking-requests{margin-top:15px;border-top:1px solid #edf0f7}
 .travel-booking-requests .travel-trip-card:last-child{padding-bottom:0}
+
+.travel-quote-controls{display:flex;align-items:end;flex-wrap:wrap;gap:9px;margin-top:12px}
+.travel-quote-controls label{display:grid;gap:6px;min-width:120px;font-size:11px;font-weight:750;color:#4b5678}
+.travel-quote-controls input,.travel-quote-controls select{max-width:170px;padding:9px 10px;border:1px solid #dce2f0;border-radius:8px;background:#fff;color:#26345f}
+.travel-quote-controls button{min-height:36px;padding:8px 12px;border:0;border-radius:8px;background:#6655df;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.travel-quote-controls button.secondary{background:#edf0f8;color:#35405f}
+@media(max-width:520px){.travel-quote-controls{align-items:stretch;flex-direction:column}.travel-quote-controls label,.travel-quote-controls input,.travel-quote-controls select{width:100%;max-width:none}}
