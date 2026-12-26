@@ -264,7 +264,7 @@ function showSession(user) {
     if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
     notificationRefreshTimer = setInterval(loadNotifications, 45000);
     say('Signed in as ' + user.email);
-    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); loadNotifications(); }
+    if (configured) { loadMyCompanies(); loadTradeInquiries(); loadMyProducts(); loadPromotionDashboard(); loadOwnerCompanyReviews(); loadOwnerTravelRequests(); loadNotifications(); }
   } else {
     if (notificationRefreshTimer) clearInterval(notificationRefreshTimer);
     notificationRefreshTimer = null;
@@ -277,6 +277,8 @@ function showSession(user) {
     if (productsTarget) productsTarget.innerHTML = '<p class="my-company-empty">Sign in to view and manage your products.</p>';
     renderInquiryList($('#sentTradeInquiries'), [], 'Sign in to view your sent requests.');
     renderInquiryList($('#receivedTradeInquiries'), [], 'Sign in to view requests sent to your companies.');
+    const ownerTravelPanel = $('#ownerTravelRequestsPanel');
+    if (ownerTravelPanel) ownerTravelPanel.hidden = true;
     const ownerReviewPanel = $('#ownerCompanyReviewPanel');
     if (ownerReviewPanel) ownerReviewPanel.hidden = true;
     kavesoReviewRows = [];
@@ -380,6 +382,78 @@ async function loadPricingPlans() {
 }
 
 
+
+async function loadOwnerTravelRequests() {
+  const panel = $('#ownerTravelRequestsPanel');
+  const list = $('#ownerTravelRequestsList');
+  if (!panel || !list) return;
+  if (!currentUser || !supabase) { panel.hidden = true; return; }
+  const requestUserId = currentUser.id;
+  try {
+    const { data: ownerRow, error: ownerError } = await supabase.from('kaveso_app_owner')
+      .select('owner_user_id').eq('singleton', true).maybeSingle();
+    if (currentUser?.id !== requestUserId) return;
+    if (ownerError || ownerRow?.owner_user_id !== requestUserId) { panel.hidden = true; return; }
+    panel.hidden = false;
+    const { data, error } = await supabase.from('kaveso_travel_booking_requests')
+      .select('id,owner_id,hotel_name,check_in,check_out,guests,message,status,payment_status,quoted_amount,quoted_currency,created_at')
+      .in('status', ['pending','quoted']).order('created_at', { ascending: false }).limit(50);
+    if (currentUser?.id !== requestUserId) return;
+    if (error) {
+      list.innerHTML = '<p class="my-company-empty">Travel requests are unavailable. Apply the KAVESO travel migration first.</p>';
+      return;
+    }
+    list.innerHTML = (data || []).map(request => {
+      const locked = request.payment_status === 'paid' || request.payment_status === 'pending';
+      const currency = ['Pi','USD','EUR'].includes(request.quoted_currency) ? request.quoted_currency : 'Pi';
+      return '<article class="my-company-item" data-travel-quote-row="' + safe(request.id) + '">' +
+        '<div class="my-company-top"><strong>' + safe(request.hotel_name) + '</strong><span class="my-company-status">' + safe(request.status) + '</span></div>' +
+        '<p>' + safe(request.check_in) + ' – ' + safe(request.check_out) + ' · ' + safe(request.guests) + ' guests</p>' +
+        '<p>' + safe(request.message || 'No additional requirements supplied.') + '</p>' +
+        '<p class="muted">Payment state: ' + safe(request.payment_status) + (request.quoted_amount ? ' · Quote: ' + safe(request.quoted_amount) + ' ' + safe(request.quoted_currency) : '') + '</p>' +
+        (locked ? '<p class="muted">This request has a payment in progress or already paid. Quote changes are locked.</p>' :
+          '<div class="travel-quote-controls"><label>Supplier quote <input data-travel-quote-amount type="number" min="0.00000001" step="0.00000001" value="' + safe(request.quoted_amount || '') + '" placeholder="Amount"></label>' +
+          '<label>Currency <select data-travel-quote-currency><option value="Pi"' + (currency === 'Pi' ? ' selected' : '') + '>Pi</option><option value="USD"' + (currency === 'USD' ? ' selected' : '') + '>USD</option><option value="EUR"' + (currency === 'EUR' ? ' selected' : '') + '>EUR</option></select></label>' +
+          '<button type="button" data-save-travel-quote>Save quote</button><button type="button" data-reject-travel-request class="secondary">Reject request</button></div>') +
+        '</article>';
+    }).join('') || '<p class="my-company-empty">No open hotel requests.</p>';
+  } catch (error) {
+    if (currentUser?.id !== requestUserId) return;
+    list.textContent = 'Travel request desk could not be refreshed. Please try again.';
+    console.warn('KAVESO travel request desk:', error?.message || error);
+  }
+}
+
+$('#ownerTravelRequestsList')?.addEventListener('click', async event => {
+  const saveButton = event.target.closest('[data-save-travel-quote]');
+  const rejectButton = event.target.closest('[data-reject-travel-request]');
+  const actionButton = saveButton || rejectButton;
+  const row = actionButton?.closest('[data-travel-quote-row]');
+  if (!actionButton || !row || !currentUser || !supabase) return;
+  const ownerUserId = currentUser.id;
+  actionButton.disabled = true;
+  const update = rejectButton
+    ? { status: 'rejected', updated_at: new Date().toISOString() }
+    : {
+        status: 'quoted',
+        quoted_amount: Number(row.querySelector('[data-travel-quote-amount]')?.value),
+        quoted_currency: row.querySelector('[data-travel-quote-currency]')?.value || 'Pi',
+        updated_at: new Date().toISOString()
+      };
+  if (saveButton && (!(update.quoted_amount > 0) || !Number.isFinite(update.quoted_amount))) {
+    actionButton.disabled = false;
+    const message = $('#ownerTravelRequestsMessage');
+    if (message) message.textContent = 'Enter a valid supplier quote greater than zero.';
+    return;
+  }
+  const { error } = await supabase.from('kaveso_travel_booking_requests')
+    .update(update).eq('id', row.dataset.travelQuoteRow);
+  if (currentUser?.id !== ownerUserId) return;
+  actionButton.disabled = false;
+  const message = $('#ownerTravelRequestsMessage');
+  if (message) message.textContent = error ? 'Could not update this request: ' + error.message : (rejectButton ? 'Hotel request rejected.' : 'Supplier quote saved. The traveler can now review it.');
+  if (!error) await loadOwnerTravelRequests();
+});
 
 function renderOwnerCompanyReviewQueue() {
   const list = $('#ownerCompanyReviewList');
