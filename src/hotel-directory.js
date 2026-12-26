@@ -139,23 +139,25 @@ export function findCuratedHotels(query) {
   const exactNameMatches = curatedHotels.filter(hotel => normalize(hotel.name) === q);
   if (exactNameMatches.length) return exactNameMatches;
 
-  // Treat a query as a destination only when it is a known city/district
-  // token, optionally followed by its country. This avoids interpreting
-  // "Sheraton Annaba Hotel" as a city search while keeping "Canary Wharf".
+  // Recognize city and business-district searches with optional country/city
+  // qualifiers (e.g. "DIFC, Dubai" and "Canary Wharf, London").
   const countryWords = new Set([
     "algeria","united","kingdom","states","state","usa","uae","emirates",
     "china","singapore","france","germany","japan","south","korea",
     "switzerland","india","saudi","arabia","qatar","canada","australia",
     "turkey","italy","russia","portugal","spain","hong","kong"
   ]);
-  const tokens = q.split(" ");
+  const placeWords = new Set([
+    ...countryWords,
+    ...Object.values(cityTokens).flatMap(values => values.flatMap(value => normalize(value).split(" ")))
+  ]);
+  const paddedQuery = ` ${q} `;
   const city = Object.keys(cityTokens).find(key =>
     cityTokens[key].some(token => {
       const normalizedToken = normalize(token);
-      if (q === normalizedToken) return true;
-      if (!q.startsWith(normalizedToken + " ")) return false;
-      const remainder = q.slice(normalizedToken.length).trim().split(" ");
-      return remainder.length > 0 && remainder.every(word => countryWords.has(word));
+      if (!paddedQuery.includes(` ${normalizedToken} `)) return false;
+      const remainder = paddedQuery.replace(` ${normalizedToken} `, " ").trim().split(" ").filter(Boolean);
+      return remainder.every(word => placeWords.has(word));
     })
   );
   if (city) {
@@ -166,8 +168,7 @@ export function findCuratedHotels(query) {
     return curatedHotels.filter(hotel => cityAliases.has(normalize(hotel.city).split(" ").join("")));
   }
 
-  // Partial hotel-name matching follows destination matching so district
-  // searches return the full city collection, not one hotel whose name matches.
+  // Partial hotel-name matching follows destination matching.
   const nameMatches = curatedHotels.filter(hotel => normalize(hotel.name).includes(q));
   if (nameMatches.length) return nameMatches;
 
