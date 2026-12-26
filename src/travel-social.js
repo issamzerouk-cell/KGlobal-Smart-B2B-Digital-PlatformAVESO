@@ -379,6 +379,24 @@
     }
   }
 
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-hotel-request]');
+    if (!button) return;
+    const hotelName = button.dataset.hotelName || '';
+    const hotelRef = button.dataset.hotelRef || hotelName;
+    const nameInput = $('#travelHotelName');
+    const refInput = $('#travelHotelRef');
+    if (nameInput) nameInput.value = hotelName;
+    if (refInput) refInput.value = hotelRef;
+    bookingForm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!currentUser()) {
+      say('Sign in to request a hotel reservation.');
+      $('#accountBtn')?.click();
+    } else {
+      say('Hotel selected. Choose your dates and send the request to the provider.');
+    }
+  });
+
   async function refresh() {
     const user = currentUser();
     if (user) await ensureTravelProfile(user);
