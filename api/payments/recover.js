@@ -36,7 +36,8 @@ export default async function handler(req, res) {
       .eq('pi_payment_id', paymentId).eq('owner_id', session.user.id).maybeSingle();
     if (recordError || !record) return respond(res, 404, { error: 'No approved KAVESO travel payment was found for this Pi payment.' });
     if (record.status === 'completed') return respond(res, 200, { completed: true, paymentId, txid: record.txid });
-    if (!['approved','submitted'].includes(record.status)) return respond(res, 409, { error: 'This payment is not recoverable.' });
+    if (!record.booking_request_id) return respond(res, 409, { error: 'This Pi payment is not linked to a hotel request.' });
+    if (!['created','approved','submitted'].includes(record.status)) return respond(res, 409, { error: 'This payment is not recoverable.' });
 
     const lookup = await fetch(PI_API_BASE + '/payments/' + encodeURIComponent(paymentId), {
       headers: { Authorization: 'Key ' + session.piKey, Accept: 'application/json' },
