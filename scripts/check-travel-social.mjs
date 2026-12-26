@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const social = readFileSync(new URL('../src/travel-social.js', import.meta.url), 'utf8');
 const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
+const hotels = readFileSync(new URL('../src/nearby-hotels.js', import.meta.url), 'utf8');
 const translations = readFileSync(new URL('../public/js/language.js', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261226_travel_social_pi_foundation.sql', import.meta.url), 'utf8');
 const approve = readFileSync(new URL('../api/payments/approve.js', import.meta.url), 'utf8');
@@ -23,6 +24,7 @@ for (const locale of ['ar','fr','es','de','pt','zh','tr','it','ru','ja']) {
 }
 assert.ok(social.includes("from('kaveso_travel_posts')") && social.includes("from('kaveso_trips')"), 'Social feed and trip planner must use Supabase');
 assert.ok(social.includes("from('kaveso_travel_booking_requests')"), 'Hotel inquiry form must save requests');
+assert.ok(hotels.includes('data-hotel-request') && social.includes("closest('[data-hotel-request]')"), 'Hotel search results must link to the request form');
 assert.ok(social.includes('window.Pi.createPayment'), 'Quoted hotel requests must use Pi SDK checkout');
 assert.ok(social.includes("fetch('/api/payments/approve'") && social.includes("fetch('/api/payments/complete'"), 'Pi checkout must use server approval and completion');
 assert.ok(!social.includes('.innerHTML'), 'User-generated travel content must not be inserted with innerHTML');
