@@ -28,7 +28,7 @@ jobs:
       - name: Validate Pi authentication API syntax
         run: node --check api/auth/pi-session.js
       - name: Validate Pi travel payment API syntax
-        run: node --check api/payments/approve.js && node --check api/payments/complete.js
+        run: node --check api/payments/approve.js && node --check api/payments/complete.js && node --check api/payments/recover.js
       - name: Build production site
         run: npm run build
       - name: Check localization integrity
