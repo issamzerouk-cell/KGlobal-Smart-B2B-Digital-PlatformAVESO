@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const migration = readFileSync(new URL('../supabase/migrations/20261222_public_directory.sql', import.meta.url), 'utf8');
 const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
 const seed = readFileSync(new URL('../supabase/public-directory-seed.sql', import.meta.url), 'utf8');
+const directoryUi = readFileSync(new URL('../public/js/directory.js', import.meta.url), 'utf8');
 
 function check(name, condition) {
   assert.ok(condition, '[KAVESO directory guard] ' + name);
@@ -21,5 +22,6 @@ check('repeat-safe seed upsert', /on conflict \(source_url\) do update/i.test(mi
 check('starter seed stays aligned', /insert into public\.public_directory/i.test(seed) && /on conflict \(source_url\) do update/i.test(seed));
 check('backend reads public directory', /from\('public_directory'\)[\s\S]*?\.eq\('is_active', true\)/i.test(backend));
 check('bundled fallback remains available', /publicCompanies = PUBLIC_COMPANIES/i.test(backend));
+check('hotel lookup defaults to company city and country, not company name', /const companyFallback=company\?\[company\[4\],company\[2\]\]\.filter\(Boolean\)\.join\(', '\):selectedCompany/.test(directoryUi));
 
 console.log('KAVESO public directory checks passed.');
