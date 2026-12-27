@@ -24,6 +24,9 @@ for (const locale of ['ar','fr','es','de','pt','zh','tr','it','ru','ja']) {
 }
 assert.ok(social.includes("from('kaveso_travel_posts')") && social.includes("from('kaveso_trips')"), 'Social feed and trip planner must use Supabase');
 assert.ok(social.includes("from('kaveso_travel_booking_requests')"), 'Hotel inquiry form must save requests');
+assert.ok(social.includes('Choose a hotel before sending your request.'), 'Hotel requests must require a selected hotel');
+assert.ok(social.includes('guests < 1 || guests > 30'), 'Hotel requests must validate guest count');
+assert.ok(social.includes('finally {\n      button.disabled = false;\n    }'), 'Hotel request submit button must recover after network errors');
 assert.ok(hotels.includes('data-hotel-request') && social.includes("closest('[data-hotel-request]')"), 'Hotel search results must link to the request form');
 assert.ok(social.includes('window.Pi.createPayment'), 'Quoted hotel requests must use Pi SDK checkout');
 assert.ok(social.includes("fetch('/api/payments/approve'") && social.includes("fetch('/api/payments/complete'"), 'Pi checkout must use server approval and completion');
