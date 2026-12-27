@@ -64,7 +64,16 @@ export default async function handler(req, res) {
       .eq('pi_payment_id', paymentId).eq('booking_request_id', bookingRequestId)
       .eq('owner_id', session.user.id).maybeSingle();
     if (recordError || !record) return respond(res, 404, { error: 'Approved Pi payment record was not found for this account.' });
-    if (record.status === 'completed' && record.txid === txid) return respond(res, 200, { completed: true, paymentId, txid });
+    if (record.status === 'completed' && record.txid === txid) {
+      const { data: booking, error: bookingError } = await session.admin.from('kaveso_travel_booking_requests')
+        .update({ payment_status: 'paid', updated_at: new Date().toISOString() })
+        .eq('id', bookingRequestId).eq('owner_id', session.user.id).select('id').maybeSingle();
+      if (bookingError || !booking) {
+        console.error('KAVESO paid booking reconciliation failed:', bookingError?.message || 'Booking request not found.');
+        return respond(res, 503, { error: 'Pi payment is verified, but the hotel request status could not be synchronized. Retry this same payment reference; do not pay again.' });
+      }
+      return respond(res, 200, { completed: true, paymentId, txid });
+    }
     if (!['approved','submitted'].includes(record.status)) return respond(res, 409, { error: 'This payment is not awaiting blockchain completion.' });
 
     const payment = await readPiPayment(paymentId, session.piKey);
@@ -104,9 +113,13 @@ export default async function handler(req, res) {
       console.error('KAVESO Pi payment completion record failed:', updateError.message);
       return respond(res, 503, { error: 'Pi confirmed the transaction, but KAVESO could not update its payment record. Contact support with the transaction ID.' });
     }
-    await session.admin.from('kaveso_travel_booking_requests')
+    const { data: booking, error: bookingError } = await session.admin.from('kaveso_travel_booking_requests')
       .update({ payment_status: 'paid', updated_at: now })
-      .eq('id', bookingRequestId).eq('owner_id', session.user.id);
+      .eq('id', bookingRequestId).eq('owner_id', session.user.id).select('id').maybeSingle();
+    if (bookingError || !booking) {
+      console.error('KAVESO paid booking status update failed:', bookingError?.message || 'Booking request not found.');
+      return respond(res, 503, { error: 'Pi payment is verified, but the hotel request status could not be synchronized. Retry this same payment reference; do not pay again.' });
+    }
     return respond(res, 200, { completed: true, paymentId, txid });
   } catch (error) {
     console.error('KAVESO Pi payment completion error:', error?.message || error);
