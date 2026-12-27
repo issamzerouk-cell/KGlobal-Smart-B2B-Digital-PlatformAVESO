@@ -122,6 +122,26 @@ try {
   assert.equal(JSON.parse(emptyMirrorLookup.body).elements[0].tags.name, 'Second Mirror Hotel');
   assert.ok(emptyMirrorCalls.some(url => url.includes('overpass.nchc.org.tw')));
 
+  // Out-of-range coordinates must be discarded and the text location geocoded safely.
+  const invalidCoordinateCalls = [];
+  globalThis.fetch = async (url) => {
+    const endpoint = String(url);
+    invalidCoordinateCalls.push(endpoint);
+    if (endpoint.includes('nominatim.openstreetmap.org')) {
+      return { ok: true, async json() { return [{ lat: '36.2', lon: '5.4', display_name: 'Sétif, Algeria' }]; } };
+    }
+    if (endpoint.includes('overpass-api.de')) {
+      assert.match(decodeURIComponent(endpoint.includes('?data=') ? endpoint.split('?data=')[1] : ''), /around:10000,36\.2,5\.4/);
+      return { ok: true, async json() { return { elements: [] }; } };
+    }
+    return { ok: true, async json() { return { elements: [] }; } };
+  };
+  const invalidCoordinates = responseRecorder();
+  await handler({ method: 'GET', query: { q: 'Sétif, Algeria', lat: '95', lon: '181' } }, invalidCoordinates);
+  assert.equal(invalidCoordinates.statusCode, 200);
+  assert.equal(JSON.parse(invalidCoordinates.body).place.lat, 36.2);
+  assert.ok(invalidCoordinateCalls.some(url => url.includes('nominatim.openstreetmap.org')));
+
   // If every Overpass mirror fails, return a controlled 502 rather than a false empty hotel list.
   globalThis.fetch = async () => ({ ok: false, status: 503, async json() { return {}; } });
   const providersUnavailable = responseRecorder();
