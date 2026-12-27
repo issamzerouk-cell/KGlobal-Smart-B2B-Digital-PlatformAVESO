@@ -122,6 +122,13 @@ try {
   assert.equal(JSON.parse(emptyMirrorLookup.body).elements[0].tags.name, 'Second Mirror Hotel');
   assert.ok(emptyMirrorCalls.some(url => url.includes('overpass.nchc.org.tw')));
 
+  // If every Overpass mirror fails, return a controlled 502 rather than a false empty hotel list.
+  globalThis.fetch = async () => ({ ok: false, status: 503, async json() { return {}; } });
+  const providersUnavailable = responseRecorder();
+  await handler({ method: 'GET', query: { q: 'Dubai, United Arab Emirates', lat: '25.2', lon: '55.27' } }, providersUnavailable);
+  assert.equal(providersUnavailable.statusCode, 502);
+  assert.match(JSON.parse(providersUnavailable.body).error, /temporarily unavailable/);
+
   // All geocoders failing must return a controlled error, not an unhandled exception.
   globalThis.fetch = async () => ({ ok: false, status: 503, async json() { return []; } });
   const unresolved = responseRecorder();
