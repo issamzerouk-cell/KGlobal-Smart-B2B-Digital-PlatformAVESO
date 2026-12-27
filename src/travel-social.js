@@ -329,23 +329,32 @@
       return;
     }
     const button = $('button[type="submit"]', bookingForm);
-    button.disabled = true;
     const hotelName = $('#travelHotelName')?.value.trim() || '';
-    const { error } = await client.from('kaveso_travel_booking_requests').insert({
-      owner_id: user.id,
-      hotel_ref: $('#travelHotelRef')?.value.trim() || hotelName,
-      hotel_name: hotelName,
-      check_in: checkIn,
-      check_out: checkOut,
-      guests: Number($('#travelGuests')?.value || 1),
-      message: $('#travelBookingMessage')?.value.trim() || ''
-    });
-    button.disabled = false;
-    if (error) { say('Hotel request could not be sent: ' + error.message); return; }
-    bookingForm.reset();
-    $('#travelGuests').value = '1';
-    say('Your hotel request was sent. It is not a confirmed reservation yet.');
-    await loadBookingRequests();
+    const guests = Number($('#travelGuests')?.value || 1);
+    if (!hotelName) { say('Choose a hotel before sending your request.'); return; }
+    if (!Number.isInteger(guests) || guests < 1 || guests > 30) { say('Enter a valid guest count between 1 and 30.'); return; }
+    button.disabled = true;
+    try {
+      const { error } = await client.from('kaveso_travel_booking_requests').insert({
+        owner_id: user.id,
+        hotel_ref: $('#travelHotelRef')?.value.trim() || hotelName,
+        hotel_name: hotelName,
+        check_in: checkIn,
+        check_out: checkOut,
+        guests,
+        message: $('#travelBookingMessage')?.value.trim() || ''
+      });
+      if (error) { say('Hotel request could not be sent: ' + error.message); return; }
+      bookingForm.reset();
+      $('#travelGuests').value = '1';
+      say('Your hotel request was sent. It is not a confirmed reservation yet.');
+      await loadBookingRequests();
+    } catch (error) {
+      say('The hotel request could not be sent because the connection was interrupted. Please retry; no reservation has been confirmed.');
+      console.warn('KAVESO hotel request submission failed:', error?.message || error);
+    } finally {
+      button.disabled = false;
+    }
   });
 
   async function recoverIncompletePiPayment() {
