@@ -147,18 +147,12 @@ export function findCuratedHotels(query) {
     "switzerland","india","saudi","arabia","qatar","canada","australia",
     "turkey","italy","russia","portugal","spain","hong","kong"
   ]);
-  const placeWords = new Set([
-    ...countryWords,
-    ...Object.values(cityTokens).flatMap(values => values.flatMap(value => normalize(value).split(" ")))
-  ]);
   const paddedQuery = ` ${q} `;
+  // Company-card searches include the company name before the city and country
+  // (for example, "Samsung Electronics, Dubai, United Arab Emirates"). Do not
+  // reject a valid city merely because the query also contains a business name.
   const city = Object.keys(cityTokens).find(key =>
-    cityTokens[key].some(token => {
-      const normalizedToken = normalize(token);
-      if (!paddedQuery.includes(` ${normalizedToken} `)) return false;
-      const remainder = paddedQuery.replace(` ${normalizedToken} `, " ").trim().split(" ").filter(Boolean);
-      return remainder.every(word => placeWords.has(word));
-    })
+    cityTokens[key].some(token => paddedQuery.includes(` ${normalize(token)} `))
   );
   if (city) {
     const cityAliases = new Set([
