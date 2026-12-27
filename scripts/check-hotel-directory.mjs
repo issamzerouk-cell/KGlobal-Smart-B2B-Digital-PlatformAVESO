@@ -21,6 +21,8 @@ assert.equal(findCuratedHotels('Singapore').length, 4, 'Singapore must expose fo
 assert.equal(findCuratedHotels('London').length, 3, 'London must expose three source-referenced City and Canary Wharf business-district hotels.');
 assert.equal(findCuratedHotels('Frankfurt').length, 2, 'Frankfurt must expose two source-referenced business-district hotels.');
 assert.equal(findCuratedHotels('DIFC, Dubai').length, 3, 'DIFC searches must resolve Dubai business-district hotels.');
+assert.equal(findCuratedHotels('Samsung Electronics, Dubai, United Arab Emirates').length, 3, 'Company-card searches containing a business name and Dubai location must still resolve city hotels.');
+assert.equal(findCuratedHotels('Apple Inc, Singapore, Singapore').length, 4, 'Company-card searches containing a business name and Singapore location must still resolve city hotels.');
 assert.equal(findCuratedHotels('Canary Wharf').length, 3, 'Canary Wharf searches must resolve London business-district hotels.');
 assert.equal(findCuratedHotels('Marina Bay').length, 4, 'Marina Bay searches must resolve Singapore business-district hotels.');
 assert.equal(findCuratedHotels('Lujiazui').length, 4, 'Lujiazui searches must resolve Shanghai financial-district hotels.');
