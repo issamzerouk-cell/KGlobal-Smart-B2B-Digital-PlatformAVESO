@@ -104,9 +104,13 @@ export default async function handler(req, res) {
       console.error('KAVESO Pi payment approval record failed:', saveError.message);
       return respond(res, 503, { error: 'Pi approved the payment, but KAVESO could not save its secure payment record. Contact support before retrying.' });
     }
-    await session.admin.from('kaveso_travel_booking_requests')
+    const { data: booking, error: bookingError } = await session.admin.from('kaveso_travel_booking_requests')
       .update({ payment_status: 'pending', updated_at: new Date().toISOString() })
-      .eq('id', bookingRequestId).eq('owner_id', session.user.id);
+      .eq('id', bookingRequestId).eq('owner_id', session.user.id).select('id').maybeSingle();
+    if (bookingError || !booking) {
+      console.error('KAVESO pending booking status update failed:', bookingError?.message || 'Booking request not found.');
+      return respond(res, 503, { error: 'Pi approved the payment, but the hotel request status could not be synchronized. Retry with the same Pi payment; do not create another payment.' });
+    }
     return respond(res, 200, { approved: true, paymentId });
   } catch (error) {
     console.error('KAVESO Pi payment approval error:', error?.message || error);
