@@ -124,14 +124,14 @@ try {
 
   // Out-of-range coordinates must be discarded and the text location geocoded safely.
   const invalidCoordinateCalls = [];
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, options = {}) => {
     const endpoint = String(url);
     invalidCoordinateCalls.push(endpoint);
     if (endpoint.includes('nominatim.openstreetmap.org')) {
       return { ok: true, async json() { return [{ lat: '36.2', lon: '5.4', display_name: 'Sétif, Algeria' }]; } };
     }
     if (endpoint.includes('overpass-api.de')) {
-      assert.match(decodeURIComponent(endpoint.includes('?data=') ? endpoint.split('?data=')[1] : ''), /around:10000,36\.2,5\.4/);
+      assert.match(decodeURIComponent(options.body || ''), /around:10000,36\.2,5\.4/);
       return { ok: true, async json() { return { elements: [] }; } };
     }
     return { ok: true, async json() { return { elements: [] }; } };
