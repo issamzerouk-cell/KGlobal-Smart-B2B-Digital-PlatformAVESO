@@ -32,6 +32,9 @@ assert.ok(approve.includes('payment.user_uid !== session.piUid'), 'Payment appro
 assert.ok(approve.includes('request.quoted_amount') && approve.includes('request.quoted_currency'), 'Payment approval must validate supplier quote on server');
 assert.ok(complete.includes('transaction_verified') && complete.includes('developer_completed'), 'Payment completion must require Pi server and blockchain verification');
 assert.ok(complete.includes("payment_status: 'paid'"), 'Travel request can be marked paid only after verified Pi completion');
+assert.ok(complete.includes('bookingError || !booking'), 'Pi completion must fail safely when the hotel request status cannot be synchronized');
+assert.ok(complete.includes('record.status === \'completed\' && record.txid === txid'), 'Pi completion retries must reconcile the hotel request without charging again');
+assert.ok(approve.includes('bookingError || !booking'), 'Pi approval must not report success when the hotel request status update fails');
 assert.ok(recover.includes('transaction_verified') && recover.includes('developer_completed'), 'Incomplete payments must be recovered only after Pi verification');
 assert.ok(migration.includes('KAVESO owner manages travel quotes'), 'Only the designated KAVESO owner can manage hotel quotes');
 assert.ok(backend.includes('loadOwnerTravelRequests') && backend.includes('data-save-travel-quote'), 'Owner must have a working supplier quote desk');
