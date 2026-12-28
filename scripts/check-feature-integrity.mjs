@@ -48,6 +48,12 @@ check('company information action', /data-company-info/.test(html), 'company car
  check('public-only browser Supabase key', /Only public browser keys belong here/.test(backend) && !/SUPABASE_SERVICE_ROLE_KEY/.test(backend), 'service-role credentials must never be included in browser backend code');
 
 check('company location action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain company location links');
+const expandedTechnologyCompanies = ['Apple Inc.','Google','Meta Platforms','NVIDIA','Intel','AMD','Huawei','Sony Group','LG Electronics','Qualcomm','Cisco'];
+for (const company of expandedTechnologyCompanies) {
+  check('global technology company: ' + company, directoryScript.includes('["' + company + '","Technology"'), 'new global technology company must remain searchable in the public directory');
+  check('official website: ' + company, directoryScript.includes('"' + company + '":"https://'), 'company card must retain its official website destination');
+  check('headquarters hotel lookup: ' + company, directoryScript.includes("'" + company + "':"), 'nearby hotel search must retain a company headquarters location');
+}
 check('alphabetical sector listing', /Press Search to display all companies in alphabetical order/.test(html) && /localeCompare\(b\[0\],undefined,\{sensitivity:'base'\}\)/.test(html), 'sector search must display alphabetically sorted company names');
 check('metal specialization', /Metals & Steel/.test(html) && /'Metals & Steel':\['metal'/.test(html), 'metal and steel companies must be discoverable by specialization');
 check('single external hotel search', html.includes('id="searchNearbyHotelsBtn"') && !/data-nearby-hotels/.test(html), 'keep one hotel search button outside company cards and remove duplicate in-card buttons');
