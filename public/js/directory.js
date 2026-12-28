@@ -2,6 +2,17 @@
 (() => {
  let companies=[
  ["Microsoft","Technology","United States","Software, cloud computing, AI and enterprise technology."],
+ ["Apple Inc.","Technology","United States","Consumer electronics, software, digital services and devices."],
+ ["Google","Technology","United States","Internet services, cloud computing, artificial intelligence and digital platforms."],
+ ["Meta Platforms","Technology","United States","Social technology, digital communication and virtual reality platforms."],
+ ["NVIDIA","Technology","United States","Accelerated computing, graphics processors and artificial intelligence platforms."],
+ ["Intel","Technology","United States","Semiconductors, processors and computing technologies."],
+ ["AMD","Technology","United States","Semiconductors, processors and high-performance computing."],
+ ["Huawei","Technology","China","Telecommunications equipment, consumer devices and digital infrastructure."],
+ ["Sony Group","Technology","Japan","Consumer electronics, imaging, entertainment and digital technology."],
+ ["LG Electronics","Technology","South Korea","Consumer electronics, home appliances and connected technologies."],
+ ["Qualcomm","Technology","United States","Wireless communications, mobile processors and semiconductor technologies."],
+ ["Cisco","Technology","United States","Networking, cybersecurity and enterprise communications technology."],
  ["Samsung Electronics","Technology","South Korea","Consumer electronics and semiconductors."],
  ["Siemens","Manufacturing","Germany","Industrial technology and automation."],
  ["Toyota Motor Corporation","Manufacturing","Japan","Automotive manufacturing and mobility."],
@@ -85,7 +96,7 @@
  ["Kaufland Global Marketplace","E-commerce","Germany","Marketplace platform helping merchants sell across European markets."]
  ];
  const officialWebsites={
-  "Microsoft":"https://www.microsoft.com","Samsung Electronics":"https://www.samsung.com","Siemens":"https://www.siemens.com",
+  "Microsoft":"https://www.microsoft.com","Apple Inc.":"https://www.apple.com","Google":"https://www.google.com","Meta Platforms":"https://about.meta.com","NVIDIA":"https://www.nvidia.com","Intel":"https://www.intel.com","AMD":"https://www.amd.com","Huawei":"https://www.huawei.com","Sony Group":"https://www.sony.com","LG Electronics":"https://www.lg.com","Qualcomm":"https://www.qualcomm.com","Cisco":"https://www.cisco.com","Samsung Electronics":"https://www.samsung.com","Siemens":"https://www.siemens.com",
   "Toyota Motor Corporation":"https://global.toyota","Schneider Electric":"https://www.se.com","Saudi Aramco":"https://www.aramco.com",
   "Eni":"https://www.eni.com","Maersk":"https://www.maersk.com","DHL Group":"https://www.dhl.com","Nestlé":"https://www.nestle.com",
   "Unilever":"https://www.unilever.com","AstraZeneca":"https://www.astrazeneca.com","Novartis":"https://www.novartis.com",
@@ -241,7 +252,7 @@
   // Headquarters / principal operating hubs used only to center hotel discovery.
   // These are lookup hints, not a claim that every company has only one office.
   const hotelCompanyLocations={
-   'Microsoft':'Redmond, United States','Samsung Electronics':'Suwon, South Korea','Siemens':'Munich, Germany','Toyota Motor Corporation':'Toyota City, Japan',
+   'Microsoft':'Redmond, United States','Apple Inc.':'Cupertino, United States','Google':'Mountain View, United States','Meta Platforms':'Menlo Park, United States','NVIDIA':'Santa Clara, United States','Intel':'Santa Clara, United States','AMD':'Santa Clara, United States','Huawei':'Shenzhen, China','Sony Group':'Tokyo, Japan','LG Electronics':'Seoul, South Korea','Qualcomm':'San Diego, United States','Cisco':'San Jose, United States','Samsung Electronics':'Suwon, South Korea','Siemens':'Munich, Germany','Toyota Motor Corporation':'Toyota City, Japan',
    'Schneider Electric':'Rueil-Malmaison, France','Saudi Aramco':'Dhahran, Saudi Arabia','Eni':'Rome, Italy','Maersk':'Copenhagen, Denmark',
    'DHL Group':'Bonn, Germany','Nestlé':'Vevey, Switzerland','Unilever':'London, United Kingdom','AstraZeneca':'Cambridge, United Kingdom',
    'Novartis':'Basel, Switzerland','Caterpillar':'Irving, United States','Tata Consultancy Services':'Mumbai, India','Alibaba Group':'Hangzhou, China',
