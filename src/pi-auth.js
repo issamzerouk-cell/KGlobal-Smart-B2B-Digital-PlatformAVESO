@@ -52,6 +52,12 @@ button?.addEventListener('click', async () => {
   try {
     const ready = await piInitialization;
     if (!ready || !window.Pi) throw new Error('Pi SDK is not ready. Reopen KAVESO in Pi Browser and try again.');
+    setStatus('Checking KAVESO secure sign-in configuration…');
+    const healthResponse = await fetch('/api/auth/pi-session?health=1', { headers: { Accept: 'application/json' } });
+    const health = await healthResponse.json().catch(() => ({}));
+    if (!healthResponse.ok || !health.checks) throw new Error('KAVESO sign-in service could not be reached. Please try again later.');
+    const missing = Object.entries(health.checks).filter(([, ready]) => !ready).map(([name]) => name);
+    if (missing.length) throw new Error('KAVESO Pi sign-in setup is incomplete on the server: ' + missing.join(', ') + '. The app administrator must complete the Vercel Production environment settings and redeploy.');
     setStatus('Waiting for Pi sign-in approval…');
     const auth = await window.Pi.authenticate(['username', 'payments'], incompletePaymentFound);
     if (!auth?.accessToken) throw new Error('Pi did not return an access token.');
