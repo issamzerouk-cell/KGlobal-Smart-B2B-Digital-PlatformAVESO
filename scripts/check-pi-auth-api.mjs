@@ -39,7 +39,7 @@ try {
   const source = readFileSync(new URL('../api/auth/pi-session.js', import.meta.url), 'utf8');
   assert.match(source, /AbortSignal\.timeout\(12000\)/, 'Pi identity verification must have a bounded network timeout');
   assert.match(source, /Cache-Control', 'no-store'/, 'Pi auth responses must not be cached');
-  assert.match(source, /query\\?\\.health === '1'/, 'Pi auth API must expose a safe configuration health check');
+  assert.ok(source.includes("req.query?.health === '1'"), 'Pi auth API must expose a safe configuration health check');
 
   console.log('KAVESO Pi authentication API checks passed.');
 } finally {
