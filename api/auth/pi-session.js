@@ -13,6 +13,16 @@ function piAccountPassword(uid, secret) {
   return createHmac('sha256', secret).update('kaveso-pi-auth-v1:' + uid).digest('hex');
 }
 export default async function handler(req, res) {
+  // Safe deployment diagnostic: report only whether required settings exist, never their values.
+  if (req.method === 'GET' && req.query?.health === '1') {
+    const checks = {
+      supabaseUrl: Boolean(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL),
+      anonKey: Boolean(process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY),
+      serviceRoleKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+      sessionSecret: Boolean(process.env.KAVESO_PI_AUTH_SECRET && process.env.KAVESO_PI_AUTH_SECRET.length >= 32)
+    };
+    return json(res, 200, { status: Object.values(checks).every(Boolean) ? 'ready' : 'configuration_required', checks });
+  }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return json(res, 405, { error: 'Method not allowed' });
