@@ -60,7 +60,7 @@ for (const company of expandedTechnologyCompanies) {
 }
 check('alphabetical sector listing', /Press Search to display all companies in alphabetical order/.test(html) && /localeCompare\(b\[0\],undefined,\{sensitivity:'base'\}\)/.test(html), 'sector search must display alphabetically sorted company names');
 check('metal specialization', /Metals & Steel/.test(html) && /'Metals & Steel':\['metal'/.test(html), 'metal and steel companies must be discoverable by specialization');
-check('single external hotel search', html.includes('id="searchNearbyHotelsBtn"') && !/data-nearby-hotels/.test(html), 'keep one hotel search button outside company cards and remove duplicate in-card buttons');
+check('company-card hotel action', /data-nearby-hotels=/.test(directoryScript) && /data-city=/.test(directoryScript) && /data-country=/.test(directoryScript), 'each company card must expose one nearby-hotels action beside its company information and location actions');
 check('standalone hotel search input', html.includes('id="hotelLocationSearch"'), 'dedicated hotel search input is missing');
 check('standalone hotel search button', html.includes('id="searchNearbyHotelsBtn"'), 'dedicated hotel search button is missing');
 
@@ -126,7 +126,7 @@ check('hotel search follows company results', cardsPosition >= 0 && savedPositio
 check('hotel search starts hidden until a company or specialization is chosen', /const shouldShow=Boolean\(selectedCompany\|\|activeSubcategory\);[\s\S]*?hotelSearchGroup\.hidden=!shouldShow/.test(html), 'hotel search must appear after a company or specialization selection');
 check('Alibaba hotel search uses headquarters city', /hotelCompanyLocations=\{[\s\S]*?'Alibaba Group':'Hangzhou, China'/.test(html), 'Alibaba Group hotel lookup must use Hangzhou rather than only the country');
 check('company selection reveals and pre-fills the external hotel search', /data-select-company[\s\S]*?selectedCompany=hotelCompanyButton\.dataset\.selectCompany[\s\S]*?draw\(\)[\s\S]*?hotelLocationInput\?\.focus/.test(html), 'selecting a company must reveal and focus the separate hotel search');
-check('no duplicate hotel search button inside company cards', /data-select-company/.test(html) && !/data-select-hotel-company|Search hotels near this company/.test(html), 'company cards may select a company but only the separate results-area button may run hotel search');
+check('hotel actions are not duplicated within company cards', (directoryScript.match(/data-nearby-hotels=/g) || []).length === (directoryScript.match(/data-company-info=/g) || []).length, 'each generated company card must have exactly one hotel action corresponding to its company information action');
 check('company headquarters lookup map', /hotelCompanyLocations=\{[\s\S]*?Microsoft':'Redmond, United States'[\s\S]*?Siemens':'Munich, Germany'[\s\S]*?Alibaba Group':'Hangzhou, China'[\s\S]*?Amazon':'Seattle, United States'/.test(html), 'selected company must resolve to its configured headquarters or principal hub');
 check('company hotel search uses mapped city before country', /hotelLocationInput\.value=knownLocation\|\|companyFallback/.test(html) && /const companyFallback=company\?\[company\[4\],company\[2\]\]\.filter\(Boolean\)\.join\(', '\):selectedCompany/.test(html), 'company lookup must prefer a configured headquarters and otherwise use the company city and country');
 const companyBlock = html.match(/let companies=\[([\s\S]*?)\n \];/);
