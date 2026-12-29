@@ -16,8 +16,14 @@ const previous = Object.fromEntries(names.map(name => [name, process.env[name]])
 try {
   for (const name of names) delete process.env[name];
 
+  const health = responseRecorder();
+  await handler({ method: 'GET', query: { health: '1' }, headers: {} }, health);
+  assert.equal(health.statusCode, 200);
+  assert.equal(health.body.status, 'configuration_required');
+  assert.deepEqual(health.body.checks, { supabaseUrl: false, anonKey: false, serviceRoleKey: false, sessionSecret: false });
+
   const method = responseRecorder();
-  await handler({ method: 'GET', headers: {} }, method);
+  await handler({ method: 'GET', query: {}, headers: {} }, method);
   assert.equal(method.statusCode, 405);
   assert.equal(method.headers.Allow, 'POST');
 
@@ -33,6 +39,7 @@ try {
   const source = readFileSync(new URL('../api/auth/pi-session.js', import.meta.url), 'utf8');
   assert.match(source, /AbortSignal\.timeout\(12000\)/, 'Pi identity verification must have a bounded network timeout');
   assert.match(source, /Cache-Control', 'no-store'/, 'Pi auth responses must not be cached');
+  assert.match(source, /query\\?\\.health === '1'/, 'Pi auth API must expose a safe configuration health check');
 
   console.log('KAVESO Pi authentication API checks passed.');
 } finally {
