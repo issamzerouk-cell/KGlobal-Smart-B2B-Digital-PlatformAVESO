@@ -113,7 +113,7 @@ style.textContent = `
 @media(max-width:420px){.company-location-actions .company-action-link,.company-location-actions .nearby-hotels-button{flex:1 1 100%;min-height:42px}}
 `;
 
-style.textContent += ".hotel-search-cta>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;min-width:0}\n.hotel-search-cta>.nearby-hotels-results[hidden]{display:none}\n.company-location-actions>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box}\n.company-location-actions>.nearby-hotels-results[hidden]{display:none}\n";
+style.textContent += ".hotel-search-cta>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;min-width:0}\n.hotel-search-cta>.nearby-hotels-results[hidden]{display:none}\n.company-location-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.company-location-actions>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box}\n.company-location-actions>.nearby-hotels-results[hidden]{display:none}\n.company-location-actions>.nearby-hotels-button{border:1px solid #d9d1ff;border-radius:9px;padding:9px 12px;background:#f2edff;color:#5d43b7;font:700 12px inherit;cursor:pointer}\n.company-location-actions>.nearby-hotels-button:disabled{opacity:.6;cursor:wait}\n";
 document.head.appendChild(style);
 // Capture clicks before other directory-card handlers can intercept them.
 window.addEventListener("click", async event => {
@@ -141,7 +141,7 @@ window.addEventListener("click", async event => {
   const city=standalone?"":(button.dataset.city||"");
   const country=standalone?"":(button.dataset.country||"");
   if(!company){panel.innerHTML="<p>"+t("emptySearch")+"</p>";button.disabled=false;return;}
-  const query=[company,city,country].filter(Boolean).join(", ");
+  const query=standalone?company:(city?(city.toLocaleLowerCase().includes(country.toLocaleLowerCase())?city:[city,country].filter(Boolean).join(", ")):company);
   // Always provide a working external destination immediately; the in-app directory lookup continues below.
   const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("hotels near "+query);
   const osmUrl="https://www.openstreetmap.org/search?query="+encodeURIComponent("hotel "+query);
