@@ -227,7 +227,7 @@
   const chooseSector=(name,subcategory='')=>{
    activeSector=name;activeSubcategory=subcategory;if(kind)kind.value=name;if(sectorInput)sectorInput.value=name;if(sectorSuggestions)sectorSuggestions.hidden=true;
    input.value='';selectedCompany='';cards.innerHTML='';hideSuggestions();renderSectorChoices();renderSubcategories();
-   sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. Choose a company from the alphabetical list or type its first letters.':'Sector selected: '+name+'. Press Search to display all companies in alphabetical order, or type the first letters to narrow the list.';
+   sectorNote.textContent=activeSubcategory?'Specialization selected: '+activeSubcategory+'. All matching institutions are shown alphabetically in the search list.':'Sector selected: '+name+'. All institutions are shown alphabetically in the search list; type to narrow the list.';
    draw();showSectorCompanySuggestions();document.getElementById('directory')?.scrollIntoView({behavior:'smooth',block:'start'});
   };
   renderSectorChoices();
