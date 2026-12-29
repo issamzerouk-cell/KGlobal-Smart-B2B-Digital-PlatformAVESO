@@ -40,6 +40,7 @@ check('company hotel lookup uses headquarters location', /city\\.toLocaleLowerCa
    check('authentication element #' + id, html.includes('id="' + id + '"'), 'required authentication control #' + id + ' is missing');
  }
  const backend = readFileSync(new URL('../src/backend.js', import.meta.url), 'utf8');
+ const piAuth = readFileSync(new URL('../src/pi-auth.js', import.meta.url), 'utf8');
  check('email sign-in handler', backend.includes("signInForm?.addEventListener('submit'") && backend.includes('supabase.auth.signInWithPassword'), 'email sign-in form must submit through Supabase Auth');
  check('account registration handler', backend.includes("signUpForm?.addEventListener('submit'") && backend.includes('supabase.auth.signUp'), 'registration form must create a Supabase account');
  check('password recovery handler', /forgotPasswordBtn.*addEventListener/.test(backend) && /resetPasswordForEmail/.test(backend), 'password recovery must request a secure Supabase email link');
@@ -47,6 +48,7 @@ check('company hotel lookup uses headquarters location', /city\\.toLocaleLowerCa
  check('session restoration', /supabase\.auth\.getSession/.test(backend) && /supabase\.auth\.onAuthStateChange/.test(backend), 'existing sessions must be restored and auth state changes observed');
  check('sign-out handler', /signOutBtn.*addEventListener/.test(backend) && /supabase\.auth\.signOut/.test(backend), 'sign-out control must call Supabase Auth');
  check('Pi verified-session bridge', /kaveso-pi-session/.test(backend) && /supabase\.auth\.setSession/.test(backend), 'Pi sessions must be activated only after server verification');
+ check('Pi sign-in server preflight', /api\/auth\/pi-session\?health=1/.test(piAuth) && /health\.checks/.test(piAuth), 'Pi sign-in must verify server configuration before opening the approval flow');
  check('public-only browser Supabase key', /Only public browser keys belong here/.test(backend) && !/SUPABASE_SERVICE_ROLE_KEY/.test(backend), 'service-role credentials must never be included in browser backend code');
 
 check('company location action', /data-company-map/.test(html) && /directionsUrl/.test(html), 'company cards must retain company location links');
