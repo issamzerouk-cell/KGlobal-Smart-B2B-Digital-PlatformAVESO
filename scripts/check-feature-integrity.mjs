@@ -32,6 +32,8 @@ for (const id of ['directory', 'kind', 'countryFilter', 'search', 'directorySear
   check('directory element #' + id, html.includes('id="' + id + '"'), 'required element #' + id + ' is missing');
 }
 check('company information action', /data-company-info/.test(html), 'company cards must retain a company information link');
+check('nearby hotels action on each company card', /data-nearby-hotels=/.test(directoryScript) && /data-city=/.test(directoryScript) && /data-country=/.test(directoryScript), 'hotel search must be available beside company information and map actions, using the company headquarters location');
+check('company hotel lookup uses headquarters location', /city\\.toLocaleLowerCase\\(\\)\\.includes\\(country\\.toLocaleLowerCase\\(\\)\\)/.test(hotels), 'company hotel search must prioritize its saved city/location rather than geocoding the company name');
 
  // Account and authentication UI: guard the actual forms and their handlers.
  for (const id of ['authBackdrop','accountBtn','piLoginBtn','signInForm','signUpForm','passwordResetForm','signOutBtn','forgotPasswordBtn']) {
