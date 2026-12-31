@@ -58,7 +58,7 @@ for (const company of expandedTechnologyCompanies) {
   check('official website: ' + company, directoryScript.includes('"' + company + '":"https://'), 'company card must retain its official website destination');
   check('headquarters hotel lookup: ' + company, directoryScript.includes("'" + company + "':"), 'nearby hotel search must retain a company headquarters location');
 }
-check('alphabetical sector listing', /Press Search to display all companies in alphabetical order/.test(html) && /localeCompare\(b\[0\],undefined,\{sensitivity:'base'\}\)/.test(html), 'sector search must display alphabetically sorted company names');
+check('alphabetical sector listing', /const all=companies\.filter\(c=>canonicalSector\(c\[1\]\)===activeSector[\s\S]*?\.sort\(\(a,b\)=>a\[0\]\.localeCompare\(b\[0\],undefined,\{sensitivity:'base'\}\)\)/.test(directoryScript) && /shown\.map\(\(c,i\)=>'<button type=\"button\" class=\"directory-suggestion\" data-sector-company-index=/.test(directoryScript), 'sector selection must immediately show the complete matching company list in ascending A–Z order');
 check('metal specialization', /Metals & Steel/.test(html) && /'Metals & Steel':\['metal'/.test(html), 'metal and steel companies must be discoverable by specialization');
 check('company-card hotel action', /data-nearby-hotels=/.test(directoryScript) && /data-city=/.test(directoryScript) && /data-country=/.test(directoryScript), 'each company card must expose one nearby-hotels action beside its company information and location actions');
 check('standalone hotel search input', html.includes('id="hotelLocationSearch"'), 'dedicated hotel search input is missing');
