@@ -709,3 +709,15 @@ button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-sh
 #directory .directory-suggestions:not([hidden]){display:block}
 #directory .directory-suggestion-heading{font-weight:800;color:#5837a4}
 @media(max-width:620px){#industries .industry-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#industries .industry-tile{min-height:150px;padding:12px}#industries .industry-tile .tile-icon{width:42px;height:42px;font-size:22px}}
+
+/* Always-visible alphabetical directory after a sector is selected. */
+#directory .sector-company-list{margin:14px 0 18px;padding:14px;border:1px solid #ded9f5;border-radius:13px;background:linear-gradient(145deg,#fff,#f8f6ff);box-shadow:0 6px 18px #30205b0b}
+#directory .sector-company-list[hidden]{display:none!important}
+#directory .sector-company-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;color:#49318d;font-size:12px}
+#directory .sector-company-list-heading span{color:#77718e;font-size:10px;white-space:nowrap}
+#directory .sector-company-list-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:330px;overflow:auto}
+#directory .sector-company-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:10px 12px;border:1px solid #e9e5f5;border-radius:9px;background:#fff;color:#29234a;text-align:left;cursor:pointer}
+#directory .sector-company-item:hover,#directory .sector-company-item:focus-visible{border-color:#9272dc;background:#f5f0ff;outline:2px solid #c8b5f3}
+#directory .sector-company-item strong{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#directory .sector-company-item small{font-size:10px;color:#77758d}
+@media(max-width:620px){#directory .sector-company-list{padding:10px}#directory .sector-company-list-items{grid-template-columns:1fr;max-height:300px}#directory .sector-company-item{padding:11px}}
