@@ -670,3 +670,24 @@ button:disabled{opacity:.58;cursor:not-allowed;transform:none;filter:none;box-sh
 
 .nearby-hotel-request{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;border:0;border-radius:8px;background:linear-gradient(110deg,#6554df,#497be8);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
 .nearby-hotel-request:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+
+/* KAVESO identity refresh — Pi-inspired violet and gold */
+:root{
+ --k-violet:#7b3fe4;
+ --k-violet-deep:#5122a6;
+ --k-gold:#f5c451;
+ --k-gold-light:#ffe6a0;
+}
+.brand{color:var(--k-gold)!important;text-shadow:0 2px 14px #f5c45122}
+.brand>span:last-child{background:linear-gradient(100deg,#fff0b8 0%,#f5c451 35%,#c99a35 68%,#fff0b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{color:#d8b7ff!important;text-shadow:none}
+.mark{background:linear-gradient(145deg,#9a67f4 0%,#7138cf 52%,#f0bd49 100%)!important;border:1px solid #f6d783!important;box-shadow:0 0 0 2px #f5c45122,0 9px 24px #6e39c477,inset 0 1px 0 #fff9!important}
+.account-btn{background:linear-gradient(120deg,#6d35c7,#8c55e8)!important;border:1px solid #e6c16a!important}
+.top a.cta{background:linear-gradient(120deg,#f8d879,#d9a735)!important;color:#35215d!important;border:1px solid #fff0b5}
+.hero h1 em{background:linear-gradient(100deg,#c59aff,#f4cb62 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{color:#d7b1ff}
+.directory-search-btn,.search button{background:linear-gradient(115deg,#6f35ca,#8a50df 60%,#c69a3d)!important}
+.hotel-search-cta #searchNearbyHotelsBtn{background:linear-gradient(120deg,#6330b8,#8248d8 65%,#c99a3b)!important;border-color:#e5c16b!important}
+.sector-chip.active,.subcategory-chip.active{background:linear-gradient(120deg,#6934c2,#8a50df 65%,#c79a3c)!important;border-color:#e9c875!important}
+@media(prefers-reduced-motion:reduce){.brand .mark{transform:none!important}}
