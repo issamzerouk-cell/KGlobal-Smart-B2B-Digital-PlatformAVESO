@@ -437,8 +437,8 @@
     sectorCompanyList.querySelectorAll('[data-sector-company-index]').forEach(item=>item.addEventListener('click',()=>{const c=shown[Number(item.dataset.sectorCompanyIndex)];if(!c)return;input.value=c[0];selectedCompany=c[0];hideSuggestions();input.setAttribute('aria-expanded','false');if(smartResults)smartResults.hidden=true;draw();cards.scrollIntoView({behavior:'smooth',block:'start'});}));
    }
    suggestions.innerHTML='<div class="directory-suggestion-heading">'+heading+' · '+shown.length+' RESULTS · A–Z</div>'+(shown.length?shown.map((c,i)=>'<button type="button" class="directory-suggestion" data-sector-company-index="'+i+'"><span>'+esc(c[0])+'</span><small>'+esc(c[1]+' · '+c[2])+'</small></button>').join(''):'<div class="directory-suggestion-empty">No listed institutions in this specialization yet. Choose the main sector to view its full directory.</div>');
-   suggestions.hidden=false;
-   input.setAttribute('aria-expanded','true');
+   suggestions.hidden=true;
+   input.setAttribute('aria-expanded','false');
    suggestions.querySelectorAll('[data-sector-company-index]').forEach(item=>item.addEventListener('click',()=>{const c=shown[Number(item.dataset.sectorCompanyIndex)];if(!c)return;input.value=c[0];selectedCompany=c[0];hideSuggestions();input.setAttribute('aria-expanded','false');if(smartResults)smartResults.hidden=true;draw();}));
   };
   const showSuggestions=()=>{
