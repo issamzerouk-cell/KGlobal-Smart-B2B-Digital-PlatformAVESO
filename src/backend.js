@@ -1787,3 +1787,6 @@ window.addEventListener('kaveso-language-changed', () => {
     loadPromotionDashboard();
   }
 });
+
+// Signal that the module's account click handlers were installed successfully.
+window.__KAVESO_AUTH_MODULE_READY__ = true;
