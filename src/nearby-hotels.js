@@ -274,3 +274,6 @@ const localizeButtons=()=>{
 window.addEventListener("kaveso-language-changed",localizeButtons);
 new MutationObserver(localizeButtons).observe(document.body,{childList:true,subtree:true});
 localizeButtons();
+
+// Signal that the delegated hotel search handler was installed successfully.
+window.__KAVESO_HOTEL_MODULE_READY__ = true;
