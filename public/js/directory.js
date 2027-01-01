@@ -142,6 +142,7 @@
  const start=()=>{
   const input=document.getElementById('search'),button=document.getElementById('directorySearchBtn'),kind=document.getElementById('kind'),cards=document.getElementById('cards'),hero=document.getElementById('heroSearch'),suggestions=document.getElementById('directorySuggestions');
   const sectorInput=document.getElementById('sectorSearch'),sectorSuggestions=document.getElementById('sectorSuggestions'),quickChoices=document.getElementById('sectorQuickChoices'),subcategoryChoices=document.getElementById('subcategoryChoices'),sectorNote=document.getElementById('sectorSelectionNote');
+  const sectorCompanyList=document.getElementById('sectorCompanyList');
   const sectorMap={
    'Transport & Logistics':['Shipping & Ocean Freight','Air Cargo','Road Transport','Courier & Parcel Delivery','Warehousing','Freight Forwarding','Supply Chain'],
    'Telecommunications':['Mobile Network Operators','Fixed-line & Broadband','Internet Service Providers','Satellite Communications','Telecom Infrastructure'],
@@ -402,6 +403,7 @@
   const hideSuggestions=()=>{suggestions.hidden=true;suggestions.innerHTML='';};
   const showSectorCompanySuggestions=()=>{
    if(!activeSector||!suggestions)return;
+   if(sectorCompanyList){sectorCompanyList.hidden=true;sectorCompanyList.innerHTML='';}
    const selectedCountry=countryFilter?.value||'All countries';
    const all=companies.filter(c=>canonicalSector(c[1])===activeSector&&(selectedCountry==='All countries'||String(c[2]||'').trim()===selectedCountry)).sort((a,b)=>a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));
    const aliases={
@@ -429,9 +431,14 @@
    const matches=all.filter(c=>!terms.length||terms.some(term=>(c[0]+' '+c[1]+' '+c[3]).toLowerCase().includes(term)));
    const shown=activeSubcategory&&matches.length?matches:all;
    const heading=activeSubcategory&&matches.length?'COMPANIES & SERVICES · '+activeSubcategory.toUpperCase():'ALL COMPANIES & SERVICES · '+activeSector.toUpperCase();
+   if(sectorCompanyList){
+    sectorCompanyList.innerHTML='<div class="sector-company-list-heading"><strong>'+heading+'</strong><span>'+shown.length+' entries · A–Z</span></div>'+(shown.length?'<div class="sector-company-list-items">'+shown.map((c,i)=>'<button type="button" class="sector-company-item" data-sector-company-index="'+i+'"><strong>'+esc(c[0])+'</strong><small>'+esc(c[1]+' · '+c[2])+'</small></button>').join('')+'</div>':'<p class="directory-suggestion-empty">No listed companies in this selection yet.</p>');
+    sectorCompanyList.hidden=false;
+    sectorCompanyList.querySelectorAll('[data-sector-company-index]').forEach(item=>item.addEventListener('click',()=>{const c=shown[Number(item.dataset.sectorCompanyIndex)];if(!c)return;input.value=c[0];selectedCompany=c[0];hideSuggestions();input.setAttribute('aria-expanded','false');if(smartResults)smartResults.hidden=true;draw();cards.scrollIntoView({behavior:'smooth',block:'start'});}));
+   }
    suggestions.innerHTML='<div class="directory-suggestion-heading">'+heading+' · '+shown.length+' RESULTS · A–Z</div>'+(shown.length?shown.map((c,i)=>'<button type="button" class="directory-suggestion" data-sector-company-index="'+i+'"><span>'+esc(c[0])+'</span><small>'+esc(c[1]+' · '+c[2])+'</small></button>').join(''):'<div class="directory-suggestion-empty">No listed institutions in this specialization yet. Choose the main sector to view its full directory.</div>');
-   suggestions.hidden=false;
-   input.setAttribute('aria-expanded','true');
+   suggestions.hidden=true;
+   input.setAttribute('aria-expanded','false');
    suggestions.querySelectorAll('[data-sector-company-index]').forEach(item=>item.addEventListener('click',()=>{const c=shown[Number(item.dataset.sectorCompanyIndex)];if(!c)return;input.value=c[0];selectedCompany=c[0];hideSuggestions();input.setAttribute('aria-expanded','false');if(smartResults)smartResults.hidden=true;draw();}));
   };
   const showSuggestions=()=>{
@@ -463,8 +470,8 @@
   input.addEventListener('focus',showSuggestions);
   input.addEventListener('keydown',e=>{if(e.key==='Escape')hideSuggestions();if(e.key==='Enter'){e.preventDefault();const first=suggestions.querySelector('.directory-suggestion');if(!suggestions.hidden&&first){first.click();}else{hideSuggestions();runSmartDiscovery();}}});
   button.addEventListener('click',()=>{hideSuggestions();const query=input.value.trim();const exact=companies.find(c=>c[0].toLocaleLowerCase()===query.toLocaleLowerCase());if(exact){selectedCompany=exact[0];smartResults.hidden=true;draw();}else if(activeSector){selectedCompany='';smartResults.hidden=true;draw();sectorNote.textContent=(activeSubcategory?'Companies in '+activeSubcategory:'Companies in '+activeSector)+' · '+cards.querySelectorAll('.card').length+' results, alphabetical order.';document.getElementById('directory')?.scrollIntoView({behavior:'smooth',block:'start'});}else{selectedCompany='';runSmartDiscovery();}});
-  kind?.addEventListener('change',()=>{activeSector=kind.value==='All industries'?'':canonicalSector(kind.value);activeSubcategory='';renderSectorChoices();renderSubcategories();selectedCompany='';draw();showSuggestions();});
-  countryFilter?.addEventListener('change',()=>{selectedCompany='';smartResults.hidden=true;draw();showSuggestions();});
+  kind?.addEventListener('change',()=>{activeSector=kind.value==='All industries'?'':canonicalSector(kind.value);activeSubcategory='';renderSectorChoices();renderSubcategories();selectedCompany='';draw();if(activeSector)showSectorCompanySuggestions();else if(sectorCompanyList){sectorCompanyList.hidden=true;sectorCompanyList.innerHTML='';}showSuggestions();});
+  countryFilter?.addEventListener('change',()=>{selectedCompany='';smartResults.hidden=true;draw();if(activeSector)showSectorCompanySuggestions();showSuggestions();});
   document.addEventListener('click',e=>{if(!e.target.closest('.directory-autocomplete'))hideSuggestions();});
   hero?.addEventListener('input',()=>{input.value=hero.value;selectedCompany='';cards.innerHTML='';showSuggestions();});
   cards.innerHTML='';
