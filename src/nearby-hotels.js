@@ -114,6 +114,15 @@ style.textContent = `
 `;
 
 style.textContent += ".hotel-search-cta>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;min-width:0}\n.hotel-search-cta>.nearby-hotels-results[hidden]{display:none}\n.company-location-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}\n.company-location-actions>.nearby-hotels-results{display:block;flex:0 0 100%;width:100%;box-sizing:border-box}\n.company-location-actions>.nearby-hotels-results[hidden]{display:none}\n.company-location-actions>.nearby-hotels-button{border:1px solid #d9d1ff;border-radius:9px;padding:9px 12px;background:#f2edff;color:#5d43b7;font:700 12px 'DM Sans',sans-serif;cursor:pointer}\n.company-location-actions>.nearby-hotels-button:disabled{opacity:.6;cursor:wait}\n";
+style.textContent += `
+.nearby-hotels-results{padding:15px;background:#fff;border-color:#dcd6ef}
+.nearby-hotel{padding:14px 0 13px;border-bottom:1px solid #e8e3f1}
+.nearby-hotel strong{display:block!important;margin:0 0 6px;color:#251a49!important;font-size:16px!important;font-weight:800!important;line-height:1.45!important;letter-spacing:.1px;overflow-wrap:anywhere}
+.nearby-hotel small{display:block;margin-top:4px;color:#5f6077;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.nearby-hotel a{display:inline-block;margin:8px 12px 0 0;color:#6244bd;font-size:11px;font-weight:800}
+.nearby-hotel .nearby-hotel-request{margin-top:8px}
+@media(max-width:620px){.nearby-hotels-results{padding:12px}.nearby-hotel strong{font-size:15px!important}.nearby-hotel small{font-size:11px}}
+`;
 document.head.appendChild(style);
 // Capture clicks before other directory-card handlers can intercept them.
 window.addEventListener("click", async event => {
